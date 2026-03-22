@@ -1,0 +1,384 @@
+import 'dart:math';
+import '../models/card.dart';
+
+/// 战场卡牌包装类 - 包含运行时状态
+class BattleCard {
+  final GameCard card;
+  int currentHp;
+  bool hasAttacked = false;
+  bool canAttack = true;
+  int buffAttack = 0;
+  int buffDefense = 0;
+  int buffHp = 0;
+
+  BattleCard(this.card) : currentHp = card.stats.hp;
+
+  bool hasKeyword(String keyword) =>
+      card.keywords.any((k) => k.name == keyword);
+
+  int get actualAttack => card.stats.attack + buffAttack;
+  int get actualDefense => card.stats.defense + buffDefense;
+  int get actualHp => currentHp + buffHp;
+  bool get isAlive => currentHp > 0;
+
+  void onNewTurn() {
+    hasAttacked = false;
+    canAttack = true;
+  }
+}
+
+/// 对战系统核心逻辑
+class BattleSystem {
+  static const int laneCount = 3;
+
+  final List<List<BattleCard?>> playerField;
+  final List<List<BattleCard?>> enemyField;
+
+  int playerHealth = 30;
+  int enemyHealth = 30;
+  int playerMana = 1;
+  int enemyMana = 1;
+  int playerShield = 0;
+  int enemyShield = 0;
+  int turnCount = 1;
+
+  final List<GameCard> playerHand = [];
+  final List<GameCard> enemyHand = [];
+  final List<GameCard> playerDeck = [];
+  final List<GameCard> enemyDeck = [];
+
+  bool isPlayerTurn = true;
+
+  final List<bool> playerLanes = [false, false, false];
+  final List<bool> enemyLanes = [false, false, false];
+
+  BattleSystem()
+      : playerField = [[], [], []],
+        enemyField = [[], [], []];
+
+  void initBattle(List<GameCard> playerCards) {
+    playerDeck.addAll(playerCards)..shuffle();
+    for (int i = 0; i < 4; i++) drawCard(isPlayer: true);
+    _initEnemyDeck();
+  }
+
+  void _initEnemyDeck() {
+    final templates = [
+      _enemyTemplate('敌方士兵', 2, 30, 15, 5, 5, 5, CardRarity.n),
+      _enemyTemplate('敌方弓箭手', 3, 25, 20, 3, 8, 5, CardRarity.r),
+      _enemyTemplate('敌方骑士', 4, 45, 18, 8, 6, 5, CardRarity.r),
+      _enemyTemplate('敌方法师', 3, 20, 25, 2, 10, 8, CardRarity.sr),
+      _enemyTemplate('敌方巨兽', 6, 60, 30, 10, 4, 10, CardRarity.sr),
+      _enemyTemplate('敌方刺客', 2, 15, 22, 1, 12, 3, CardRarity.r),
+      _enemyTemplate('敌方坦克', 5, 55, 12, 15, 3, 5, CardRarity.r),
+    ];
+    enemyDeck.addAll(templates)..shuffle();
+    for (int i = 0; i < 4; i++) drawCard(isPlayer: false);
+  }
+
+  GameCard _enemyTemplate(String name, int cost, int hp, int atk, int def,
+      int spd, int eff, CardRarity rar) {
+    return GameCard(
+      id: 'enemy_${name.hashCode}_${DateTime.now().millisecondsSinceEpoch}',
+      name: name,
+      type: CardType.unit,
+      rarity: rar,
+      stats: CardStats(
+        cost: cost,
+        hp: hp,
+        attack: atk,
+        defense: def,
+        speed: spd,
+        effect: eff,
+      ),
+      keywords: const [],
+      skills: const [],
+      imageUrl: '',
+      createdAt: DateTime.now(),
+      isCustom: false,
+    );
+  }
+
+  void drawCard({required bool isPlayer}) {
+    final deck = isPlayer ? playerDeck : enemyDeck;
+    final hand = isPlayer ? playerHand : enemyHand;
+    if (deck.isNotEmpty && hand.length < 10) {
+      hand.add(deck.removeLast());
+    }
+  }
+
+  bool playCard(GameCard card, int lane, {required bool isPlayer}) {
+    final hand = isPlayer ? playerHand : enemyHand;
+    final field = isPlayer ? playerField : enemyField;
+    final mana = isPlayer ? playerMana : enemyMana;
+
+    if (card.type == CardType.spell) {
+      return _playSpell(card, isPlayer: isPlayer);
+    }
+
+    if (card.stats.cost > mana) return false;
+    if (lane < 0 || lane >= laneCount) return false;
+    if (field[lane].length >= 5) return false;
+
+    hand.remove(card);
+    if (isPlayer) {
+      playerMana -= card.stats.cost;
+    } else {
+      enemyMana -= card.stats.cost;
+    }
+
+    field[lane].add(BattleCard(card));
+    return true;
+  }
+
+  bool _playSpell(GameCard card, {required bool isPlayer}) {
+    for (var skill in card.skills) {
+      _applySpellEffect(skill.effect, isPlayer: isPlayer);
+    }
+    return true;
+  }
+
+  void _applySpellEffect(String effect, {required bool isPlayer}) {
+    switch (effect) {
+      case 'heal':
+        final healAmount = 15;
+        if (isPlayer) {
+          playerHealth = (playerHealth + healAmount).clamp(0, 30);
+        } else {
+          enemyHealth = (enemyHealth + healAmount).clamp(0, 30);
+        }
+        break;
+      case 'shield':
+        if (isPlayer) {
+          playerShield += 10;
+        } else {
+          enemyShield += 10;
+        }
+        break;
+      case 'damage':
+        final targetField = isPlayer ? enemyField : playerField;
+        for (var lane in targetField) {
+          for (var card in lane) {
+            if (card != null) card.currentHp -= 10;
+          }
+        }
+        break;
+      case 'draw':
+        drawCard(isPlayer: isPlayer);
+        drawCard(isPlayer: isPlayer);
+        break;
+    }
+  }
+
+  void combatPhase() {
+    for (int lane = 0; lane < laneCount; lane++) {
+      _laneCombat(
+          playerField[lane], enemyField[lane], lane, isPlayerAttacking: true);
+    }
+    for (int lane = 0; lane < laneCount; lane++) {
+      _laneCombat(
+          enemyField[lane], playerField[lane], lane, isPlayerAttacking: false);
+    }
+    _cleanupField();
+    _updateLaneControl();
+  }
+
+  void _laneCombat(List<BattleCard?> attackers, List<BattleCard?> defenders,
+      int lane, {required bool isPlayerAttacking}) {
+    for (var attacker in attackers) {
+      if (attacker == null || !attacker.isAlive) continue;
+      if (attacker.hasAttacked || !attacker.canAttack) continue;
+
+      final defender =
+          defenders.isNotEmpty ? defenders.first : null;
+
+      if (defender != null && defender.isAlive) {
+        // --- 攻防战 ---
+        int damageToDefender =
+            (attacker.actualAttack - defender.actualDefense).clamp(0, 999);
+        defender.currentHp -= damageToDefender;
+
+        // 反击
+        if (defender.hasKeyword('反击')) {
+          int counterDamage =
+              (defender.actualAttack * 0.5).round() - attacker.actualDefense;
+          if (counterDamage > 0) attacker.currentHp -= counterDamage;
+        }
+
+        // 荆棘反伤
+        if (defender.hasKeyword('荆棘')) {
+          attacker.currentHp -= (damageToDefender * 0.25).round();
+        }
+      } else {
+        // --- 直击玩家 ---
+        int directDamage = attacker.actualAttack;
+        if (isPlayerAttacking) {
+          int remainingShield = (enemyShield - directDamage).clamp(0, 999);
+          enemyShield = remainingShield;
+          if (directDamage > enemyShield) {
+            enemyHealth -= (directDamage - enemyShield);
+            enemyShield = 0;
+          }
+        } else {
+          int remainingShield = (playerShield - directDamage).clamp(0, 999);
+          playerShield = remainingShield;
+          if (directDamage > playerShield) {
+            playerHealth -= (directDamage - playerShield);
+            playerShield = 0;
+          }
+        }
+      }
+
+      attacker.hasAttacked = true;
+    }
+  }
+
+  void _cleanupField() {
+    for (var lane in playerField) {
+      lane.removeWhere((card) => card != null && !card.isAlive);
+    }
+    for (var lane in enemyField) {
+      lane.removeWhere((card) => card != null && !card.isAlive);
+    }
+  }
+
+  void _updateLaneControl() {
+    for (int lane = 0; lane < laneCount; lane++) {
+      int playerPower = _lanePower(playerField[lane]);
+      int enemyPower = _lanePower(enemyField[lane]);
+
+      if (playerPower > enemyPower) {
+        playerLanes[lane] = true;
+        enemyLanes[lane] = false;
+      } else if (enemyPower > playerPower) {
+        enemyLanes[lane] = true;
+        playerLanes[lane] = false;
+      }
+    }
+  }
+
+  int _lanePower(List<BattleCard?> cards) {
+    int power = 0;
+    for (var card in cards) {
+      if (card != null && card.isAlive) {
+        power += card.actualAttack + card.currentHp ~/ 2;
+      }
+    }
+    return power;
+  }
+
+  BattleResult? checkWinner() {
+    if (playerHealth <= 0) return BattleResult.enemyWin;
+    if (enemyHealth <= 0) return BattleResult.playerWin;
+
+    int playerWins = playerLanes.where((w) => w).length;
+    int enemyWins = enemyLanes.where((w) => w).length;
+
+    if (playerWins >= 2) return BattleResult.playerWin;
+    if (enemyWins >= 2) return BattleResult.enemyWin;
+
+    if (playerDeck.isEmpty && playerHand.isEmpty) return BattleResult.enemyWin;
+    if (enemyDeck.isEmpty && enemyHand.isEmpty) return BattleResult.playerWin;
+
+    return null;
+  }
+
+  void endTurn() {
+    isPlayerTurn = !isPlayerTurn;
+
+    if (isPlayerTurn) {
+      turnCount++;
+      if (playerMana < 10) playerMana++;
+      drawCard(isPlayer: true);
+      _resetFieldAttack(playerField);
+      playerShield = (playerShield * 0.5).round();
+    } else {
+      if (enemyMana < 10) enemyMana++;
+      drawCard(isPlayer: false);
+      _resetFieldAttack(enemyField);
+      enemyShield = (enemyShield * 0.5).round();
+      _enemyAI();
+    }
+  }
+
+  void _resetFieldAttack(List<List<BattleCard?>> field) {
+    for (var lane in field) {
+      for (var card in lane) {
+        if (card != null) card.onNewTurn();
+      }
+    }
+  }
+
+  void _enemyAI() {
+    for (var card in List.from(enemyHand)) {
+      for (int lane = 0; lane < laneCount; lane++) {
+        if (playCard(card, lane, isPlayer: false)) break;
+      }
+    }
+    combatPhase();
+    endTurn();
+  }
+
+  BattleState getState() {
+    return BattleState(
+      playerHealth: playerHealth,
+      enemyHealth: enemyHealth,
+      playerMana: playerMana,
+      enemyMana: enemyMana,
+      playerShield: playerShield,
+      enemyShield: enemyShield,
+      turnCount: turnCount,
+      isPlayerTurn: isPlayerTurn,
+      playerLanes: List.from(playerLanes),
+      enemyLanes: List.from(enemyLanes),
+      playerHandCount: playerHand.length,
+      enemyHandCount: enemyHand.length,
+      playerField: playerField,
+      enemyField: enemyField,
+      playerHand: playerHand,
+      enemyHand: enemyHand,
+    );
+  }
+}
+
+/// 战斗结果
+enum BattleResult { playerWin, enemyWin, draw }
+
+/// 战斗状态快照
+class BattleState {
+  final int playerHealth;
+  final int enemyHealth;
+  final int playerMana;
+  final int enemyMana;
+  final int playerShield;
+  final int enemyShield;
+  final int turnCount;
+  final bool isPlayerTurn;
+  final List<bool> playerLanes;
+  final List<bool> enemyLanes;
+  final int playerHandCount;
+  final int enemyHandCount;
+  final List<List<BattleCard?>> playerField;
+  final List<List<BattleCard?>> enemyField;
+  final List<GameCard> playerHand;
+  final List<GameCard> enemyHand;
+
+  BattleState({
+    required this.playerHealth,
+    required this.enemyHealth,
+    required this.playerMana,
+    required this.enemyMana,
+    required this.playerShield,
+    required this.enemyShield,
+    required this.turnCount,
+    required this.isPlayerTurn,
+    required this.playerLanes,
+    required this.enemyLanes,
+    required this.playerHandCount,
+    required this.enemyHandCount,
+    required this.playerField,
+    required this.enemyField,
+    required this.playerHand,
+    required this.enemyHand,
+  });
+}

@@ -1,0 +1,192 @@
+# 卡灵战境 (Kaling Battle) - 产品规格说明书
+
+## 1. 项目概述
+
+- **项目名称**: 卡灵战境 (CardRealm / Kaling Battle)
+- **类型**: AI + AR 集换式卡牌对战手游 (TCG)
+- **核心玩法**: 拍照现实物品 → AI 生成专属对战卡牌 → 3 线战场即时对战
+- **目标平台**: iOS + Android (Flutter 跨平台)
+- **游戏引擎**: Flutter + Flame (2D 游戏引擎)
+- **最低设备**: iOS 12+ / Android 8.0+
+
+---
+
+## 2. 核心功能规格
+
+### 2.1 卡牌生成系统
+
+#### 2.1.1 扫描入口
+- **龙珠 Scouter 模式**: 绿色 HUD 界面，战斗力数字动画，扫描音效
+- **通用识别模式**: 拍什么都行，自动识别主体类型
+
+#### 2.1.2 卡牌稀有度与属性上限
+| 稀有度 | 总属性上限 | 固定属性比 | 可自由分配 |
+|--------|-----------|-----------|-----------|
+| N | 500 | 80% | 20% |
+| R | 800 | 70% | 30% |
+| SR | 1200 | 65% | 35% |
+| SSR | 2000 | 60% | 40% |
+| UR | 3000 | 60% | 40% |
+
+#### 2.1.3 卡牌类型
+- **单位卡**: 可上场作战（人物/动物/手办）
+- **法术卡**: 一次性效果（食物/配件）
+- **装备卡**: 附属加成（服饰/工具）
+- **环境卡**: 全场规则改变（场景/建筑）
+
+#### 2.1.4 AI 生成规则
+1. 识别主体 → 判定类别（人物/动物/物品/食物/场景）
+2. 类别 + 置信度 → 判定稀有度
+3. 稀有度 → 总属性上限 + 固定属性占比
+4. 识别特征 → 分配固定基础属性
+5. 随机词条生成（贴合主体特征）
+6. 可自由分配积分 → 玩家自定义
+
+### 2.2 对战系统
+
+#### 2.2.1 战场规则
+- **3 线路战场**: 左/中/右，每路最多 5 张单位卡
+- **法力水晶**: 初始 1，每回合 +1，上限 10
+- **胜利条件**: 占领 2 条线路 OR 对方生命归零 OR 对方牌库抽空
+
+#### 2.2.2 回合流程
+1. 抽牌阶段
+2. 部署阶段（打出手牌）
+3. 战斗阶段（单位按速度排序自动攻击）
+4. 结算阶段（线路占领结算）
+5. 回合结束
+
+#### 2.2.3 战斗机制
+- 同路攻防，防守方存在则攻击防守者，否则直接攻击玩家
+- 护盾优先减伤
+- 荆棘反伤、反击词条
+- 战斗后清理死亡单位
+
+### 2.3 商业化系统
+
+#### 2.3.1 付费点
+| 商品 | 价格 | 内容 |
+|------|------|------|
+| 小包 | ¥6 | 20 次制作次数 |
+| 中包 | ¥30 | 120 次 + 稀有卡框 |
+| 大包 | ¥68 | 300 次 + 技能槽解锁道具 |
+| 月卡 | ¥25/月 | 每日 10 次 + 专属卡框 |
+| 战令 | ¥45/期 | 4 周专属奖励 |
+
+#### 2.3.2 零氪保障
+- 新用户 50 次免费制作
+- 每日任务 5-10 次
+- 每周任务 30-50 次
+
+---
+
+## 3. 技术架构
+
+### 3.1 技术栈
+- **Flutter 3.x** + **Flame 1.x** (游戏引擎)
+- **Dart 3.x**
+- **Provider** (状态管理)
+- **SharedPreferences** (本地持久化)
+- **camera** (相机拍照)
+- **image_picker** (相册选择)
+- **google_mlkit_image_labeling** (设备端图像识别)
+- **ARCore/ARKit** (AR 功能，future)
+- **http** (网络请求)
+- **firebase_core + firebase_analytics** (可选分析)
+
+### 3.2 项目结构
+```
+lib/
+├── main.dart                    # 应用入口
+├── app.dart                     # MaterialApp 配置
+├── models/
+│   ├── card.dart               # 卡牌数据模型
+│   ├── user.dart               # 用户数据模型
+│   └── battle.dart             # 对战状态模型
+├── core/
+│   ├── battle_system.dart      # 对战核心逻辑
+│   ├── ai_card_generator.dart  # AI 卡牌生成器
+│   └── balance_checker.dart    # 平衡校验器
+├── services/
+│   ├── card_service.dart       # 卡牌 CRUD
+│   ├── user_service.dart       # 用户数据
+│   ├── battle_service.dart     # 对战服务
+│   └── image_analysis_service.dart # 图像分析
+├── providers/
+│   ├── card_collection.dart    # 卡牌集合 Provider
+│   ├── user_provider.dart      # 用户 Provider
+│   └── battle_provider.dart    # 对战 Provider
+├── screens/
+│   ├── home_screen.dart        # 主页
+│   ├── scanner_screen.dart     # 龙珠扫描仪
+│   ├── create_card_screen.dart # 创建卡牌流程
+│   ├── deck_screen.dart        # 卡组/收藏
+│   ├── battle_screen.dart      # 对战界面
+│   ├── card_detail_screen.dart # 卡牌详情
+│   └── shop_screen.dart        # 商店
+├── widgets/
+│   ├── card_widget.dart        # 卡牌组件
+│   ├── scouter_overlay.dart    # 龙珠 HUD 覆盖层
+│   ├── battle_field.dart       # 战场组件
+│   └── stat_bar.dart           # 属性条
+├── theme/
+│   └── app_theme.dart          # 主题配置
+└── utils/
+    ├── constants.dart          # 常量
+    └── extensions.dart         # 扩展方法
+```
+
+### 3.3 状态管理架构
+- **CardCollection**: 管理玩家所有卡牌，支持增删查
+- **UserProvider**: 管理用户数据、金币、次数、段位
+- **BattleProvider**: 管理对战状态、回合、战场
+
+---
+
+## 4. UI/UX 规格
+
+### 4.1 主题色
+- 主色: #6C63FF (紫色)
+- 背景: #1A1A2E (深蓝黑)
+- 强调: #00D9FF (青色/龙珠风格)
+- 稀有度色: N灰/R绿/SR蓝/SSR紫/UR橙
+
+### 4.2 龙珠 Scouter UI
+- 绿色 #00FF41 扫描线动画
+- 战斗力数字跳动效果
+- 扫描完成"滴滴"音效
+- 角落括号锁定框
+- 扫描进度百分比显示
+
+### 4.3 字体
+- 标题: bold, letter-spacing 2
+- 正文: regular
+- 数字: monospace 风格
+
+---
+
+## 5. 开发阶段
+
+### Phase 1: MVP (当前)
+- [x] 卡牌模型定义
+- [x] AI 生成逻辑（模拟）
+- [x] 对战系统核心
+- [x] 相机扫描 UI
+- [x] 主页/收藏/商店/对战界面
+- [ ] CardCollection Provider（缺失）
+- [ ] 修复 battle.dart 重复代码
+- [ ] Flame 游戏引擎集成
+- [ ] 真实 AI API 集成
+
+### Phase 2: 完善
+- [ ] ML Kit 图像识别集成
+- [ ] Flame 动画系统
+- [ ] AR 扫描模式
+- [ ] 完整平衡校验
+- [ ] 实名支付集成
+
+### Phase 3: 商业化
+- [ ] 广告联盟接入
+- [ ] IAP 内购
+- [ ] 后端服务（匹配、排行）
+- [ ] 数据分析埋点

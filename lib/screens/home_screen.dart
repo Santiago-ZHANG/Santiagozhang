@@ -1,0 +1,731 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import '../models/card.dart';
+import '../providers/card_collection.dart';
+import '../providers/user_provider.dart';
+import '../widgets/card_widget.dart';
+import 'scanner_screen.dart';
+import 'battle_screen.dart';
+import 'deck_screen.dart';
+import 'shop_screen.dart';
+import 'card_detail_screen.dart';
+
+/// 主页 - 游戏入口
+class HomeScreen extends StatefulWidget {
+  const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _currentNavIndex = 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: IndexedStack(
+        index: _currentNavIndex,
+        children: const [
+          _HomeContent(),
+          DeckScreen(),
+          _BattleEntryScreen(),
+          _ProfileScreen(),
+        ],
+      ),
+      bottomNavigationBar: _buildBottomNav(),
+    );
+  }
+
+  Widget _buildBottomNav() {
+    final items = [
+      _NavItem(Icons.home, '首页', 0),
+      _NavItem(Icons.style, '收藏', 1),
+      _NavItem(Icons.people, '对战', 2),
+      _NavItem(Icons.person, '我的', 3),
+    ];
+
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFF252540),
+        border: const Border(top: BorderSide(color: Colors.white10)),
+      ),
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 8),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: items
+                .map((item) => _buildNavItem(item.icon, item.label, item.index))
+                .toList(),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavItem(IconData icon, String label, int index) {
+    final isActive = _currentNavIndex == index;
+    return GestureDetector(
+      onTap: () => setState(() => _currentNavIndex = index),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(
+            icon,
+            color: isActive ? const Color(0xFF6C63FF) : Colors.white54,
+            size: 24,
+          ),
+          const SizedBox(height: 4),
+          Text(
+            label,
+            style: TextStyle(
+              color: isActive ? const Color(0xFF6C63FF) : Colors.white54,
+              fontSize: 12,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NavItem {
+  final IconData icon;
+  final String label;
+  final int index;
+  _NavItem(this.icon, this.label, this.index);
+}
+
+/// 首页内容
+class _HomeContent extends StatelessWidget {
+  const _HomeContent();
+
+  @override
+  Widget build(BuildContext context) {
+    final userProvider = Provider.of<UserProvider>(context);
+
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF1A1A2E), Color(0xFF16213E)],
+        ),
+      ),
+      child: SafeArea(
+        child: Column(
+          children: [
+            _buildHeader(userProvider),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.all(16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildCreateCardButton(context, userProvider),
+                    const SizedBox(height: 24),
+                    _buildFeatureGrid(context),
+                    const SizedBox(height: 24),
+                    _buildMyCards(context),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildHeader(UserProvider userProvider) {
+    return Padding(
+      padding: const EdgeInsets.all(16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          const Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '卡灵战境',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              Text(
+                'CardRealm',
+                style: TextStyle(color: Colors.white54, fontSize: 14),
+              ),
+            ],
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(
+              color: Colors.purple.withOpacity(0.3),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: Colors.purple),
+            ),
+            child: Row(
+              children: [
+                const Icon(Icons.auto_awesome, color: Colors.purple, size: 18),
+                const SizedBox(width: 8),
+                Text(
+                  '${userProvider.freeCardCredits} 次',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildCreateCardButton(
+      BuildContext context, UserProvider userProvider) {
+    return GestureDetector(
+      onTap: () {
+        if (userProvider.freeCardCredits > 0) {
+          Navigator.push(
+            context,
+            MaterialPageRoute(builder: (_) => const ScannerScreen()),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('次数不足，请前往商店购买'),
+              backgroundColor: Colors.orange,
+            ),
+          );
+        }
+      },
+      child: Container(
+        height: 180,
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFF6C63FF), Color(0xFF4A42D4)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(20),
+          boxShadow: [
+            BoxShadow(
+              color: const Color(0xFF6C63FF).withOpacity(0.4),
+              blurRadius: 20,
+              offset: const Offset(0, 10),
+            ),
+          ],
+        ),
+        child: Stack(
+          children: [
+            Positioned(
+              right: -20,
+              top: -20,
+              child: Icon(
+                Icons.auto_awesome,
+                size: 150,
+                color: Colors.white.withOpacity(0.1),
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.all(12),
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(Icons.camera_alt,
+                            color: Colors.white, size: 32),
+                      ),
+                      const SizedBox(width: 16),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const Text(
+                              '拍照生成卡牌',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 24,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                            Text(
+                              userProvider.freeCardCredits > 0
+                                  ? '剩余 ${userProvider.freeCardCredits} 次免费机会'
+                                  : '次数已用完',
+                              style:
+                                  TextStyle(color: Colors.white.withOpacity(0.8)),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 16),
+                  Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: Colors.black.withOpacity(0.2),
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: const Text(
+                      '万物皆可成卡',
+                      style: TextStyle(color: Colors.white70, fontSize: 12),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildFeatureGrid(BuildContext context) {
+    final features = [
+      {
+        'icon': Icons.people,
+        'title': '对战',
+        'color': Colors.red,
+        'action': () => _startBattle(context)
+      },
+      {
+        'icon': Icons.style,
+        'title': '卡组',
+        'color': Colors.orange,
+        'action': () {}
+      },
+      {
+        'icon': Icons.emoji_events,
+        'title': '排行',
+        'color': Colors.yellow,
+        'action': () {}
+      },
+      {
+        'icon': Icons.shopping_bag,
+        'title': '商店',
+        'color': Colors.green,
+        'action': () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const ShopScreen()),
+            )
+      },
+    ];
+
+    return GridView.builder(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+        crossAxisCount: 2,
+        crossAxisSpacing: 12,
+        mainAxisSpacing: 12,
+        childAspectRatio: 1.8,
+      ),
+      itemCount: features.length,
+      itemBuilder: (context, index) {
+        final feature = features[index];
+        return GestureDetector(
+          onTap: feature['action'] as VoidCallback,
+          child: Container(
+            decoration: BoxDecoration(
+              color: (feature['color'] as Color).withOpacity(0.15),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: (feature['color'] as Color).withOpacity(0.3),
+              ),
+            ),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(feature['icon'] as IconData,
+                    color: feature['color'] as Color, size: 28),
+                const SizedBox(width: 12),
+                Text(
+                  feature['title'] as String,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildMyCards(BuildContext context) {
+    final collection = Provider.of<CardCollection>(context);
+
+    if (collection.isLoading) {
+      return const Center(child: CircularProgressIndicator());
+    }
+
+    final displayCards = collection.cards.take(5).toList();
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            const Text(
+              '我的卡牌',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            TextButton(
+              onPressed: () {},
+              child: const Text('查看全部',
+                  style: TextStyle(color: Color(0xFF6C63FF))),
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (displayCards.isEmpty)
+          Container(
+            height: 180,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.05),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white10),
+            ),
+            child: const Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.collections_bookmark,
+                      color: Colors.white24, size: 48),
+                  SizedBox(height: 12),
+                  Text(
+                    '还没有卡牌',
+                    style: TextStyle(color: Colors.white54),
+                  ),
+                  Text(
+                    '去拍照生成你的第一张卡牌吧！',
+                    style: TextStyle(color: Colors.white30, fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          )
+        else
+          SizedBox(
+            height: 180,
+            child: ListView.builder(
+              scrollDirection: Axis.horizontal,
+              itemCount: displayCards.length,
+              itemBuilder: (context, index) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: 12),
+                  child: GestureDetector(
+                    onTap: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) =>
+                              CardDetailScreen(card: displayCards[index]),
+                        ),
+                      );
+                    },
+                    child: CardWidget(
+                      card: displayCards[index],
+                      scale: 0.7,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
+      ],
+    );
+  }
+
+  void _startBattle(BuildContext context) {
+    final collection = Provider.of<CardCollection>(context, listen: false);
+
+    if (collection.cards.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('请先创建至少一张卡牌！'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BattleScreen(playerDeck: collection.cards),
+      ),
+    );
+  }
+}
+
+/// 对战入口页
+class _BattleEntryScreen extends StatelessWidget {
+  const _BattleEntryScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF1A1A2E), Color(0xFF16213E)],
+        ),
+      ),
+      child: SafeArea(
+        child: Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(
+                Icons.people,
+                color: Colors.purple,
+                size: 80,
+              ),
+              const SizedBox(height: 24),
+              const Text(
+                '对战',
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 28,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 12),
+              const Text(
+                '用你的卡牌与其他玩家对战',
+                style: TextStyle(color: Colors.white54),
+              ),
+              const SizedBox(height: 40),
+              ElevatedButton.icon(
+                onPressed: () => _startQuickBattle(context),
+                icon: const Icon(Icons.flash_on),
+                label: const Text('快速匹配'),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.purple,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _startQuickBattle(BuildContext context) {
+    final collection = Provider.of<CardCollection>(context, listen: false);
+
+    if (collection.cards.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('请先创建至少一张卡牌！'),
+          backgroundColor: Colors.orange,
+        ),
+      );
+      return;
+    }
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BattleScreen(playerDeck: collection.cards),
+      ),
+    );
+  }
+}
+
+/// 个人中心页
+class _ProfileScreen extends StatelessWidget {
+  const _ProfileScreen();
+
+  @override
+  Widget build(BuildContext context) {
+    final userProvider = Provider.of<UserProvider>(context);
+
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFF1A1A2E), Color(0xFF16213E)],
+        ),
+      ),
+      child: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            children: [
+              const SizedBox(height: 20),
+              // 头像
+              Container(
+                width: 100,
+                height: 100,
+                decoration: BoxDecoration(
+                  shape: BoxShape.circle,
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF6C63FF), Color(0xFF4A42D4)],
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFF6C63FF).withOpacity(0.4),
+                      blurRadius: 20,
+                    ),
+                  ],
+                ),
+                child: const Icon(Icons.person, color: Colors.white, size: 50),
+              ),
+              const SizedBox(height: 16),
+              Text(
+                userProvider.user?.name ?? '玩家',
+                style: const TextStyle(
+                  color: Colors.white,
+                  fontSize: 24,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                decoration: BoxDecoration(
+                  color: Colors.amber.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: Colors.amber),
+                ),
+                child: Text(
+                  '段位: ${userProvider.rank}',
+                  style: const TextStyle(
+                    color: Colors.amber,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+              const SizedBox(height: 30),
+
+              // 数据统计
+              Row(
+                children: [
+                  _buildStatCard('胜场', '${userProvider.totalWins}', Colors.green),
+                  const SizedBox(width: 12),
+                  _buildStatCard('负场', '${userProvider.totalLosses}', Colors.red),
+                  const SizedBox(width: 12),
+                  _buildStatCard('胜率', '${userProvider.winRate}%', Colors.blue),
+                ],
+              ),
+              const SizedBox(height: 30),
+
+              // 菜单项
+              _buildMenuItem(Icons.style, '我的收藏', '共 ${Provider.of<CardCollection>(context).totalCards} 张卡牌'),
+              _buildMenuItem(Icons.emoji_events, '排行榜', '查看全服排名'),
+              _buildMenuItem(Icons.history, '对局记录', '查看历史战绩'),
+              _buildMenuItem(Icons.settings, '设置', '游戏偏好设置'),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatCard(String label, String value, Color color) {
+    return Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 16),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.1),
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(color: color.withOpacity(0.3)),
+        ),
+        child: Column(
+          children: [
+            Text(
+              value,
+              style: TextStyle(
+                color: color,
+                fontSize: 24,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+            const SizedBox(height: 4),
+            Text(
+              label,
+              style: const TextStyle(color: Colors.white54, fontSize: 12),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildMenuItem(IconData icon, String title, String subtitle) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(10),
+            decoration: BoxDecoration(
+              color: const Color(0xFF6C63FF).withOpacity(0.2),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child:
+                Icon(icon, color: const Color(0xFF6C63FF), size: 24),
+          ),
+          const SizedBox(width: 16),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  title,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                Text(
+                  subtitle,
+                  style: const TextStyle(color: Colors.white54, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          const Icon(Icons.chevron_right, color: Colors.white30),
+        ],
+      ),
+    );
+  }
+}

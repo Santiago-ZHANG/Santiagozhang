@@ -1,0 +1,46 @@
+name: card_realm
+description: "AI+AR卡牌对战游戏 - 万物成卡，实景对战"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.0.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+
+  cupertino_icons: ^1.0.6
+
+  # 状态管理
+  provider: ^6.1.1
+
+  # 本地存储
+  shared_preferences: ^2.2.2
+
+  # 相机 / 图片
+  camera: ^0.10.5+9
+  image_picker: ^1.0.7
+
+  # 图像识别 (设备端)
+  google_mlkit_image_labeling: ^0.5.0
+
+  # UI/动画
+  flutter_animate: ^4.5.0
+
+  # 网络
+  http: ^1.2.0
+
+  # 权限
+  permission_handler: ^11.3.0
+
+  # 分享
+  share_plus: ^7.2.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true
