@@ -33,7 +33,119 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
   @override
   Future<void> onLoad() async {
     await super.onLoad();
-    _build battlefield();
+    _buildBattlefield();
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _processEvents();
+  }
+
+  /// 每帧处理战斗事件队列
+  void _processEvents() {
+    final events = battleSystem.drainEvents();
+    for (final event in events) {
+      _handleBattleEvent(event);
+    }
+    // 每帧都同步一次卡牌状态
+    _syncFieldCards();
+  }
+
+  void _handleBattleEvent(BattleEvent event) {
+    switch (event.type) {
+      case 'deploy':
+        _playDeployEffect(event);
+        break;
+      case 'attack':
+        _playAttackAnimation(event);
+        break;
+      case 'directHit':
+        _playDirectHitEffect(event);
+        break;
+      case 'death':
+        _playDeathEffect(event);
+        break;
+      case 'damage':
+        _playDamageNumber(event);
+        break;
+    }
+  }
+
+  void _playDeployEffect(BattleEvent event) {
+    final sprite = _cardSprites[event.attackerId];
+    if (sprite != null) {
+      sprite.playDeployAnimation();
+    }
+  }
+
+  void _playAttackAnimation(BattleEvent event) async {
+    final attacker = _cardSprites[event.attackerId];
+    if (attacker == null) return;
+
+    // 计算目标槽位置
+    final targetSlotPos = _slotPosition(
+      event.targetLane ?? 0,
+      event.targetSlot ?? 0,
+      isPlayer: !event.isPlayerAttacking,
+    );
+
+    // 突进
+    await attacker.animateAttack(targetSlotPos);
+
+    // 命中特效
+    final target = _cardSprites[event.targetId];
+    if (target != null) {
+      target.playHitEffect();
+      target.showDamageNumber(event.damage);
+    } else {
+      // 直击基地特效
+      playSpellEffect(
+        targetSlotPos,
+        event.isPlayerAttacking ? const Color(0xFFFF5722) : const Color(0xFF2196F3),
+      );
+    }
+
+    // 返回
+    await attacker.animateReturn();
+  }
+
+  Vector2 _slotPosition(int lane, int slot, {required bool isPlayer}) {
+    final laneWidth = size.x / 3;
+    final laneX = lane * laneWidth;
+    final laneY = isPlayer ? size.y * 0.35 : size.y * 0.55;
+    return Vector2(laneX + slot * 90.0 + 10, laneY + 30);
+  }
+
+  void _playDirectHitEffect(BattleEvent event) {
+    // 直击玩家 - 目标位置是对方基地中心
+    final targetPos = Vector2(
+      (event.targetLane ?? 1) * size.x / 3 + size.x / 6,
+      event.isPlayerAttacking ? size.y * 0.05 : size.y * 0.95,
+    );
+    final attacker = _cardSprites[event.attackerId];
+    if (attacker != null) {
+      _ = attacker.animateAttack(targetPos).then((_) => attacker.animateReturn());
+    }
+    playSpellEffect(
+      targetPos,
+      event.isPlayerAttacking ? const Color(0xFFFF5722) : const Color(0xFF2196F3),
+    );
+  }
+
+  void _playDeathEffect(BattleEvent event) {
+    final target = _cardSprites[event.targetId];
+    if (target != null) {
+      target.playDeathAnimation().then((_) {
+        _cardSprites.remove(event.targetId);
+        target.removeFromParent();
+      });
+    }
+  }
+
+  void _playDamageNumber(BattleEvent event) {
+    final target = _cardSprites[event.targetId];
+    target?.showDamageNumber(event.damage);
   }
 
   void _buildBattlefield() {
@@ -406,10 +518,83 @@ class CardSprite extends PositionComponent with TapCallbacks {
     });
   }
 
+  /// 显示伤害数字
+  void showDamageNumber(int damage) {
+    if (damage <= 0) return;
+    final dmgText = DamageText(
+      text: '-$damage',
+      position: Vector2(size.x / 2 - 10, -10),
+    );
+    parent?.add(dmgText);
+  }
+
+  /// 部署入场动画
+  void playDeployAnimation() {
+    // 从透明渐入 + 轻微放大
+    final originalScale = scale.scale(Vector2.all(0.5));
+    scale = originalScale;
+    final targetScale = Vector2.all(1.0);
+
+    Future.doWhile(() async {
+      await Future.delayed(const Duration(milliseconds: 16));
+      scale = Vector2(
+        scale.x + (targetScale.x - scale.x) * 0.2,
+        scale.y + (targetScale.y - scale.y) * 0.2,
+      );
+      return (scale.x - targetScale.x).abs() > 0.01;
+    });
+  }
+
+  /// 死亡动画
+  Future<void> playDeathAnimation() async {
+    // 向上飘散 + 渐隐
+    final originalY = position.y;
+    for (int i = 0; i < 10; i++) {
+      await Future.delayed(const Duration(milliseconds: 30));
+      position = Vector2(position.x, position.y - 5);
+    }
+  }
+
   @override
   bool onTapDown(TapDownEvent event) {
     onTap?.call(battleCard.card.id, laneIndex);
     return true;
+  }
+}
+
+/// 伤害数字漂浮组件
+class DamageText extends PositionComponent {
+  final String text;
+
+  DamageText({required this.text, required Vector2 position})
+      : super(position: position, size: Vector2(60, 20));
+
+  @override
+  void render(Canvas canvas) {
+    final tp = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: const TextStyle(
+          color: Color(0xFFFF5252),
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, Offset.zero);
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    position = Vector2(position.x, position.y - 1);
+    // 向上飘动
+    final opacity = opacity < 0 ? 0 : opacity - 0.05;
+    // 渐隐后移除
+    if (opacity <= 0) {
+      removeFromParent();
+    }
   }
 }
 

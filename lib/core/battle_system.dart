@@ -27,6 +27,33 @@ class BattleCard {
   }
 }
 
+/// 战斗动画事件
+class BattleEvent {
+  final String type; // 'attack', 'deploy', 'damage', 'death', 'victory'
+  final String? attackerId;
+  final String? targetId;
+  final int? attackerLane;
+  final int? targetLane;
+  final int? attackerSlot;
+  final int? targetSlot;
+  final int damage;
+  final bool isPlayerAttacking;
+  final Map<String, dynamic> extra;
+
+  BattleEvent({
+    required this.type,
+    this.attackerId,
+    this.targetId,
+    this.attackerLane,
+    this.targetLane,
+    this.attackerSlot,
+    this.targetSlot,
+    this.damage = 0,
+    this.isPlayerAttacking = true,
+    this.extra = const {},
+  });
+}
+
 /// 对战系统核心逻辑
 class BattleSystem {
   static const int laneCount = 3;
@@ -51,6 +78,9 @@ class BattleSystem {
 
   final List<bool> playerLanes = [false, false, false];
   final List<bool> enemyLanes = [false, false, false];
+
+  /// 动画事件队列 — Flame 层每帧消费
+  final List<BattleEvent> eventQueue = [];
 
   BattleSystem()
       : playerField = [[], [], []],
@@ -127,7 +157,19 @@ class BattleSystem {
       enemyMana -= card.stats.cost;
     }
 
-    field[lane].add(BattleCard(card));
+    final bc = BattleCard(card);
+    field[lane].add(bc);
+
+    // 部署动画事件
+    eventQueue.add(BattleEvent(
+      type: 'deploy',
+      attackerId: card.id,
+      attackerLane: lane,
+      attackerSlot: field[lane].length - 1,
+      isPlayerAttacking: isPlayer,
+      extra: {'rarity': card.rarity.index},
+    ));
+
     return true;
   }
 
@@ -185,7 +227,8 @@ class BattleSystem {
 
   void _laneCombat(List<BattleCard?> attackers, List<BattleCard?> defenders,
       int lane, {required bool isPlayerAttacking}) {
-    for (var attacker in attackers) {
+    for (int slot = 0; slot < attackers.length; slot++) {
+      final attacker = attackers[slot];
       if (attacker == null || !attacker.isAlive) continue;
       if (attacker.hasAttacked || !attacker.canAttack) continue;
 
@@ -196,13 +239,40 @@ class BattleSystem {
         // --- 攻防战 ---
         int damageToDefender =
             (attacker.actualAttack - defender.actualDefense).clamp(0, 999);
+
+        // 攻击动画事件
+        eventQueue.add(BattleEvent(
+          type: 'attack',
+          attackerId: attacker.card.id,
+          targetId: defender.card.id,
+          attackerLane: lane,
+          targetLane: lane,
+          attackerSlot: slot,
+          targetSlot: 0,
+          damage: damageToDefender,
+          isPlayerAttacking: isPlayerAttacking,
+        ));
+
         defender.currentHp -= damageToDefender;
 
         // 反击
         if (defender.hasKeyword('反击')) {
           int counterDamage =
               (defender.actualAttack * 0.5).round() - attacker.actualDefense;
-          if (counterDamage > 0) attacker.currentHp -= counterDamage;
+          if (counterDamage > 0) {
+            attacker.currentHp -= counterDamage;
+            eventQueue.add(BattleEvent(
+              type: 'damage',
+              attackerId: defender.card.id,
+              targetId: attacker.card.id,
+              attackerLane: lane,
+              targetLane: lane,
+              attackerSlot: 0,
+              targetSlot: slot,
+              damage: counterDamage,
+              isPlayerAttacking: !isPlayerAttacking,
+            ));
+          }
         }
 
         // 荆棘反伤
@@ -227,9 +297,30 @@ class BattleSystem {
             playerShield = 0;
           }
         }
+
+        // 直击玩家事件
+        eventQueue.add(BattleEvent(
+          type: 'directHit',
+          attackerId: attacker.card.id,
+          attackerLane: lane,
+          attackerSlot: slot,
+          damage: directDamage,
+          isPlayerAttacking: isPlayerAttacking,
+        ));
       }
 
       attacker.hasAttacked = true;
+
+      // 死亡检查
+      if (!defender!.isAlive && defender != null) {
+        eventQueue.add(BattleEvent(
+          type: 'death',
+          targetId: defender.card.id,
+          targetLane: lane,
+          targetSlot: 0,
+          isPlayerAttacking: isPlayerAttacking,
+        ));
+      }
     }
   }
 
@@ -281,6 +372,13 @@ class BattleSystem {
     if (enemyDeck.isEmpty && enemyHand.isEmpty) return BattleResult.playerWin;
 
     return null;
+  }
+
+  /// 消费并清空事件队列 — Flame 层调用
+  List<BattleEvent> drainEvents() {
+    final events = List<BattleEvent>.from(eventQueue);
+    eventQueue.clear();
+    return events;
   }
 
   void endTurn() {
