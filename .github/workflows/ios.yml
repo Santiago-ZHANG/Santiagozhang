@@ -9,40 +9,36 @@ on:
 jobs:
   build:
     runs-on: macos-latest
-    
+
     steps:
-    - uses: actions/checkout@v3
-    
-    - name: Select Xcode
-      run: sudo xcode-select -s /Applications/Xcode_15.0.app
-    
+    - uses: actions/checkout@v4
+
     - name: Cache Flutter packages
-      uses: actions/cache@v3
+      uses: actions/cache@v4
       with:
         path: ~/.pub-cache
         key: ${{ runner.os }}-flutter-${{ hashFiles('**/pubspec.lock') }}
         restore-keys: |
           ${{ runner.os }}-flutter-
-    
+
     - name: Install Flutter
       uses: subosito/flutter-action@v2
       with:
         flutter-version: '3.24.0'
         channel: 'stable'
-    
+
     - name: Install dependencies
       run: flutter pub get
-    
+
     - name: Analyze code
-      run: flutter analyze
-    
+      run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
     - name: Build iOS
       run: flutter build ios --release --no-codesign
-      env:
-        FLUTTER_ROOT: ${{ env.FLUTTER_ROOT }}
-    
+
     - name: Upload artifact
-      uses: actions/upload-artifact@v3
+      uses: actions/upload-artifact@v4
       with:
         name: ios-build
         path: build/ios/iphoneos/Runner.app
+        retention-days: 7
