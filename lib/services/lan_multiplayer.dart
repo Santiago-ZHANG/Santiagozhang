@@ -88,7 +88,8 @@ class LANMultiplayerService {
   /// 连接到主机
   Future<void> connectTo(DiscoveredPlayer host) async {
     try {
-      _tcpClient = await Socket.connect(host.address, gamePort,
+      final internetAddress = InternetAddress(host.address);
+      _tcpClient = await Socket.connect(internetAddress, gamePort,
         timeout: const Duration(seconds: 5),
       );
       _tcpClient!.listen(
@@ -289,7 +290,7 @@ class LANMultiplayerService {
 class DiscoveredPlayer {
   final String name;
   final String playerId;
-  final InternetAddress address;
+  final String address; // IP字符串
   final PlayerRole role;
 
   DiscoveredPlayer({
@@ -302,7 +303,7 @@ class DiscoveredPlayer {
   Map<String, dynamic> toJson() => {
     'name': name,
     'playerId': playerId,
-    'address': address.address,
+    'address': address,
     'role': role.name,
   };
 }

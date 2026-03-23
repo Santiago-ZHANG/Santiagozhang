@@ -10,12 +10,26 @@ class RelicGenerator {
   RelicGenerator({int? seed}) : _random = Random(seed ?? DateTime.now().millisecondsSinceEpoch);
 
   /// 分析图片并生成文物卡牌
-  Future<RelicCard?> generateFromImage(String imagePath, ImageFeatures features) async {
+  Future<RelicCard?> generateFromImage(
+    String imagePath,
+    ImageFeatures features, {
+    RelicBoost? challengeBoost,
+  }) async {
     // 根据识别结果推断文物信息
     final relicType = _inferRelicType(features);
     final (civilization, dynasty) = _inferCivilization(features);
-    final ageYears = _inferAgeYears(features, relicType);
-    final era = RelicEra.fromYears(ageYears);
+    int ageYears = _inferAgeYears(features, relicType);
+    var era = RelicEra.fromYears(ageYears);
+
+    // 应用挑战加成：稀有度提升
+    if (challengeBoost != null) {
+      // 至少提升一档稀有度
+      final newIndex = (era.index - challengeBoost.bonusRarity - 1).clamp(0, RelicEra.ancient.index);
+      era = RelicEra.values[newIndex];
+      // 年限取对应年代的下限
+      ageYears = era.minYears;
+    }
+
     final (name, style, material) = _buildRelicIdentity(features, relicType, dynasty);
 
     final card = RelicCard(
@@ -30,8 +44,8 @@ class RelicGenerator {
       relicType: relicType,
       civilization: civilization,
       dynasty: dynasty,
-      bonusFreePoints: era.freePoints,
-      historicalSkillPower: _calcSkillPower(era, civilization),
+      bonusFreePoints: era.freePoints + (challengeBoost?.bonusPoints ?? 0),
+      historicalSkillPower: _calcSkillPower(era, civilization) + (challengeBoost?.bonusRarity ?? 0) * 20,
       style: style,
       material: material,
       description: _buildDescription(relicType, civilization, dynasty, era, ageYears),
