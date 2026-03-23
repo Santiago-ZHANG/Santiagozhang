@@ -40,43 +40,44 @@ lib/
 │   └── card_detail_screen.dart # 卡牌详情
 ├── services/
 │   └── image_analysis_service.dart # 图像分析
-├── widgets/
-│   └── card_widget.dart      # 卡牌 UI 组件
-└── utils/
-    └── constants.dart        # 常量定义
+└── widgets/
+    └── card_widget.dart      # 卡牌 UI 组件
+
+demo/
+└── index.html                # 可视化原型演示
 ```
 
-## 开发
+## 环境配置
 
-### 环境要求
+### 方式一：自动配置（推荐）
 
-- Flutter 3.x SDK
-- Xcode 15+ (iOS 构建)
-- Android SDK (Android 构建)
+安装完 Xcode 和 Android Studio 后，运行：
+```bash
+~/.openclaw/workspace/card_realm/setup-flutter-env.sh
+```
 
-### 运行
+### 方式二：手动配置
+
+1. **安装 Xcode**（Mac App Store 免费）
+2. **安装 Android Studio**（android.com/studio 免费）
+3. 配置 Xcode：`sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer`
+4. 接受协议：`flutter doctor --android-licenses`
+
+## 开发命令
 
 ```bash
-cd card_realm
+cd ~/.openclaw/workspace/card_realm
+
+# 安装依赖
 flutter pub get
+
+# 运行开发版
 flutter run
-```
 
-### iOS 模拟器
-
-```bash
-# 列出可用模拟器
-xcrun simctl list devices available
-
-# 运行 iOS
-flutter run -d "iPhone 15 Pro"
-```
-
-### Android
-
-```bash
-# 运行 Android
-flutter run -d android
+# 构建
+flutter build web        # Web 版本
+flutter build apk        # Android APK
+flutter build ios        # iOS（需 Xcode）
 ```
 
 ## 卡牌系统

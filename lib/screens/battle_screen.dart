@@ -1,9 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:flame/game.dart';
 import '../core/battle_system.dart';
 import '../models/card.dart';
 import '../providers/battle_provider.dart';
 import '../widgets/card_widget.dart';
+import '../game/battle_game.dart';
 
 /// 对战屏幕
 class BattleScreen extends StatelessWidget {
@@ -56,14 +58,36 @@ class _BattleScreenContent extends StatelessWidget {
               ),
             ),
             child: SafeArea(
-              child: Column(
+              child: Stack(
                 children: [
-                  _buildTopBar(state),
-                  _buildEnemyField(state),
-                  _buildCenter(state),
-                  _buildPlayerField(state),
-                  _buildPlayerHand(state, battle),
-                  _buildBottomBar(state, battle),
+                  // 底层: Flame 战场动画层
+                  Positioned.fill(
+                    child: GameWidget(
+                      game: FlameBattleGame(
+                        battleSystem: battle.battleSystem!,
+                      ),
+                      backgroundBuilder: (context) => Container(
+                        color: const Color(0xFF1C1C2E),
+                      ),
+                    ),
+                  ),
+                  // 顶层: Flutter UI 层
+                  Column(
+                    children: [
+                      _buildTopBar(state),
+                      const SizedBox(height: 8),
+                      // 敌方线路指示
+                      _buildEnemyFieldIndicator(state),
+                      // 法力值与回合指示
+                      _buildCenter(state),
+                      // 玩家线路选择
+                      _buildPlayerField(state),
+                      const Spacer(),
+                      // 玩家手牌
+                      _buildPlayerHand(state, battle),
+                      _buildBottomBar(state, battle),
+                    ],
+                  ),
                 ],
               ),
             ),
@@ -111,7 +135,7 @@ class _BattleScreenContent extends StatelessWidget {
     );
   }
 
-  Widget _buildEnemyField(BattleState state) {
+  Widget _buildEnemyFieldIndicator(BattleState state) {
     return Container(
       height: 100,
       padding: const EdgeInsets.all(8),

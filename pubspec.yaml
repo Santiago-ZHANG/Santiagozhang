@@ -37,6 +37,10 @@ dependencies:
   # 分享
   share_plus: ^7.2.2
 
+  # Flame 2D 游戏引擎
+  flame: ^1.18.0
+  flame_audio: ^2.10.2
+
 dev_dependencies:
   flutter_test:
     sdk: flutter
