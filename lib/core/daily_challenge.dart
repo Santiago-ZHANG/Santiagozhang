@@ -12,8 +12,8 @@ class DailyChallenge {
   final List<String> targetLabels; // 需要扫描的标签
   final RelicBoost? relicBoost;    // 文物加成（如果主题是扫描文物）
   final List<DailyReward> rewards;
-  final bool isCompleted;
-  final int progress;        // 0-100
+  bool isCompleted;
+  int progress;        // 0-100
 
   DailyChallenge({
     required this.id,
@@ -80,6 +80,8 @@ class DailyChallenge {
         description: '扫描${theme}相关文物，稀有度+1，属性+${20 + random.nextInt(31)}',
       ),
       rewards: rewards,
+      isCompleted: false,
+      progress: 0,
     );
   }
 
