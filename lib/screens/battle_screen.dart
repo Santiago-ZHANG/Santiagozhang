@@ -4,6 +4,7 @@ import 'package:flame/game.dart';
 import '../core/battle_system.dart';
 import '../models/card.dart';
 import '../providers/battle_provider.dart';
+import '../providers/user_provider.dart';
 import '../widgets/card_widget.dart';
 import '../game/battle_game.dart';
 
@@ -389,6 +390,14 @@ class _BattleScreenContent extends StatelessWidget {
   void _showBattleResult(BuildContext context, BattleResult result) {
     if (context == null) return;
 
+    // 记录胜负
+    final userProvider = Provider.of<UserProvider>(context, listen: false);
+    if (result == BattleResult.playerWin) {
+      userProvider.recordWin();
+    } else {
+      userProvider.recordLoss();
+    }
+
     showDialog(
       context: context,
       barrierDismissible: false,
@@ -402,12 +411,36 @@ class _BattleScreenContent extends StatelessWidget {
           ),
           textAlign: TextAlign.center,
         ),
-        content: Text(
-          result == BattleResult.playerWin
-              ? '恭喜你获得了胜利!'
-              : '再接再厉!',
-          style: const TextStyle(color: Colors.white),
-          textAlign: TextAlign.center,
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              result == BattleResult.playerWin
+                  ? '恭喜你获得了胜利!'
+                  : '再接再厉!',
+              style: const TextStyle(color: Colors.white),
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 16),
+            Consumer<UserProvider>(
+              builder: (ctx, user, _) => Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.emoji_events, color: Colors.amber, size: 20),
+                  const SizedBox(width: 6),
+                  Text(
+                    '胜率 ${user.winRate}%',
+                    style: const TextStyle(color: Colors.white70),
+                  ),
+                  const SizedBox(width: 16),
+                  Text(
+                    '${user.totalWins}胜 ${user.totalLosses}负',
+                    style: const TextStyle(color: Colors.white54),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
         actions: [
           TextButton(
