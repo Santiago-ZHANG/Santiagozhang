@@ -76,6 +76,23 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     final sprite = _cardSprites[event.attackerId];
     if (sprite != null) {
       sprite.playDeployAnimation();
+      // 部署粒子特效
+      _addParticleEffect(
+        sprite.absoluteCenter,
+        _deployParticleColor(sprite.battleCard.card.rarity),
+        ParticleGenerator(
+          lifespan: 0.6,
+          count: 20,
+          speed: 200,
+          spread: pi * 2,
+          colors: [
+            _rarityColor(sprite.battleCard.card.rarity),
+            Colors.white,
+            _rarityColor(sprite.battleCard.card.rarity).withAlpha(200),
+          ],
+          size: 8,
+        ),
+      );
     }
   }
 
@@ -90,24 +107,31 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
       isPlayer: !event.isPlayerAttacking,
     );
 
-    // 突进
-    await attacker.animateAttack(targetSlotPos);
+    // 突进动画（非阻塞）
+    attacker.animateAttackTo(targetSlotPos);
+
+    // 延迟后在目标位置播放命中特效
+    await Future.delayed(const Duration(milliseconds: 150));
 
     // 命中特效
     final target = _cardSprites[event.targetId];
+    final particleColor = event.isPlayerAttacking
+        ? const Color(0xFF2196F3)
+        : const Color(0xFFFF5722);
+
     if (target != null) {
       target.playHitEffect();
       target.showDamageNumber(event.damage);
+      // 命中粒子
+      _addParticleEffect(
+        target.absolutePosition,
+        particleColor,
+        _makeHitParticles(particleColor),
+      );
     } else {
       // 直击基地特效
-      playSpellEffect(
-        targetSlotPos,
-        event.isPlayerAttacking ? const Color(0xFFFF5722) : const Color(0xFF2196F3),
-      );
+      _addParticleEffect(targetSlotPos, particleColor, _makeHitParticles(particleColor));
     }
-
-    // 返回
-    await attacker.animateReturn();
   }
 
   Vector2 _slotPosition(int lane, int slot, {required bool isPlayer}) {
@@ -118,34 +142,70 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
   }
 
   void _playDirectHitEffect(BattleEvent event) {
-    // 直击玩家 - 目标位置是对方基地中心
     final targetPos = Vector2(
       (event.targetLane ?? 1) * size.x / 3 + size.x / 6,
       event.isPlayerAttacking ? size.y * 0.05 : size.y * 0.95,
     );
     final attacker = _cardSprites[event.attackerId];
     if (attacker != null) {
-      _ = attacker.animateAttack(targetPos).then((_) => attacker.animateReturn());
+      attacker.animateAttackTo(targetPos);
     }
-    playSpellEffect(
-      targetPos,
-      event.isPlayerAttacking ? const Color(0xFFFF5722) : const Color(0xFF2196F3),
-    );
+
+    final particleColor = event.isPlayerAttacking
+        ? const Color(0xFFFF5722)
+        : const Color(0xFF2196F3);
+
+    _addParticleEffect(targetPos, particleColor, _makeHitParticles(particleColor));
   }
 
   void _playDeathEffect(BattleEvent event) {
     final target = _cardSprites[event.targetId];
     if (target != null) {
-      target.playDeathAnimation().then((_) {
-        _cardSprites.remove(event.targetId);
-        target.removeFromParent();
-      });
+      // 死亡飘散动画
+      target.playDeathAnimation();
+      // 死亡粒子
+      _addParticleEffect(
+        target.absolutePosition,
+        _rarityColor(target.battleCard.card.rarity),
+        _makeDeathParticles(_rarityColor(target.battleCard.card.rarity)),
+      );
     }
   }
 
   void _playDamageNumber(BattleEvent event) {
     final target = _cardSprites[event.targetId];
     target?.showDamageNumber(event.damage);
+  }
+
+  Particle _makeHitParticles(Color color) {
+    return ParticleGenerator(
+      lifespan: 0.4,
+      count: 12,
+      speed: 150,
+      spread: pi * 2,
+      colors: [color, color.withAlpha(180), Colors.white],
+      size: 6,
+    );
+  }
+
+  Particle _makeDeathParticles(Color cardColor) {
+    return ParticleGenerator(
+      lifespan: 0.8,
+      count: 25,
+      speed: 180,
+      spread: pi * 2,
+      colors: [cardColor, Colors.grey, Colors.black87],
+      size: 10,
+    );
+  }
+
+  Color _deployParticleColor(CardRarity rarity) => _rarityColor(rarity);
+
+  void _addParticleEffect(Vector2 position, Color color, Particle particle) {
+    add(ParticleEffectComponent(
+      position: position,
+      particle: particle,
+    ));
   }
 
   void _buildBattlefield() {
@@ -281,7 +341,6 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
   }
 
   void _onCardTapped(String cardId, int lane) {
-    // 选中卡牌高亮
     _cardSprites.values.forEach((s) => s.isSelected = false);
     _cardSprites[cardId]?.isSelected = true;
   }
@@ -296,7 +355,6 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     final attacker = _cardSprites[attackerId];
     if (attacker == null) return;
 
-    // 获取目标坐标
     final targetLaneComp =
         targetIsPlayer ? _playerLanes![targetLane] : _enemyLanes![targetLane];
     final targetSprite = targetLaneComp.children
@@ -306,30 +364,13 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
 
     final targetPos = targetSprite?.position ?? targetLaneComp.position;
 
-    // 突进动画
-    await attacker.animateAttack(targetPos);
+    attacker.animateAttackTo(targetPos);
 
-    // 命中粒子特效
+    await Future.delayed(const Duration(milliseconds: 150));
+
     if (targetSprite != null) {
       targetSprite.playHitEffect();
     }
-
-    // 攻击后摇
-    await attacker.animateReturn();
-  }
-
-  /// 播放法术/技能特效
-  void playSpellEffect(Vector2 position, Color color) {
-    add(ParticleEffectComponent(
-      position: position,
-      particle: MovingParticle(
-        speed: 100,
-        size: 10,
-        color: color,
-        direction: pi / 2,
-        directionVariation: pi,
-      ),
-    ));
   }
 
   /// 刷新战场显示
@@ -343,6 +384,10 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
   }
 }
 
+// ---------------------------------------------------------------------------
+// 卡牌精灵组件
+// ---------------------------------------------------------------------------
+
 /// 卡牌精灵组件
 class CardSprite extends PositionComponent with TapCallbacks {
   final BattleCard battleCard;
@@ -352,33 +397,45 @@ class CardSprite extends PositionComponent with TapCallbacks {
   bool isSelected = false;
   final Function(String cardId, int lane)? onTap;
 
+  // 初始位置记录（用于动画返回）
+  Vector2 _homePosition;
+
   CardSprite({
     required this.battleCard,
     required this.laneIndex,
     required this.slot,
     required this.isPlayerCard,
     this.onTap,
-  }) : super(
-          size: Vector2(80, 110),
-          position: _slotPosition(slot),
-        );
+  }) : _homePosition = _slotPosition(slot),
+       super(
+         size: Vector2(80, 110),
+         position: _slotPosition(slot),
+       );
 
   static Vector2 _slotPosition(int slot) {
     return Vector2(slot * 90.0 + 10, 30);
   }
+
+  Vector2 get absoluteCenter =>
+      Vector2(absolutePosition.x + size.x / 2, absolutePosition.y + size.y / 2);
 
   @override
   Vector2 get position => super.position;
 
   set targetSlot(int s) {
     slot = s;
+    _homePosition = _slotPosition(s);
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _updateAnimation(dt);
   }
 
   void updateBattleCard(BattleCard bc) {
-    // 更新战斗状态
     if (bc.currentHp != battleCard.currentHp) {
       battleCard.currentHp = bc.currentHp;
-      // HP 变化数字动画
     }
   }
 
@@ -429,10 +486,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: size.x - 8);
 
-    textPainter.paint(
-      canvas,
-      Offset((size.x - textPainter.width) / 2, 4),
-    );
+    textPainter.paint(canvas, Offset((size.x - textPainter.width) / 2, 4));
 
     // HP / ATK 显示
     _drawStat(canvas, '❤️', battleCard.actualHp.toString(),
@@ -440,7 +494,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
     _drawStat(canvas, '⚔️', battleCard.actualAttack.toString(),
         Offset(size.x - 24, size.y - 20));
 
-    // 攻击警告 (如果已攻击过)
+    // 攻击警告
     if (!battleCard.canAttack && isPlayerCard) {
       canvas.drawRect(
         toRect().deflate(2),
@@ -475,47 +529,112 @@ class CardSprite extends PositionComponent with TapCallbacks {
     }
   }
 
-  Future<void> animateAttack(Vector2 target) async {
-    final original = position.clone();
-    final adjustedTarget = Vector2(target.x, target.y - 20);
-    const duration = 0.15;
-    const steps = 9; // ~0.15s at 60fps
+  // -------------------------------------------------------------------------
+  // 非阻塞动画 — 状态机 + update() 驱动
+  // -------------------------------------------------------------------------
 
-    for (int i = 1; i <= steps; i++) {
-      final t = i / steps;
-      position = Vector2(
-        original.x + (adjustedTarget.x - original.x) * t,
-        original.y + (adjustedTarget.y - original.y) * t,
-      );
-      await Future.delayed(const Duration(milliseconds: 16));
-    }
-    position = adjustedTarget;
+  static const double _attackDuration = 0.15;
+  static const double _returnDuration = 0.15;
+  static const double _deployDuration = 0.3;
+  static const double _deathDuration = 0.4;
+
+  _AnimState _animState = _AnimState.idle;
+  Vector2 _animStart = Vector2.zero();
+  Vector2 _animTarget = Vector2.zero();
+  double _animElapsed = 0;
+  bool _isReturning = false;
+  Vector2 _preAttackHome = Vector2.zero();
+  Vector2 _scaleFrom = Vector2.all(1.0);
+  Vector2 _scaleTo = Vector2.all(1.0);
+
+  /// 攻击突进动画（非阻塞，在 update() 里执行）
+  void animateAttackTo(Vector2 target) {
+    if (_animState != _AnimState.idle) return; // 动画中禁止新动画
+    _animState = _AnimState.attacking;
+    _animStart = position.clone();
+    _animTarget = Vector2(target.x, target.y - 20);
+    _animElapsed = 0;
+    _isReturning = false;
+    _preAttackHome = _homePosition;
   }
 
-  Future<void> animateReturn() async {
-    final original = position.clone();
-    final startPos = position.clone();
-    const duration = 0.15;
-    const steps = 9;
+  void _updateAnimation(double dt) {
+    if (_animState == _AnimState.idle) return;
 
-    for (int i = 1; i <= steps; i++) {
-      final t = i / steps;
-      position = Vector2(
-        startPos.x + (original.x - startPos.x) * t,
-        startPos.y + (original.y - startPos.y) * t,
+    _animElapsed += dt;
+
+    if (_animState == _AnimState.attacking) {
+      if (!_isReturning) {
+        // 突进阶段
+        final t = (_animElapsed / _attackDuration).clamp(0.0, 1.0);
+        final easeT = t * t;
+        position = Vector2(
+          _animStart.x + (_animTarget.x - _animStart.x) * easeT,
+          _animStart.y + (_animTarget.y - _animStart.y) * easeT,
+        );
+        if (t >= 1.0) {
+          _isReturning = true;
+          _animElapsed = 0;
+          position = _animTarget;
+        }
+      } else {
+        // 返回阶段
+        final t = (_animElapsed / _returnDuration).clamp(0.0, 1.0);
+        final easeT = 1 - (1 - t) * (1 - t);
+        position = Vector2(
+          _animTarget.x + (_preAttackHome.x - _animTarget.x) * easeT,
+          _animTarget.y + (_preAttackHome.y - _animTarget.y) * easeT,
+        );
+        if (t >= 1.0) {
+          position = _preAttackHome;
+          _animState = _AnimState.idle;
+        }
+      }
+    } else if (_animState == _AnimState.deploying) {
+      // 部署动画：从 0.5 缩放到 1.0
+      final t = (_animElapsed / _deployDuration).clamp(0.0, 1.0);
+      final easeT = 1 - (1 - t) * (1 - t); // ease out
+      scale = Vector2(
+        _scaleFrom.x + (_scaleTo.x - _scaleFrom.x) * easeT,
+        _scaleFrom.y + (_scaleTo.y - _scaleFrom.y) * easeT,
       );
-      await Future.delayed(const Duration(milliseconds: 16));
+      if (t >= 1.0) {
+        scale = _scaleTo;
+        _animState = _AnimState.idle;
+      }
+    } else if (_animState == _AnimState.dying) {
+      // 死亡动画：向上飘 + 渐隐
+      final t = (_animElapsed / _deathDuration).clamp(0.0, 1.0);
+      position = Vector2(
+        _animStart.x,
+        _animStart.y - t * 40,
+      );
+      if (t >= 1.0) {
+        removeFromParent();
+        _animState = _AnimState.idle;
+      }
     }
-    position = original;
+  }
+
+  void animateReturnHome(Vector2 originalPos) {
+    if (_animState != _AnimState.idle) return;
+    _homePosition = originalPos;
+    // 快速返回直接设置
+    position = originalPos;
   }
 
   void playHitEffect() {
-    // 闪烁红色
-    final original = priority;
+    // 通过优先级闪烁来表现受击，延迟恢复
+    final originalPriority = priority;
     priority = 999;
-    Future.delayed(const Duration(milliseconds: 100), () {
-      priority = original;
-    });
+    // 使用游戏内的 timer 来延迟恢复
+    if (game != null) {
+      game!.add(_HitFlashComponent(
+        sprite: this,
+        originalPriority: originalPriority,
+        delay: 0.1,
+      ));
+    }
   }
 
   /// 显示伤害数字
@@ -523,36 +642,27 @@ class CardSprite extends PositionComponent with TapCallbacks {
     if (damage <= 0) return;
     final dmgText = DamageText(
       text: '-$damage',
-      position: Vector2(size.x / 2 - 10, -10),
+      position: Vector2(absolutePosition.x + size.x / 2 - 10,
+                        absolutePosition.y - 10),
     );
-    parent?.add(dmgText);
+    game?.add(dmgText);
   }
 
   /// 部署入场动画
   void playDeployAnimation() {
-    // 从透明渐入 + 轻微放大
-    final originalScale = scale.scale(Vector2.all(0.5));
-    scale = originalScale;
-    final targetScale = Vector2.all(1.0);
-
-    Future.doWhile(() async {
-      await Future.delayed(const Duration(milliseconds: 16));
-      scale = Vector2(
-        scale.x + (targetScale.x - scale.x) * 0.2,
-        scale.y + (targetScale.y - scale.y) * 0.2,
-      );
-      return (scale.x - targetScale.x).abs() > 0.01;
-    });
+    if (_animState != _AnimState.idle) return;
+    _animState = _AnimState.deploying;
+    _scaleFrom = Vector2.all(0.5);
+    _scaleTo = Vector2.all(1.0);
+    _animElapsed = 0;
   }
 
-  /// 死亡动画
-  Future<void> playDeathAnimation() async {
-    // 向上飘散 + 渐隐
-    final originalY = position.y;
-    for (int i = 0; i < 10; i++) {
-      await Future.delayed(const Duration(milliseconds: 30));
-      position = Vector2(position.x, position.y - 5);
-    }
+  /// 死亡动画（向上飘散 + 渐隐）
+  void playDeathAnimation() {
+    if (_animState == _AnimState.dying) return;
+    _animState = _AnimState.dying;
+    _animStart = position.clone();
+    _animElapsed = 0;
   }
 
   @override
@@ -562,20 +672,58 @@ class CardSprite extends PositionComponent with TapCallbacks {
   }
 }
 
+enum _AnimState { idle, attacking, deploying, dying }
+
+// ---------------------------------------------------------------------------
+// HitFlash 组件 — 非阻塞受击闪烁
+// ---------------------------------------------------------------------------
+
+class _HitFlashComponent extends PositionComponent {
+  final CardSprite sprite;
+  final int originalPriority;
+  final double delay;
+  double _elapsed = 0;
+
+  _HitFlashComponent({
+    required this.sprite,
+    required this.originalPriority,
+    required this.delay,
+  }) : super(size: Vector2.zero());
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _elapsed += dt;
+    if (_elapsed >= delay) {
+      sprite.priority = originalPriority;
+      removeFromParent();
+    }
+  }
+}
+
+// ---------------------------------------------------------------------------
+// 伤害数字漂浮组件
+// ---------------------------------------------------------------------------
+
 /// 伤害数字漂浮组件
 class DamageText extends PositionComponent {
   final String text;
+  double _elapsed = 0;
+  final double duration = 1.0;
 
   DamageText({required this.text, required Vector2 position})
       : super(position: position, size: Vector2(60, 20));
 
   @override
   void render(Canvas canvas) {
+    final progress = _elapsed / duration;
+    final opacity = (1 - progress).clamp(0.0, 1.0);
+
     final tp = TextPainter(
       text: TextSpan(
         text: text,
-        style: const TextStyle(
-          color: Color(0xFFFF5252),
+        style: TextStyle(
+          color: const Color(0xFFFF5252).withAlpha((opacity * 255).round()),
           fontSize: 16,
           fontWeight: FontWeight.bold,
         ),
@@ -588,15 +736,17 @@ class DamageText extends PositionComponent {
   @override
   void update(double dt) {
     super.update(dt);
-    position = Vector2(position.x, position.y - 1);
-    // 向上飘动
-    final opacity = opacity < 0 ? 0 : opacity - 0.05;
-    // 渐隐后移除
-    if (opacity <= 0) {
+    _elapsed += dt;
+    position = Vector2(position.x, position.y - 0.8);
+    if (_elapsed >= duration) {
       removeFromParent();
     }
   }
 }
+
+// ---------------------------------------------------------------------------
+// 战场 UI 组件
+// ---------------------------------------------------------------------------
 
 /// 道路组件
 class LaneComponent extends PositionComponent {
@@ -617,19 +767,12 @@ class LaneComponent extends PositionComponent {
         ? const Color(0xFF1A73E8).withAlpha(30)
         : const Color(0xFFEA4335).withAlpha(30);
 
-    canvas.drawRect(
-      toRect(),
-      Paint()..color = color,
-    );
+    canvas.drawRect(toRect(), Paint()..color = color);
 
-    // 道路名
     final label = TextPainter(
       text: TextSpan(
         text: isPlayer ? '我方线路${laneIndex + 1}' : '敌方线路${laneIndex + 1}',
-        style: TextStyle(
-          color: Colors.white.withAlpha(80),
-          fontSize: 10,
-        ),
+        style: TextStyle(color: Colors.white.withAlpha(80), fontSize: 10),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
@@ -656,13 +799,11 @@ class HealthBarComponent extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
-    // 背景
     canvas.drawRRect(
       RRect.fromRectAndRadius(toRect(), const Radius.circular(10)),
       Paint()..color = Colors.grey.shade800,
     );
 
-    // 血条
     final ratio = (currentHp / maxHp).clamp(0.0, 1.0);
     final fillWidth = size.x * ratio;
     final color = ratio > 0.5
@@ -679,7 +820,6 @@ class HealthBarComponent extends PositionComponent {
       Paint()..color = color,
     );
 
-    // 文字
     final tp = TextPainter(
       text: TextSpan(
         text: '$currentHp / $maxHp',
@@ -693,7 +833,6 @@ class HealthBarComponent extends PositionComponent {
     )..layout();
     tp.paint(canvas, Offset((size.x - tp.width) / 2, (size.y - tp.height) / 2));
 
-    // 标签
     final label = TextPainter(
       text: TextSpan(
         text: isPlayer ? '我方' : '敌方',
@@ -731,9 +870,7 @@ class ManaDisplayComponent extends PositionComponent {
         Offset(cx, 30),
         4,
         Paint()
-          ..color = filled
-              ? const Color(0xFF2196F3)
-              : Colors.grey.shade700,
+          ..color = filled ? const Color(0xFF2196F3) : Colors.grey.shade700!,
       );
     }
 

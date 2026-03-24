@@ -1,5 +1,6 @@
 import 'dart:math';
 import '../models/card.dart';
+import 'enemy_ai.dart';
 
 /// 战场卡牌包装类 - 包含运行时状态
 class BattleCard {
@@ -408,13 +409,8 @@ class BattleSystem {
   }
 
   void _enemyAI() {
-    for (var card in List.from(enemyHand)) {
-      for (int lane = 0; lane < laneCount; lane++) {
-        if (playCard(card, lane, isPlayer: false)) break;
-      }
-    }
-    combatPhase();
-    endTurn();
+    final ai = EnemyAI(this);
+    ai.takeTurn();
   }
 
   BattleState getState() {
