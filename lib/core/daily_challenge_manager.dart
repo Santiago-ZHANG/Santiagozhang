@@ -6,7 +6,7 @@ import 'daily_challenge.dart';
 
 /// 每日挑战持久化管理器
 /// 处理进度保存、奖励领取、连续打卡追踪
-class DailyChallengeManager {
+class DailyChallengeManager extends ChangeNotifier {
   static const String _storageKey = 'daily_challenges_v2';
 
   DailyChallenge? _todayChallenge;
@@ -102,6 +102,7 @@ class DailyChallengeManager {
     }
 
     await _save();
+    notifyListeners();
   }
 
   /// 领取奖励
@@ -111,6 +112,7 @@ class DailyChallengeManager {
     final challenge = todayChallenge;
     _claimedRewardIds.add(challenge.id);
     await _save();
+    notifyListeners();
     return challenge.rewards;
   }
 

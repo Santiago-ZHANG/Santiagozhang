@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/daily_challenge.dart';
+import '../core/daily_challenge_manager.dart';
 import '../models/card.dart';
 import '../providers/card_collection.dart';
 import '../providers/user_provider.dart';
@@ -12,6 +13,7 @@ import 'lan_lobby_screen.dart';
 import 'deck_screen.dart';
 import 'shop_screen.dart';
 import 'card_detail_screen.dart';
+import 'daily_challenge_screen.dart';
 
 /// 主页 - 游戏入口
 class HomeScreen extends StatefulWidget {
@@ -381,150 +383,201 @@ class _HomeContent extends StatelessWidget {
   }
 
   Widget _buildDailyChallenge(BuildContext context) {
-    final manager = DailyChallengeManager();
-    final challenge = manager.todayChallenge;
+    return Consumer<DailyChallengeManager>(
+      builder: (context, manager, _) {
+        final info = manager.getDisplayInfo();
+        final progressColor =
+            info.isCompleted ? Colors.green : const Color(0xFFD4AF37);
 
-    final progressColor = challenge.isCompleted
-        ? Colors.green
-        : const Color(0xFFD4AF37);
-
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
-              '📅 每日挑战',
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 18,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-              decoration: BoxDecoration(
-                color: progressColor.withAlpha(50),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: progressColor),
-              ),
-              child: Text(
-                challenge.isCompleted ? '已完成 ✓' : '进行中',
-                style: TextStyle(color: progressColor, fontSize: 12),
-              ),
-            ),
-          ],
-        ),
-        const SizedBox(height: 12),
-        GestureDetector(
-          onTap: () => Navigator.push(
-            context,
-            MaterialPageRoute(builder: (_) => const RelicScannerScreen()),
-          ),
-          child: Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [
-                  const Color(0xFF1B3A1B),
-                  const Color(0xFF0D1F0D),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: progressColor.withAlpha(100)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 Row(
                   children: [
-                    const Icon(Icons.emoji_events, color: Color(0xFFD4AF37), size: 24),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Text(
-                        challenge.title,
-                        style: const TextStyle(
-                          color: Colors.white,
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                        ),
+                    const Text(
+                      '📅 每日挑战',
+                      style: TextStyle(
+                        color: Colors.white,
+                        fontSize: 18,
+                        fontWeight: FontWeight.bold,
                       ),
                     ),
-                    const Icon(Icons.chevron_right, color: Colors.white54),
+                    if (info.streak > 0) ...[
+                      const SizedBox(width: 8),
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                            horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: Colors.orange.withAlpha(40),
+                          borderRadius: BorderRadius.circular(10),
+                        ),
+                        child: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.local_fire_department,
+                                color: Colors.orange, size: 12),
+                            const SizedBox(width: 2),
+                            Text(
+                              '${info.streak}',
+                              style: const TextStyle(
+                                  color: Colors.orange, fontSize: 11),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
                 ),
-                const SizedBox(height: 8),
-                Text(
-                  challenge.description,
-                  style: const TextStyle(color: Colors.white70, fontSize: 13),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                const SizedBox(height: 12),
-                // 关键词标签
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 6,
-                  children: challenge.targetLabels.map((label) {
-                    return Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFD4AF37).withAlpha(40),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        label,
-                        style: const TextStyle(
-                          color: Color(0xFFD4AF37),
-                          fontSize: 11,
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                if (!challenge.isCompleted) ...[
-                  const SizedBox(height: 12),
-                  // 进度条
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(4),
-                          child: LinearProgressIndicator(
-                            value: challenge.progress / 100,
-                            backgroundColor: Colors.white10,
-                            valueColor: AlwaysStoppedAnimation(progressColor),
-                            minHeight: 6,
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Text(
-                        '${challenge.progress}%',
-                        style: TextStyle(color: progressColor, fontSize: 12),
-                      ),
-                    ],
+                GestureDetector(
+                  onTap: () => Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          DailyChallengeScreen(manager: manager),
+                    ),
                   ),
-                ],
-                if (challenge.isCompleted) ...[
-                  const SizedBox(height: 8),
-                  const Row(
-                    children: [
-                      Icon(Icons.check_circle, color: Colors.green, size: 16),
-                      SizedBox(width: 6),
-                      Text(
-                        '挑战已完成！奖励已发放',
-                        style: TextStyle(color: Colors.green, fontSize: 13),
-                      ),
-                    ],
+                  child: Container(
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: progressColor.withAlpha(50),
+                      borderRadius: BorderRadius.circular(12),
+                      border: Border.all(color: progressColor),
+                    ),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          info.isCompleted ? '已完成 ✓' : '进行中',
+                          style: TextStyle(color: progressColor, fontSize: 12),
+                        ),
+                        const SizedBox(width: 4),
+                        Icon(Icons.chevron_right, color: progressColor, size: 16),
+                      ],
+                    ),
                   ),
-                ],
+                ),
               ],
             ),
-          ),
-        ),
-      ],
+            const SizedBox(height: 12),
+            GestureDetector(
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => DailyChallengeScreen(manager: manager),
+                ),
+              ),
+              child: Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  gradient: const LinearGradient(
+                    colors: [Color(0xFF1B3A1B), Color(0xFF0D1F0D)],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  border: Border.all(color: progressColor.withAlpha(100)),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.emoji_events,
+                            color: Color(0xFFD4AF37), size: 24),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: Text(
+                            info.title,
+                            style: const TextStyle(
+                              color: Colors.white,
+                              fontSize: 16,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                        const Icon(Icons.chevron_right, color: Colors.white54),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      info.description,
+                      style: const TextStyle(color: Colors.white70, fontSize: 13),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: info.targetLabels.map((label) {
+                        return Container(
+                          padding: const EdgeInsets.symmetric(
+                              horizontal: 8, vertical: 3),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFD4AF37).withAlpha(40),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            label,
+                            style: const TextStyle(
+                              color: Color(0xFFD4AF37),
+                              fontSize: 11,
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    if (!info.isCompleted) ...[
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ClipRRect(
+                              borderRadius: BorderRadius.circular(4),
+                              child: LinearProgressIndicator(
+                                value: info.progress / 100,
+                                backgroundColor: Colors.white10,
+                                valueColor:
+                                    AlwaysStoppedAnimation(progressColor),
+                                minHeight: 6,
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Text(
+                            '${info.progress}%',
+                            style:
+                                TextStyle(color: progressColor, fontSize: 12),
+                          ),
+                        ],
+                      ),
+                    ],
+                    if (info.isCompleted) ...[
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          const Icon(Icons.check_circle,
+                              color: Colors.green, size: 16),
+                          const SizedBox(width: 6),
+                          Text(
+                            info.isRewardClaimed
+                                ? '奖励已领取'
+                                : '挑战完成！点击领取奖励',
+                            style: const TextStyle(
+                                color: Colors.green, fontSize: 13),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 
