@@ -1,0 +1,86 @@
+{
+  "characters": {
+    "liubei": {
+      "name": "刘备",
+      "title": "汉昭烈帝",
+      "chapter": "ch1_taoyuan",
+      "image": "assets/story/characters/liubei.svg",
+      "description": "中山靖王之后，以仁德闻名，与关羽、张飞结为异姓兄弟。"
+    },
+    "guanyu": {
+      "name": "关羽",
+      "title": "美髯公",
+      "chapter": "ch1_taoyuan",
+      "image": "assets/story/characters/guanyu.svg",
+      "description": "面如重枣，胯下赤兔马，手持青龙偃月刀，忠义无双。"
+    },
+    "zhangfei": {
+      "name": "张飞",
+      "title": "猛将军",
+      "chapter": "ch1_taoyuan",
+      "image": "assets/story/characters/zhangfei.svg",
+      "description": "豹头环眼，声如巨雷，性如烈火，丈八蛇矛无人能挡。"
+    },
+    "zhugeliang": {
+      "name": "诸葛亮",
+      "title": "卧龙先生",
+      "chapter": "ch3_chibi",
+      "image": "assets/story/characters/zhugeliang.svg",
+      "description": "上知天文，下知地理，羽扇纶巾，谈笑间樯橹灰飞烟灭。"
+    },
+    "caocao": {
+      "name": "曹操",
+      "title": "魏武之雄",
+      "chapter": "ch3_chibi",
+      "image": "assets/story/characters/caocao.svg",
+      "description": "乱世之奸雄，挟天子以令诸侯，百万大军南下。"
+    },
+    "songjiang": {
+      "name": "宋江",
+      "title": "呼保义",
+      "chapter": "ch4_liangshan",
+      "image": "assets/story/characters/songjiang.svg",
+      "description": "仗义疏财，广交天下好汉，108将之首。"
+    },
+    "wusong": {
+      "name": "武松",
+      "title": "行者",
+      "chapter": "ch4_liangshan",
+      "image": "assets/story/characters/wusong.svg",
+      "description": "景阳冈打虎英雄，为兄报仇后落草梁山。"
+    },
+    "linchong": {
+      "name": "林冲",
+      "title": "豹子头",
+      "chapter": "ch4_liangshan",
+      "image": "assets/story/characters/linchong.svg",
+      "description": "东京八十万禁军枪棒教头，风雪山神庙后被迫落草。"
+    }
+  },
+  "backgrounds": {
+    "taoyuan": {
+      "name": "桃园",
+      "chapter": "ch1_taoyuan",
+      "image": "assets/story/backgrounds/taoyuan.svg",
+      "description": "幽州城外，桃花盛开，三英雄在此结义。"
+    },
+    "chibi": {
+      "name": "赤壁",
+      "chapter": "ch3_chibi",
+      "image": "assets/story/backgrounds/chibi.svg",
+      "description": "长江之畔，东南风起，火光冲天。"
+    },
+    "liangshan": {
+      "name": "梁山",
+      "chapter": "ch4_liangshan",
+      "image": "assets/story/backgrounds/liangshan.svg",
+      "description": "八百里水泊，忠义堂前，替天行道。"
+    },
+    "shengchen": {
+      "name": "黄泥冈",
+      "chapter": "ch2_zhiqv",
+      "image": "assets/story/backgrounds/shengchen.svg",
+      "description": "智取生辰纲之地，七星聚义。"
+    }
+  }
+}

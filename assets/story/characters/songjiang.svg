@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="bg6" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e"/>
+      <stop offset="100%" style="stop-color:#16213e"/>
+    </linearGradient>
+    <linearGradient id="blue" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#4169e1"/>
+      <stop offset="100%" style="stop-color:#191970"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#bg6)"/>
+  <rect x="10" y="10" width="380" height="580" fill="none" stroke="#4169e1" stroke-width="3"/>
+  <rect x="20" y="20" width="360" height="560" fill="none" stroke="#4169e1" stroke-width="1"/>
+  <!-- 宋江形象 - 黑矮 -->
+  <ellipse cx="200" cy="210" rx="95" ry="115" fill="#3d2914"/>
+  <ellipse cx="200" cy="195" rx="70" ry="85" fill="#2d1f10"/>
+  <!-- 面黑身矮 -->
+  <ellipse cx="200" cy="200" rx="55" ry="65" fill="#3d2914"/>
+  <!-- 眼睛 -->
+  <path d="M160 190 Q175 185 190 190" stroke="#1a1a1a" stroke-width="3" fill="none"/>
+  <path d="M210 190 Q225 185 240 190" stroke="#1a1a1a" stroke-width="3" fill="none"/>
+  <ellipse cx="175" cy="195" rx="10" ry="7" fill="#1a1a1a"/>
+  <ellipse cx="225" cy="195" rx="10" ry="7" fill="#1a1a1a"/>
+  <circle cx="177" cy="193" r="4" fill="#4169e1"/>
+  <circle cx="227" cy="193" r="4" fill="#4169e1"/>
+  <!-- 胡须 -->
+  <path d="M165 245 Q200 280 235 245" fill="#1a1a1a"/>
+  <!-- 蓝衣 -->
+  <path d="M95 310 Q65 360 75 460 L150 500 L200 480 L250 500 L325 460 Q335 360 305 310 Z" fill="url(#blue)"/>
+  <path d="M175 340 L200 360 L225 340" stroke="#ffd700" stroke-width="2" fill="none"/>
+  <!-- 文字 -->
+  <text x="200" y="540" text-anchor="middle" font-family="serif" font-size="28" fill="#4169e1">宋江</text>
+  <text x="200" y="570" text-anchor="middle" font-family="serif" font-size="16" fill="#aaa">呼保义</text>
+  <text x="200" y="590" text-anchor="middle" font-family="serif" font-size="12" fill="#666">替天行道·第四章</text>
+</svg>

@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="bg3" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e"/>
+      <stop offset="100%" style="stop-color:#16213e"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#bg3)"/>
+  <rect x="10" y="10" width="380" height="580" fill="none" stroke="#4169e1" stroke-width="3"/>
+  <rect x="20" y="20" width="360" height="560" fill="none" stroke="#4169e1" stroke-width="1"/>
+  <!-- 张飞形象 -->
+  <ellipse cx="200" cy="200" rx="100" ry="120" fill="#4a3520"/>
+  <ellipse cx="200" cy="185" rx="75" ry="90" fill="#5a4530"/>
+  <!-- 眼睛（环眼） -->
+  <circle cx="165" cy="180" r="22" fill="#fff"/>
+  <circle cx="235" cy="180" r="22" fill="#fff"/>
+  <circle cx="165" cy="180" r="15" fill="#1a1a1a"/>
+  <circle cx="235" cy="180" r="15" fill="#1a1a1a"/>
+  <circle cx="168" cy="177" r="6" fill="#ffd700"/>
+  <circle cx="238" cy="177" r="6" fill="#ffd700"/>
+  <!-- 眉毛（粗黑） -->
+  <path d="M140 155 Q165 145 185 155" stroke="#1a1a1a" stroke-width="8" fill="none"/>
+  <path d="M215 155 Q235 145 260 155" stroke="#1a1a1a" stroke-width="8" fill="none"/>
+  <!-- 络腮胡（张飞是黑脸虬髯） -->
+  <ellipse cx="200" cy="280" rx="80" ry="60" fill="#1a1a1a"/>
+  <path d="M130 250 Q110 300 130 350" stroke="#1a1a1a" stroke-width="25" fill="none"/>
+  <path d="M270 250 Q290 300 270 350" stroke="#1a1a1a" stroke-width="25" fill="none"/>
+  <!-- 衣服 -->
+  <path d="M90 300 Q60 350 70 450 L150 500 L200 480 L250 500 L330 450 Q340 350 310 300 Z" fill="#1a1a1a"/>
+  <path d="M170 320 L200 350 L230 320" stroke="#ffd700" stroke-width="3" fill="none"/>
+  <!-- 丈八蛇矛暗示 -->
+  <rect x="50" y="200" width="6" height="250" fill="#8b4513" transform="rotate(-20, 53, 325)"/>
+  <path d="M30 150 L50 200 L70 150 Z" fill="#c0c0c0" transform="rotate(-20, 50, 175)"/>
+  <!-- 文字 -->
+  <text x="200" y="540" text-anchor="middle" font-family="serif" font-size="28" fill="#4169e1">张飞</text>
+  <text x="200" y="570" text-anchor="middle" font-family="serif" font-size="16" fill="#aaa">猛将军</text>
+  <text x="200" y="590" text-anchor="middle" font-family="serif" font-size="12" fill="#666">桃园豪义·第一章</text>
+</svg>

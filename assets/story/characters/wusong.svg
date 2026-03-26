@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+  <defs>
+    <linearGradient id="bg7" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#1a1a2e"/>
+      <stop offset="100%" style="stop-color:#16213e"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="600" fill="url(#bg7)"/>
+  <rect x="10" y="10" width="380" height="580" fill="none" stroke="#ff6347" stroke-width="3"/>
+  <rect x="20" y="20" width="360" height="560" fill="none" stroke="#ff6347" stroke-width="1"/>
+  <!-- 武松形象 - 壮士 -->
+  <ellipse cx="200" cy="200" rx="100" ry="120" fill="#4a3520"/>
+  <ellipse cx="200" cy="185" rx="72" ry="88" fill="#deb887"/>
+  <!-- 头巾 -->
+  <path d="M110 120 Q200 60 290 120 L280 150 Q200 110 120 150 Z" fill="#ff6347"/>
+  <path d="M120 140 Q200 100 280 140" stroke="#ffd700" stroke-width="3" fill="none"/>
+  <!-- 眼睛（英武） -->
+  <path d="M150 175 Q170 165 190 175" stroke="#3d2914" stroke-width="5" fill="none"/>
+  <path d="M210 175 Q230 165 250 175" stroke="#3d2914" stroke-width="5" fill="none"/>
+  <ellipse cx="170" cy="182" rx="14" ry="10" fill="#1a1a1a"/>
+  <ellipse cx="230" cy="182" rx="14" ry="10" fill="#1a1a1a"/>
+  <circle cx="173" cy="180" r="6" fill="#ff6347"/>
+  <circle cx="233" cy="180" r="6" fill="#ff6347"/>
+  <!-- 络腮胡 -->
+  <ellipse cx="200" cy="270" rx="70" ry="50" fill="#1a1a1a"/>
+  <!-- 服装 -->
+  <path d="M90 300 Q60 350 70 450 L150 500 L200 480 L250 500 L330 450 Q340 350 310 300 Z" fill="#8b4513"/>
+  <path d="M165 330 L200 360 L235 330" stroke="#ffd700" stroke-width="3" fill="none"/>
+  <!-- 戒刀暗示 -->
+  <rect x="40" y="320" width="6" height="100" fill="#c0c0c0"/>
+  <rect x="38" y="380" width="10" height="8" fill="#654321"/>
+  <!-- 文字 -->
+  <text x="200" y="540" text-anchor="middle" font-family="serif" font-size="28" fill="#ff6347">武松</text>
+  <text x="200" y="570" text-anchor="middle" font-family="serif" font-size="16" fill="#aaa">行者</text>
+  <text x="200" y="590" text-anchor="middle" font-family="serif" font-size="12" fill="#666">替天行道·第四章</text>
+</svg>
