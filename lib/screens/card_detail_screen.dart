@@ -128,25 +128,38 @@ class CardDetailScreen extends StatelessWidget {
               const SizedBox(height: 20),
               _buildSectionTitle('词条'),
               const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: card.keywords
-                    .map((k) => Chip(
-                          label: Text(k.name),
-                          backgroundColor: color.withOpacity(0.2),
-                        ))
-                    .toList(),
-              ),
+              ...card.keywords.map((k) => _buildKeywordCard(k, color)),
             ],
 
             // Skills
             if (card.skills.isNotEmpty) ...[
               const SizedBox(height: 20),
-              _buildSectionTitle('技能'),
+              _buildSectionTitle('主动技能'),
               const SizedBox(height: 12),
-              ...card.skills.map((s) => _buildSkillCard(s)),
+              ...card.skills.map((s) => _buildSkillCard(s, color)),
             ],
+
+            // Card lore
+            const SizedBox(height: 20),
+            _buildSectionTitle('卡牌故事'),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: color.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: color.withOpacity(0.3)),
+              ),
+              child: Text(
+                _generateCardLore(),
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.8),
+                  fontSize: 14,
+                  fontStyle: FontStyle.italic,
+                  height: 1.5,
+                ),
+              ),
+            ),
 
             // Created time
             const SizedBox(height: 30),
@@ -307,49 +320,244 @@ class CardDetailScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildSkillCard(CardSkill skill) {
+  Widget _buildSkillCard(CardSkill skill, Color color) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.05),
+        gradient: LinearGradient(
+          colors: [color.withOpacity(0.2), Colors.white.withOpacity(0.05)],
+        ),
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Colors.cyan.withOpacity(0.3)),
+        border: Border.all(color: color.withOpacity(0.5)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              const Icon(Icons.auto_awesome, color: Colors.cyan, size: 20),
-              const SizedBox(width: 8),
-              Text(
-                skill.name,
-                style: const TextStyle(
-                  color: Colors.cyan,
-                  fontWeight: FontWeight.bold,
+              Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.3),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Icon(Icons.auto_awesome, color: color, size: 18),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  skill.name,
+                  style: TextStyle(
+                    color: color,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
                 ),
               ),
-              const Spacer(),
-              Text(
-                'Cost: ${skill.cost}',
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.5),
-                  fontSize: 12,
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: Colors.amber.withOpacity(0.2),
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.bolt, color: Colors.amber, size: 14),
+                    const SizedBox(width: 2),
+                    Text(
+                      '${skill.cost}',
+                      style: const TextStyle(
+                        color: Colors.amber,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 12),
           Text(
             skill.description,
             style: TextStyle(
-              color: Colors.white.withOpacity(0.7),
+              color: Colors.white.withOpacity(0.85),
+              height: 1.4,
+            ),
+          ),
+          const SizedBox(height: 8),
+          // Effect type tag
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(
+              color: _getEffectColor(skill.effect).withOpacity(0.2),
+              borderRadius: BorderRadius.circular(6),
+            ),
+            child: Text(
+              _getEffectTypeName(skill.effect),
+              style: TextStyle(
+                color: _getEffectColor(skill.effect),
+                fontSize: 11,
+              ),
             ),
           ),
         ],
       ),
     );
+  }
+
+  Widget _buildKeywordCard(CardKeyword keyword, Color color) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: color.withOpacity(0.3)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            width: 8,
+            height: 8,
+            decoration: BoxDecoration(
+              color: color,
+              shape: BoxShape.circle,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  keyword.name,
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  keyword.description,
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.6),
+                    fontSize: 12,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.1),
+              borderRadius: BorderRadius.circular(4),
+            ),
+            child: Text(
+              '+${keyword.points}',
+              style: TextStyle(
+                color: Colors.white.withOpacity(0.5),
+                fontSize: 10,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _generateCardLore() {
+    // 根据卡牌类型和稀有度生成故事文本
+    final lores = <String>[];
+    
+    lores.add('这张卡承载着 ${card.name} 的传说。');
+    
+    switch (card.type) {
+      case CardType.unit:
+        lores.add('在无数次战斗中，它展现出无与伦比的力量。');
+        break;
+      case CardType.spell:
+        lores.add('古老的咒语蕴含其中，蕴含着神秘的力量。');
+        break;
+      case CardType.equip:
+        lores.add('这件神器经过岁月的洗礼，依旧锋利无比。');
+        break;
+      case CardType.env:
+        lores.add('这片领域的规则由它而改变。');
+        break;
+      default:
+        lores.add('它的力量在世界中留下了深刻的印记。');
+    }
+    
+    switch (card.rarity) {
+      case CardRarity.ur:
+        lores.add('传说级别的存在，只有真正的强者才能驾驭。');
+        break;
+      case CardRarity.ssr:
+        lores.add('稀有而珍贵，每一张都独一无二。');
+        break;
+      case CardRarity.sr:
+        lores.add('超越普通的品质，在战场上罕有敌手。');
+        break;
+      case CardRarity.r:
+        lores.add('稳定而出色，是可靠的战场伙伴。');
+        break;
+      case CardRarity.n:
+        lores.add('虽然普通，但潜力无限。');
+        break;
+    }
+    
+    return lores.join(' ');
+  }
+
+  Color _getEffectColor(String effect) {
+    switch (effect) {
+      case 'damage':
+      case 'true_damage':
+        return Colors.red;
+      case 'heal':
+      case 'draw_heal':
+        return Colors.green;
+      case 'shield':
+      case 'buff_atk':
+      case 'buff_def':
+        return Colors.blue;
+      case 'destroy':
+      case 'banish':
+        return Colors.purple;
+      case 'absorb':
+        return Colors.orange;
+      case 'seal':
+      case 'negate':
+        return Colors.cyan;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  String _getEffectTypeName(String effect) {
+    switch (effect) {
+      case 'damage': return '伤害';
+      case 'true_damage': return '无视防御伤害';
+      case 'heal': return '治疗';
+      case 'draw_heal': return '抽卡+治疗';
+      case 'shield': return '护盾';
+      case 'buff_atk': return '攻击强化';
+      case 'buff_def': return '防御强化';
+      case 'destroy': return '破坏';
+      case 'banish': return '除外';
+      case 'absorb': return '吸收';
+      case 'seal': return '封印';
+      case 'negate': return '无效';
+      case 'revive': return '复苏';
+      case 'draw': return '抽卡';
+      case 'aoe_damage': return '范围伤害';
+      case 'skip_turn': return '跳过回合';
+      default: return '特殊效果';
+    }
   }
 
   Color _getRarityColor(CardRarity rarity) {
@@ -370,13 +578,19 @@ class CardDetailScreen extends StatelessWidget {
   String _getTypeName(CardType type) {
     switch (type) {
       case CardType.unit:
-        return '单位卡';
+        return '灵影卡';
       case CardType.spell:
-        return '法术卡';
+        return '咒术卡';
       case CardType.equip:
-        return '装备卡';
+        return '武装卡';
       case CardType.env:
-        return '环境卡';
+        return '境域卡';
+      case CardType.ritual:
+        return '仪式卡';
+      case CardType.counter:
+        return '反击卡';
+      case CardType.continuous:
+        return '持续卡';
     }
   }
 
