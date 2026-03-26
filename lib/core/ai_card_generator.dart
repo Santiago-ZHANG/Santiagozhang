@@ -88,52 +88,186 @@ class AICardGenerator {
   // ============================================================
 
   /// 判定稀有度
-  /// 卡组序号越深(cardIndex越大)，高稀有度概率越高
+  /// 
+  /// 【图片内容 → 稀有度判定规则】
+  /// 
+  /// 【人物】
+  /// - 颜值/气质评分(1-10): ≤4=N, 5-6=R, 7=SR, 8=SSR, 9+=UR
+  /// - 姿态: 战斗姿态 +0.1, 正式/华丽 +0.15
+  /// - 服装: 制服<0.05, 普通<0.1, 华丽/传统<0.2, 皇室/神话<0.3
+  /// - 身份标签: 武士/将军/国王=SR+, 女神/天使/恶魔=SSR+
+  /// 
+  /// 【动物】
+  /// - 稀有动物种类: 普通宠物<0.2, 猛兽/海洋<0.4, 神兽/幻兽<0.7
+  /// - 数量: 单独<+0.1, 群体<0.05
+  /// 
+  /// 【物品/手办】
+  /// - 年份: <50年<0.1, 50-200<0.2, 200-1000<0.4, 1000+<0.6, 5000+文物<0.8
+  /// - 类型: 生活<0.1, 武器/工具<0.2, 艺术品<0.4, 文物<0.6, 神话遗物<0.8
+  /// 
+  /// 【场景】
+  /// - 普通风景<0.1, 城市地标<0.3, 历史遗迹<0.5, 神话/异界<0.7
+  /// 
+  /// 【艺术品】
+  /// - 临摹<0.2, 原创<0.5, 大师级<0.7, 传世名作<0.9
   static CardRarity _determineRarity(ImageFeatures features, int cardIndex) {
-    // 基础分：由图像置信度决定
     double baseScore = features.confidence;
+    final extra = features.extra;
+    final category = features.category;
 
-    // 类别加成
-    switch (features.category) {
-      case '人物':
-        if (features.extra['姿态'] == '战斗') baseScore += 0.12;
-        if (features.extra['体型'] == '强壮') baseScore += 0.08;
-        break;
-      case '动物':
-        baseScore += 0.08;
-        if (features.extra['稀有'] == true) baseScore += 0.2;
-        break;
-      case '手办':
-        baseScore += 0.2;
-        break;
-      case '艺术品':
-        baseScore += 0.15;
-        break;
-      case '场景':
-        baseScore -= 0.05;
-        break;
+    // =====================
+    // 人物类：颜值/气质为核心
+    // =====================
+    if (category == '人物') {
+      final faceScore = (extra['颜值'] ?? extra['颜值评分'] ?? extra['attractiveness'] ?? 5) as num;
+      final posture = extra['姿态'] ?? extra['posture'] ?? '正常';
+      final clothing = extra['服装'] ?? extra['服饰'] ?? '普通';
+      final identity = extra['身份'] ?? extra['身份标签'] ?? '';
+
+      // 颜值评分映射到稀有度
+      if (faceScore >= 9) {
+        baseScore = 0.92; // 绝美 → UR
+      } else if (faceScore >= 8) {
+        baseScore = 0.82; // 颜值高 → SSR
+      } else if (faceScore >= 7) {
+        baseScore = 0.68; // 中上 → SR
+      } else if (faceScore >= 5) {
+        baseScore = 0.50; // 普通 → R
+      } else {
+        baseScore = 0.30; // 较低 → N
+      }
+
+      // 姿态加成
+      if (['战斗', '战斗姿态', '起舞', '表演'].contains(posture)) {
+        baseScore = (baseScore + 0.10).clamp(0.0, 1.0);
+      } else if (['正式', '华丽', '盛装'].contains(posture)) {
+        baseScore = (baseScore + 0.15).clamp(0.0, 1.0);
+      }
+
+      // 服装加成
+      if (['制服', '校服', '工作服'].contains(clothing)) {
+        baseScore = (baseScore - 0.05).clamp(0.0, 1.0);
+      } else if (['华丽汉服', '和服', '婚纱', '礼服'].contains(clothing)) {
+        baseScore = (baseScore + 0.15).clamp(0.0, 1.0);
+      } else if (['皇室', '神话', '铠甲', '祭祀'].contains(clothing)) {
+        baseScore = (baseScore + 0.25).clamp(0.0, 1.0);
+      }
+
+      // 身份标签加成
+      if (['武士', '将军', '骑士', '国王', '女王', '王子'].contains(identity)) {
+        baseScore = (baseScore + 0.15).clamp(0.0, 1.0);
+      } else if (['女神', '天使', '恶魔', '精灵', '龙族'].contains(identity)) {
+        baseScore = (baseScore + 0.25).clamp(0.0, 1.0);
+      }
     }
 
-    // 稀有标记加成
-    if (features.extra['稀有'] == true) baseScore += 0.15;
-    if (features.extra['限量'] == true) baseScore += 0.2;
+    // =====================
+    // 古董/文物类：年份为核心
+    // =====================
+    else if (category == '古董' || category == '文物' || extra['类型'] == '古董' || extra['类型'] == '文物') {
+      final years = (extra['年份'] ?? extra['age'] ?? extra['年代'] ?? 0) as num;
+      final itemType = extra['物品类型'] ?? extra['item_type'] ?? '生活用品';
+
+      if (years >= 5000) {
+        baseScore = 0.90; // 史前/上古
+      } else if (years >= 1000) {
+        baseScore = 0.75; // 古代
+      } else if (years >= 200) {
+        baseScore = 0.55; // 近现代
+      } else if (years >= 50) {
+        baseScore = 0.35; // 当代
+      } else {
+        baseScore = 0.20; // 近期
+      }
+
+      // 物品类型加成
+      if (['神话遗物', '祭祀器物', '皇室用品'].contains(itemType)) {
+        baseScore = (baseScore + 0.15).clamp(0.0, 1.0);
+      } else if (['武器', '盔甲', '雕像'].contains(itemType)) {
+        baseScore = (baseScore + 0.10).clamp(0.0, 1.0);
+      } else if (['生活用品', '普通器具'].contains(itemType)) {
+        baseScore = (baseScore - 0.10).clamp(0.0, 1.0);
+      }
+    }
+
+    // =====================
+    // 动物类：稀有度为核心
+    // =====================
+    else if (category == '动物') {
+      final animalType = extra['动物类型'] ?? extra['animal_type'] ?? '普通';
+      final isRare = extra['稀有'] ?? extra['rare'] ?? false;
+
+      if (['神兽', '幻兽', '龙', '凤凰', '独角兽'].contains(animalType)) {
+        baseScore = 0.85; // 神话生物
+      } else if (['猛兽', '海洋生物', '珍稀鸟类', '史前生物'].contains(animalType)) {
+        baseScore = 0.65; // 稀有动物
+      } else if (['宠物', '家畜', '常见动物'].contains(animalType)) {
+        baseScore = 0.35; // 普通动物
+      } else {
+        baseScore = 0.45; // 默认中等
+      }
+
+      if (isRare == true) baseScore = (baseScore + 0.15).clamp(0.0, 1.0);
+    }
+
+    // =====================
+    // 艺术品：艺术价值为核心
+    // =====================
+    else if (category == '艺术品' || category == '手办') {
+      final artType = extra['艺术类型'] ?? extra['art_type'] ?? '普通';
+      final year = (extra['年份'] ?? extra['age'] ?? 0) as num;
+      final isHandmade = extra['手办'] ?? extra['handmade'] ?? false;
+
+      if (['传世名作', '大师作品', '国家宝藏'].contains(artType)) {
+        baseScore = 0.92;
+      } else if (['原创艺术', '限量版画'].contains(artType)) {
+        baseScore = 0.70;
+      } else if (['临摹', '印刷品', '复制品'].contains(artType)) {
+        baseScore = 0.25;
+      } else {
+        baseScore = 0.50;
+      }
+
+      if (year >= 1000) baseScore = (baseScore + 0.10).clamp(0.0, 1.0);
+      if (isHandmade == true) baseScore = (baseScore + 0.15).clamp(0.0, 1.0);
+    }
+
+    // =====================
+    // 场景类：场景稀有度
+    // =====================
+    else if (category == '场景' || category == '风景') {
+      final sceneType = extra['场景类型'] ?? extra['scene_type'] ?? '普通';
+      final location = extra['地点'] ?? extra['location'] ?? '';
+
+      if (['神话异界', '梦境', '超自然'].contains(sceneType)) {
+        baseScore = 0.80;
+      } else if (['历史遗迹', '著名景点'].contains(sceneType) || 
+                 ['故宫', '长城', '金字塔', '罗马斗兽场'].contains(location)) {
+        baseScore = 0.60;
+      } else if (['城市夜景', '地标建筑'].contains(sceneType)) {
+        baseScore = 0.45;
+      } else {
+        baseScore = 0.25;
+      }
+    }
+
+    // 通用：稀有/限量标记
+    if (extra['稀有'] == true) baseScore = (baseScore + 0.12).clamp(0.0, 1.0);
+    if (extra['限量'] == true) baseScore = (baseScore + 0.15).clamp(0.0, 1.0);
+    if (extra['绝版'] == true) baseScore = (baseScore + 0.20).clamp(0.0, 1.0);
 
     // 卡组深度加成：每30张（一个卡组）增加高稀有度概率
-    // 卡组1(cardIndex 0-29):  偏N/R
-    // 卡组2(cardIndex 30-59): 偏R/SR
-    // 卡组3(cardIndex 60-89): 偏SR/SSR
-    // 卡组4+(cardIndex 90+):  偏SSR/UR
     int deckLevel = cardIndex ~/ 30;
-    double deckBonus = deckLevel * 0.08; // 每级+8%高稀有概率
+    double deckBonus = deckLevel * 0.06; // 每级+6%
     baseScore = (baseScore + deckBonus).clamp(0.0, 1.0);
 
-    // 掷骰子
+    // 掷骰子（控制一点随机性）
     final roll = _random.nextDouble();
 
-    if (baseScore >= 0.92 && roll > 0.3) return CardRarity.ur;
-    if (baseScore >= 0.82 && roll > 0.35) return CardRarity.ssr;
-    if (baseScore >= 0.68 && roll > 0.40) return CardRarity.sr;
-    if (baseScore >= 0.50 && roll > 0.45) return CardRarity.r;
+    if (baseScore >= 0.90 && roll > 0.25) return CardRarity.ur;
+    if (baseScore >= 0.78 && roll > 0.30) return CardRarity.ssr;
+    if (baseScore >= 0.62 && roll > 0.35) return CardRarity.sr;
+    if (baseScore >= 0.40 && roll > 0.40) return CardRarity.r;
     return CardRarity.n;
   }
 
