@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'app.dart';
 import 'core/daily_challenge_manager.dart';
+import 'core/story_manager.dart';
 import 'providers/card_collection.dart';
 import 'providers/user_provider.dart';
 import 'providers/battle_provider.dart';
@@ -36,6 +37,7 @@ void main() async {
         ChangeNotifierProvider(create: (_) => CardCollection()),
         ChangeNotifierProvider(create: (_) => UserProvider()),
         ChangeNotifierProvider(create: (_) => BattleProvider()),
+        ChangeNotifierProvider(create: (_) => StoryManager()),
       ],
       child: const CardRealmApp(),
     ),

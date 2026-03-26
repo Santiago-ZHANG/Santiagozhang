@@ -14,6 +14,7 @@ import 'deck_screen.dart';
 import 'shop_screen.dart';
 import 'card_detail_screen.dart';
 import 'daily_challenge_screen.dart';
+import 'story_screen.dart';
 
 /// 主页 - 游戏入口
 class HomeScreen extends StatefulWidget {
@@ -311,6 +312,15 @@ class _HomeContent extends StatelessWidget {
         'title': '对战',
         'color': Colors.red,
         'action': () => _startBattle(context)
+      },
+      {
+        'icon': Icons.auto_stories,
+        'title': '故事模式',
+        'color': const Color(0xFF4169E1),
+        'action': () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const StoryScreen()),
+            )
       },
       {
         'icon': Icons.style,
