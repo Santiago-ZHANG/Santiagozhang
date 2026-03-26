@@ -293,9 +293,79 @@ class BattleSystem {
         }
         break;
       case 'revive':
-        // 复苏：从弃牌堆/墓地拉回1张卡（这里简单处理：抽1张）
+        // 复苏：从弃牌堆/墓地拉回1张卡（这里简单处理：抽2张）
         drawCard(isPlayer: isPlayer);
         drawCard(isPlayer: isPlayer);
+        break;
+      case 'buff_atk':
+        // 强化：攻击力+40%直到回合结束
+        final buffField = isPlayer ? playerField : enemyField;
+        for (var lane in buffField) {
+          for (var card in lane) {
+            if (card != null) {
+              card.buffAttack += (card.card.stats.attack * 0.4).round();
+            }
+          }
+        }
+        break;
+      case 'buff_def':
+        // 固守：防御力+50%直到回合结束
+        final buffField2 = isPlayer ? playerField : enemyField;
+        for (var lane in buffField2) {
+          for (var card in lane) {
+            if (card != null) {
+              card.buffDefense += (card.card.stats.defense * 0.5).round();
+            }
+          }
+        }
+        break;
+      case 'aoe_damage':
+        // 范围破坏：对所有敌方卡牌造成30点伤害
+        final aoeField = isPlayer ? enemyField : playerField;
+        for (var lane in aoeField) {
+          for (var card in lane) {
+            if (card != null) {
+              card.currentHp -= 30;
+              eventQueue.add(BattleEvent(
+                type: 'damage',
+                targetId: card.card.id,
+                damage: 30,
+                isPlayerAttacking: isPlayer,
+              ));
+            }
+          }
+        }
+        break;
+      case 'skip_turn':
+        // 时空扭曲：对方下回合跳过（用减少1点法力值模拟）
+        if (isPlayer) {
+          enemyMana = (enemyMana - 1).clamp(0, 10);
+        } else {
+          playerMana = (playerMana - 1).clamp(0, 10);
+        }
+        break;
+      case 'true_damage':
+        // 灵魂收割：造成300点固定伤害，无视护盾和防御
+        if (isPlayer) {
+          enemyHealth = (enemyHealth - 300).clamp(0, 999);
+        } else {
+          playerHealth = (playerHealth - 300).clamp(0, 999);
+        }
+        eventQueue.add(BattleEvent(
+          type: 'directHit',
+          damage: 300,
+          isPlayerAttacking: isPlayer,
+        ));
+        break;
+      case 'draw_heal':
+        // 万灵之力：抽2张卡并恢复20生命值
+        drawCard(isPlayer: isPlayer);
+        drawCard(isPlayer: isPlayer);
+        if (isPlayer) {
+          playerHealth = (playerHealth + 20).clamp(0, 30);
+        } else {
+          enemyHealth = (enemyHealth + 20).clamp(0, 30);
+        }
         break;
     }
   }
