@@ -51,8 +51,11 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
       return;
     }
 
+    // 将关卡敌人转换为GameCard
+    final enemyCards = widget.stage.enemies.map((enemy) => _createEnemyCard(enemy)).toList();
+
     _battle = BattleSystem();
-    _battle.initBattle(playerCards);
+    _battle.initBattleWithEnemy(playerCards, enemyCards, enemyHealth: 30);
 
     // 解析故事文本为对话框列表
     _dialogueLines = _parseDialogue(widget.stage.storyText);
@@ -60,6 +63,60 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
     _battleStarted = true;
 
     setState(() {});
+  }
+
+  /// 将StageEnemy转换为GameCard
+  GameCard _createEnemyCard(StageEnemy enemy) {
+    return GameCard(
+      id: 'enemy_${enemy.name.hashCode}_${DateTime.now().millisecondsSinceEpoch}',
+      name: enemy.name,
+      type: enemy.cardType,
+      rarity: enemy.rarity,
+      stats: CardStats(
+        cost: enemy.cost,
+        hp: enemy.hp,
+        attack: enemy.attack,
+        defense: enemy.defense,
+        speed: enemy.speed,
+        effect: 0,
+      ),
+      keywords: enemy.keywords.map((k) => CardKeyword(
+        name: k,
+        description: k,
+        points: 10,
+      )).toList(),
+      skills: enemy.bossSkill.isNotEmpty ? [
+        CardSkill(
+          id: 'boss_${enemy.name.hashCode}',
+          name: enemy.bossSkill.split('：').first,
+          description: enemy.bossSkill,
+          cost: 40,
+          effect: _getSkillEffect(enemy.bossSkill),
+        ),
+      ] : [],
+      imageUrl: '',
+      createdAt: DateTime.now(),
+      isCustom: false,
+    );
+  }
+
+  String _getSkillEffect(String skillDesc) {
+    final desc = skillDesc.toLowerCase();
+    if (desc.contains('攻击') || desc.contains('伤害') || desc.contains('打击')) return 'damage';
+    if (desc.contains('治疗') || desc.contains('恢复')) return 'heal';
+    if (desc.contains('护盾')) return 'shield';
+    if (desc.contains('全体')) return 'aoe_damage';
+    if (desc.contains('跳过')) return 'skip_turn';
+    if (desc.contains('无视')) return 'true_damage';
+    if (desc.contains('抽卡')) return 'draw';
+    if (desc.contains('复活') || desc.contains('复苏')) return 'revive';
+    if (desc.contains('破坏')) return 'destroy';
+    if (desc.contains('除外')) return 'banish';
+    if (desc.contains('无效')) return 'negate';
+    if (desc.contains('封印')) return 'seal';
+    if (desc.contains('强化') || desc.contains('攻击+')) return 'buff_atk';
+    if (desc.contains('防御+')) return 'buff_def';
+    return 'damage';
   }
 
   List<String> _parseDialogue(String text) {
@@ -305,6 +362,11 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
       color: const Color(0xFF1A0A0A),
       child: Column(
         children: [
+          // 敌方BOSS信息（关卡敌人）
+          if (widget.stage.enemies.isNotEmpty) ...[
+            _buildEnemyInfo(widget.stage.enemies.first),
+            const SizedBox(height: 8),
+          ],
           // 敌方生命值
           Row(
             children: [
@@ -330,13 +392,114 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
           ),
           const SizedBox(height: 8),
           // 敌方信息
-          Text(
-            '敌方 x${_battle.enemyHandCount} 手牌',
-            style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                '敌方 x${_battle.enemyHandCount} 手牌',
+                style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 12),
+              ),
+              if (widget.stage.enemies.length > 1)
+                Text(
+                  '+${widget.stage.enemies.length - 1} 精英',
+                  style: TextStyle(color: Colors.amber.withOpacity(0.7), fontSize: 11),
+                ),
+            ],
           ),
         ],
       ),
     );
+  }
+
+  Widget _buildEnemyInfo(StageEnemy enemy) {
+    final rarityColor = _getRarityColor(enemy.rarity);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          colors: [rarityColor.withOpacity(0.3), Colors.transparent],
+        ),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: rarityColor.withOpacity(0.5)),
+      ),
+      child: Row(
+        children: [
+          Container(
+            padding: const EdgeInsets.all(8),
+            decoration: BoxDecoration(
+              color: rarityColor.withOpacity(0.3),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              _getEnemyIcon(enemy.difficulty),
+              color: rarityColor,
+              size: 20,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  enemy.name,
+                  style: TextStyle(
+                    color: rarityColor,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 16,
+                  ),
+                ),
+                Text(
+                  enemy.title,
+                  style: TextStyle(
+                    color: Colors.white.withOpacity(0.6),
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (enemy.bossSkill.isNotEmpty)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: Colors.purple.withOpacity(0.3),
+                borderRadius: BorderRadius.circular(6),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.auto_awesome, color: Colors.purple, size: 12),
+                  const SizedBox(width: 4),
+                  Text(
+                    'BOSS技',
+                    style: const TextStyle(color: Colors.purple, fontSize: 10),
+                  ),
+                ],
+              ),
+            ),
+        ],
+      ),
+    );
+  }
+
+  Color _getRarityColor(CardRarity rarity) {
+    switch (rarity) {
+      case CardRarity.ur: return Colors.purple;
+      case CardRarity.ssr: return Colors.orange;
+      case CardRarity.sr: return Colors.blue;
+      case CardRarity.r: return Colors.green;
+      case CardRarity.n: return Colors.grey;
+    }
+  }
+
+  IconData _getEnemyIcon(String difficulty) {
+    switch (difficulty) {
+      case 'boss': return Icons.whatshot;
+      case 'hard': return Icons.warning;
+      case 'normal': return Icons.person;
+      default: return Icons.pest_control;
+    }
   }
 
   Widget _buildBattlefield() {

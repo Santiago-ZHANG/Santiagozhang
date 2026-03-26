@@ -93,6 +93,16 @@ class BattleSystem {
     _initEnemyDeck();
   }
 
+  /// 初始化战斗（自定义敌方）
+  void initBattleWithEnemy(List<GameCard> playerCards, List<GameCard> enemyCards, {int enemyHealth = 30}) {
+    playerDeck.addAll(playerCards)..shuffle();
+    for (int i = 0; i < 4; i++) drawCard(isPlayer: true);
+    
+    enemyDeck.addAll(enemyCards)..shuffle();
+    for (int i = 0; i < 4; i++) drawCard(isPlayer: false);
+    this.enemyHealth = enemyHealth;
+  }
+
   void _initEnemyDeck() {
     final templates = [
       _enemyTemplate('敌方士兵', 2, 30, 15, 5, 5, 5, CardRarity.n),
