@@ -147,14 +147,17 @@ class _ScannerScreenState extends State<ScannerScreen>
     }
 
     final features = _detectedFeatures!;
+    // 获取当前卡牌数量作为新卡的序号（用于决定可用机制）
+    final collection = Provider.of<CardCollection>(context, listen: false);
+    final cardIndex = collection.totalCards;
     final card = AICardGenerator.generateCard(
       name: _buildCardName(features),
       imageUrl: '', // 暂时为空，后续可存储图片
       features: features,
+      cardIndex: cardIndex,
     );
 
     // 保存到收藏
-    final collection = Provider.of<CardCollection>(context, listen: false);
     collection.addCard(card);
 
     _showSuccess('卡牌「${card.name}」已生成！');

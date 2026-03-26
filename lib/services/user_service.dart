@@ -18,6 +18,10 @@ class UserService extends ChangeNotifier {
   int get freeCardCredits => _user?.freeCardCredits ?? 50;
   String get rank => _user?.rank ?? '青铜';
   int get winRate => _user?.winRate ?? 0;
+  int get level => _user?.level ?? 1;
+  int get exp => _user?.exp ?? 0;
+  int get maxCards => _user?.maxCards ?? 30;
+  List<int> get unlockedDecks => _user?.unlockedDecks ?? [1];
 
   UserService() {
     _loadUser();
@@ -98,18 +102,20 @@ class UserService extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Record win
+  /// Record win (获得20经验)
   Future<void> recordWin() async {
     if (_user == null) return;
     _user!.addWin();
+    _user!.addExp(20);
     await _saveUser();
     notifyListeners();
   }
 
-  /// Record loss
+  /// Record loss (获得5经验)
   Future<void> recordLoss() async {
     if (_user == null) return;
     _user!.addLoss();
+    _user!.addExp(5);
     await _saveUser();
     notifyListeners();
   }

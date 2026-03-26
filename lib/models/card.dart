@@ -9,10 +9,13 @@ enum CardRarity {
 
 /// 卡牌类型
 enum CardType {
-  unit,   // 单位卡 - 可上场作战
-  spell,  // 法术卡 - 一次性效果
-  equip,  // 装备卡 - 附属加成
-  env,    // 环境卡 - 全场规则
+  unit,     // 灵影卡 - 可上场作战（游戏王：怪兽）
+  spell,    // 咒术卡 - 一次性效果（游戏王：魔法）
+  equip,    // 武装卡 - 附属加成（游戏王：装备魔法）
+  env,      // 境域卡 - 全场规则（游戏王：场地魔法）
+  ritual,   // 仪式卡 - 需要仪式召唤（游戏王：仪式）
+  counter,  // 反击卡 - 在特定时机发动（游戏王：反击陷阱）
+  continuous, // 持续卡 - 持续存在生效（游戏王：永续效果）
 }
 
 /// 卡牌基础属性
@@ -88,7 +91,7 @@ class CardSkill {
   );
 }
 
-/// 卡牌词条
+/// 卡牌词条 - 参考游戏王机制，但使用不同名称
 class CardKeyword {
   final String name;
   final String description;
@@ -99,6 +102,64 @@ class CardKeyword {
     required this.description,
     required this.points,
   });
+
+  /// 预定义词条库
+  static const List<CardKeyword> allKeywords = [
+    // 基础战斗词条
+    CardKeyword(name: '战斗', description: '擅长战斗', points: 10),
+    CardKeyword(name: '突进', description: '先手攻击，攻击优先度+1', points: 8),
+    CardKeyword(name: '追击', description: '对生命值低的单位伤害+30%', points: 12),
+    CardKeyword(name: '暴击', description: '暴击率+20%', points: 10),
+    CardKeyword(name: '闪避', description: '回避率+15%', points: 10),
+    CardKeyword(name: '护盾', description: '受到伤害-15%', points: 8),
+    CardKeyword(name: '荆棘', description: '反弹近战伤害的25%', points: 12),
+    CardKeyword(name: '反击', description: '受到攻击时反击50%攻击力', points: 15),
+
+    // 游戏王风格词条 - 召唤相关
+    CardKeyword(name: '献祭', description: '召唤需要消耗1张友方卡', points: 20),
+    CardKeyword(name: '灵祭召唤', description: '必须用特定灵影卡作为祭品才能召唤', points: 25),
+    CardKeyword(name: '速攻', description: '可以在我方回合任意时刻召唤', points: 15),
+    CardKeyword(name: '召唤反应', description: '被召唤时触发一次效果', points: 18),
+    CardKeyword(name: '特殊召唤', description: '可以从手牌/墓地特殊召唤', points: 22),
+
+    // 游戏王风格词条 - 效果相关
+    CardKeyword(name: '破坏', description: '可以破坏场上1张卡', points: 20),
+    CardKeyword(name: '除外', description: '将1张卡从游戏中除外', points: 25),
+    CardKeyword(name: '无效', description: '使1个卡牌效果无效', points: 22),
+    CardKeyword(name: '封印', description: '封印目标1回合无法行动', points: 18),
+    CardKeyword(name: '吸收', description: '吸取目标30%属性值', points: 20),
+
+    // 游戏王风格词条 - 攻防变化
+    CardKeyword(name: '强化', description: '攻击力+30%直到回合结束', points: 10),
+    CardKeyword(name: '弱化', description: '降低目标攻击力-20%', points: 10),
+    CardKeyword(name: '守护', description: '防御力+40%', points: 12),
+    CardKeyword(name: '贯通', description: '超出防御力的伤害直接生效', points: 15),
+
+    // 游戏王风格词条 - 墓地/资源
+    CardKeyword(name: '墓效', description: '在墓地时仍可发动效果', points: 20),
+    CardKeyword(name: '苏生', description: '可以将自己或友方从墓地复苏', points: 25),
+    CardKeyword(name: '遗言', description: '离场时触发一次效果', points: 18),
+    CardKeyword(name: '抽卡', description: '触发时抽1张卡', points: 12),
+
+    // 游戏王风格词条 - 连锁/时机
+    CardKeyword(name: '连锁', description: '可以在对方行动时响应', points: 20),
+    CardKeyword(name: '反击', description: '受到攻击时先制反击', points: 15),
+    CardKeyword(name: '必杀', description: '攻击时伤害无法被减免', points: 18),
+    CardKeyword(name: '贯穿', description: '防御力无法减免该伤害', points: 15),
+
+    // 游戏王风格词条 - 持续/永续
+    CardKeyword(name: '永续', description: '效果持续在场时一直生效', points: 15),
+    CardKeyword(name: '入场', description: '入场时触发一次效果', points: 15),
+    CardKeyword(name: '离场', description: '离场时触发一次效果', points: 12),
+
+    // 游戏王风格词条 - 辅助
+    CardKeyword(name: '领导', description: '队友攻击力+15%', points: 15),
+    CardKeyword(name: '协作', description: '与特定类型卡牌配合时攻+20%', points: 12),
+    CardKeyword(name: '迅捷', description: '速度+20%', points: 10),
+    CardKeyword(name: '恢复', description: '可恢复生命值', points: 12),
+    CardKeyword(name: '增益', description: '获得临时属性加成', points: 12),
+    CardKeyword(name: '耐久', description: '不易损坏', points: 8),
+  ];
 }
 
 /// 游戏卡牌数据模型

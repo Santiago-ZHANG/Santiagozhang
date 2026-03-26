@@ -4,8 +4,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../models/card.dart';
 
 /// 卡牌收藏 Provider - 管理玩家所有卡牌
+/// 按卡组编号存储，每30张为一个卡组
+/// 卡组编号: 1=新手组(1-30), 2=进阶组(31-60), 3=精英组(61-90)...
 class CardCollection extends ChangeNotifier {
   static const String _cardsKey = 'card_realm_cards';
+  static const int cardsPerDeck = 30;
 
   List<GameCard> _cards = [];
   bool _isLoading = true;
@@ -119,9 +122,34 @@ class CardCollection extends ChangeNotifier {
   }
 
   /// 获取玩家卡组（用于对战）
-  List<GameCard> getPlayerDeck() {
-    // 取前30张卡组成卡组
-    return _cards.take(30).toList();
+  /// 根据玩家等级和已解锁的卡组确定可用卡牌
+  /// Level 1-49: 只有卡组1, 最多30张
+  /// Level 50-99: 卡组1+2, 最多60张
+  /// Level 100-149: 卡组1+2+3, 最多90张
+  /// ...
+  List<GameCard> getPlayerDeck({int maxCards = 30, List<int> unlockedDecks = const [1]}) {
+    if (_cards.isEmpty) return [];
+
+    // 解锁的卡组对应的卡牌索引范围
+    // 卡组1: 索引 0-29, 卡组2: 索引 30-59, 卡组3: 索引 60-89...
+    Set<int> allowedIndices = {};
+    for (int deckNum in unlockedDecks) {
+      int start = (deckNum - 1) * cardsPerDeck;
+      int end = start + cardsPerDeck;
+      for (int i = start; i < end; i++) {
+        allowedIndices.add(i);
+      }
+    }
+
+    // 取可用范围内的前maxCards张
+    List<GameCard> available = [];
+    for (int i = 0; i < _cards.length && available.length < maxCards; i++) {
+      if (allowedIndices.contains(i)) {
+        available.add(_cards[i]);
+      }
+    }
+
+    return available;
   }
 
   /// 检查卡牌是否存在

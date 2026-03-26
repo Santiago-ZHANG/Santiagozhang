@@ -210,6 +210,93 @@ class BattleSystem {
         drawCard(isPlayer: isPlayer);
         drawCard(isPlayer: isPlayer);
         break;
+      case 'destroy':
+        // 破坏：消灭场上1张卡
+        final targetField = isPlayer ? enemyField : playerField;
+        for (var lane in targetField) {
+          if (lane.isNotEmpty) {
+            lane.removeLast(); // 破坏最后一张
+            eventQueue.add(BattleEvent(
+              type: 'death',
+              targetLane: targetField.indexOf(lane),
+            ));
+            break;
+          }
+        }
+        break;
+      case 'absorb':
+        // 吸收：吸取目标30%属性值
+        final targetField = isPlayer ? enemyField : playerField;
+        for (var lane in targetField) {
+          if (lane.isNotEmpty) {
+            final card = lane.first;
+            if (card != null) {
+              int absorbHp = (card.actualHp * 0.3).round();
+              int absorbAtk = (card.actualAttack * 0.3).round();
+              card.currentHp -= absorbHp;
+              if (isPlayer) {
+                playerHealth = (playerHealth + absorbHp).clamp(0, 30);
+              } else {
+                enemyHealth = (enemyHealth + absorbHp).clamp(0, 30);
+              }
+              eventQueue.add(BattleEvent(
+                type: 'damage',
+                targetId: card.card.id,
+                damage: absorbHp,
+                isPlayerAttacking: isPlayer,
+              ));
+            }
+            break;
+          }
+        }
+        break;
+      case 'seal':
+        // 封印：目标1回合无法攻击
+        final targetField = isPlayer ? enemyField : playerField;
+        for (var lane in targetField) {
+          if (lane.isNotEmpty) {
+            final card = lane.first;
+            if (card != null) {
+              card.canAttack = false;
+            }
+            break;
+          }
+        }
+        break;
+      case 'banish':
+        // 除外：直接从游戏中移除（不触发死亡效果）
+        final targetField = isPlayer ? enemyField : playerField;
+        for (var lane in targetField) {
+          if (lane.isNotEmpty) {
+            lane.removeLast();
+            break;
+          }
+        }
+        break;
+      case 'negate':
+        // 无效：使所有场上卡牌效果暂时失效（降低50%效果）
+        for (var lane in playerField) {
+          for (var card in lane) {
+            if (card != null) {
+              card.buffAttack -= (card.buffAttack * 0.5).round();
+              card.buffDefense -= (card.buffDefense * 0.5).round();
+            }
+          }
+        }
+        for (var lane in enemyField) {
+          for (var card in lane) {
+            if (card != null) {
+              card.buffAttack -= (card.buffAttack * 0.5).round();
+              card.buffDefense -= (card.buffDefense * 0.5).round();
+            }
+          }
+        }
+        break;
+      case 'revive':
+        // 复苏：从弃牌堆/墓地拉回1张卡（这里简单处理：抽1张）
+        drawCard(isPlayer: isPlayer);
+        drawCard(isPlayer: isPlayer);
+        break;
     }
   }
 

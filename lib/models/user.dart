@@ -2,6 +2,8 @@
 class User {
   final String id;
   final String name;
+  int level;
+  int exp;
   int coins;
   int freeCardCredits;
   int totalWins;
@@ -14,6 +16,8 @@ class User {
   User({
     required this.id,
     required this.name,
+    this.level = 1,
+    this.exp = 0,
     this.coins = 0,
     this.freeCardCredits = 50, // 初始50次免费制作
     this.totalWins = 0,
@@ -29,6 +33,37 @@ class User {
     final total = totalWins + totalLosses;
     if (total == 0) return 0;
     return ((totalWins / total) * 100).round();
+  }
+
+  /// 升级所需经验值（每级递增）
+  static int expForLevel(int lvl) => (lvl * 50) + 50;
+
+  /// 当前等级可用的卡组编号列表（1-based）
+  List<int> get unlockedDecks {
+    if (level < 50) return [1];
+    if (level < 100) return [1, 2];
+    if (level < 150) return [1, 2, 3];
+    if (level < 200) return [1, 2, 3, 4];
+    return [1, 2, 3, 4, 5];
+  }
+
+  /// 当前等级最多可持有的卡牌数量
+  int get maxCards {
+    // 每50级解锁一个卡组，每个卡组30张卡
+    // Level 1-49: 30张, Level 50-99: 60张, Level 100-149: 90张...
+    int decks = (level ~/ 50) + 1;
+    return decks * 30;
+  }
+
+  /// 添加经验值，可能触发升级
+  void addExp(int amount) {
+    exp += amount;
+    while (exp >= expForLevel(level)) {
+      exp -= expForLevel(level);
+      level++;
+      // 升级时增加免费制作次数
+      freeCardCredits += 5;
+    }
   }
 
   /// Add win
@@ -75,6 +110,8 @@ class User {
   Map<String, dynamic> toJson() => {
     'id': id,
     'name': name,
+    'level': level,
+    'exp': exp,
     'coins': coins,
     'freeCardCredits': freeCardCredits,
     'totalWins': totalWins,
@@ -88,6 +125,8 @@ class User {
   factory User.fromJson(Map<String, dynamic> json) => User(
     id: json['id'],
     name: json['name'],
+    level: json['level'] ?? 1,
+    exp: json['exp'] ?? 0,
     coins: json['coins'] ?? 0,
     freeCardCredits: json['freeCardCredits'] ?? 50,
     totalWins: json['totalWins'] ?? 0,
