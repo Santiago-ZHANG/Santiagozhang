@@ -73,20 +73,6 @@ class ShopScreen extends StatelessWidget {
 
           const SizedBox(height: 30),
 
-          // Monthly card
-          _buildSectionTitle('月卡'),
-          const SizedBox(height: 12),
-          _buildMonthlyCard(context, userService),
-
-          const SizedBox(height: 30),
-
-          // Battle pass
-          _buildSectionTitle('战令'),
-          const SizedBox(height: 12),
-          _buildBattlePass(context),
-
-          const SizedBox(height: 30),
-
           // Skins
           _buildSectionTitle('外观'),
           const SizedBox(height: 12),
@@ -201,100 +187,6 @@ class ShopScreen extends StatelessWidget {
     );
   }
 
-  Widget _buildMonthlyCard(BuildContext context, UserService userService) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Colors.amber, Colors.orange],
-        ),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.card_membership, color: Colors.white, size: 48),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '月卡',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                Text(
-                  '每日10次 + 专属卡框',
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.8),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () => _buyPackage(context, 25, 0, isMonthly: true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: Colors.orange,
-            ),
-            child: const Text('¥25/月'),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _buildBattlePass(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(
-        gradient: const LinearGradient(
-          colors: [Colors.purple, Colors.deepPurple],
-        ),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Row(
-        children: [
-          const Icon(Icons.military_tech, color: Colors.white, size: 48),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  '战令',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.bold,
-                    color: Colors.white,
-                  ),
-                ),
-                Text(
-                  '专属奖励 + 限定道具',
-                  style: TextStyle(
-                    color: Colors.white.withOpacity(0.8),
-                  ),
-                ),
-              ],
-            ),
-          ),
-          ElevatedButton(
-            onPressed: () => _buyPackage(context, 45, 0, isBattlePass: true),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: Colors.purple,
-            ),
-            child: const Text('¥45'),
-          ),
-        ],
-      ),
-    );
-  }
-
   Widget _buildSkinItem({
     required BuildContext context,
     required String name,
@@ -333,10 +225,7 @@ class ShopScreen extends StatelessWidget {
     );
   }
 
-  void _buyPackage(BuildContext context, int price, int credits, {
-    bool isMonthly = false,
-    bool isBattlePass = false,
-  }) async {
+  void _buyPackage(BuildContext context, int price, int credits) async {
     final userService = Provider.of<UserService>(context, listen: false);
 
     // Demo: just show success
@@ -348,13 +237,7 @@ class ShopScreen extends StatelessWidget {
     if (context.mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(
-            isMonthly
-                ? '月卡购买成功！'
-                : isBattlePass
-                    ? '战令购买成功！'
-                    : '购买成功！+$credits 次',
-          ),
+          content: Text('购买成功！+$credits 次'),
           backgroundColor: Colors.green,
         ),
       );
