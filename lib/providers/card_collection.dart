@@ -161,4 +161,84 @@ class CardCollection extends ChangeNotifier {
   int countByRarity(CardRarity rarity) {
     return _cards.where((c) => c.rarity == rarity).length;
   }
+
+  // ============================================================
+  // 卡组构成验证（防止单一类型/全SSR+）
+  // ============================================================
+
+  /// 验证卡组构成约束
+  /// 返回空字符串表示通过，返回具体警告文字表示有问题
+  String validateDeckComposition(List<GameCard> deck) {
+    if (deck.isEmpty) return '卡组为空';
+
+    // 规则1: 不能全部是SSR+稀有度（至少30%是R/SR/N）
+    int highRarityCount = deck.where((c) => 
+      c.rarity == CardRarity.ssr || c.rarity == CardRarity.ur).length;
+    int lowRarityCount = deck.length - highRarityCount;
+    double highRarityRatio = highRarityCount / deck.length;
+    
+    if (highRarityRatio > 0.7) {
+      return '稀有卡过多（${(highRarityRatio * 100).round()}%），SSR+卡不能超过70%，请添加R/SR/N级卡';
+    }
+
+    // 规则2: 不能全部是同一类型（至少包含2种不同类型）
+    Set<CardType> types = deck.map((c) => c.type).toSet();
+    if (types.length == 1) {
+      return '卡组类型单一，卡组中必须包含至少2种不同类型的卡（灵影/咒术/武装/境域等）';
+    }
+
+    // 规则3: 灵影卡(unit)不能超过卡组70%（保证非灵影卡至少30%）
+    int unitCount = deck.where((c) => c.type == CardType.unit).length;
+    if (unitCount / deck.length > 0.7) {
+      return '灵影卡过多（${(unitCount / deck.length * 100).round()}%），灵影卡不能超过70%，请添加咒术/武装/境域等卡';
+    }
+
+    return ''; // 通过验证
+  }
+
+  /// 获取卡组构成报告（用于UI显示）
+  Map<String, dynamic> getDeckReport(List<GameCard> deck) {
+    if (deck.isEmpty) {
+      return {'valid': false, 'warning': '卡组为空', 'stats': {}};
+    }
+
+    // 按类型统计
+    Map<CardType, int> typeStats = {};
+    for (var card in deck) {
+      typeStats[card.type] = (typeStats[card.type] ?? 0) + 1;
+    }
+
+    // 按稀有度统计
+    Map<CardRarity, int> rarityStats = {};
+    for (var card in deck) {
+      rarityStats[card.rarity] = (rarityStats[card.rarity] ?? 0) + 1;
+    }
+
+    String warning = validateDeckComposition(deck);
+
+    return {
+      'valid': warning.isEmpty,
+      'warning': warning,
+      'stats': {
+        'total': deck.length,
+        'types': typeStats,
+        'rarities': rarityStats,
+        'unitRatio': (typeStats[CardType.unit] ?? 0) / deck.length,
+        'highRarityRatio': ((rarityStats[CardRarity.ssr] ?? 0) + (rarityStats[CardRarity.ur] ?? 0)) / deck.length,
+      }
+    };
+  }
+
+  /// 检查收藏中是否有足够的类型多样性（用于提示用户）
+  Map<String, int> getCollectionDiversity() {
+    Map<CardType, int> typeStats = {};
+    Map<CardRarity, int> rarityStats = {};
+    
+    for (var card in _cards) {
+      typeStats[card.type] = (typeStats[card.type] ?? 0) + 1;
+      rarityStats[card.rarity] = (rarityStats[card.rarity] ?? 0) + 1;
+    }
+    
+    return {'typeCount': typeStats.length, 'rarityCount': rarityStats.length};
+  }
 }

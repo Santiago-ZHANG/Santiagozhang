@@ -44,9 +44,13 @@ class AICardGenerator {
     String? sourceImage,
     required ImageFeatures features,
     int cardIndex = 0,
+    /// 当前收藏的统计（用于生成多样性控制）
+    /// Map: type->count, rarity->count
+    Map<String, int>? collectionStats,
   }) {
     // 1. 判定稀有度（卡组越深，出现高稀有度概率越高）
-    final rarity = _determineRarity(features, cardIndex);
+    // 同时考虑收藏多样性：如果某种稀有度过多，降低其概率
+    final rarity = _determineRarity(features, cardIndex, collectionStats);
 
     // 2. 计算属性上限
     final maxPoints = GameCard.getMaxPoints(rarity);
@@ -63,8 +67,8 @@ class AICardGenerator {
     // 5. 生成技能（由稀有度决定技能池）
     final skills = _generateSkills(features, rarity);
 
-    // 6. 确定卡牌类型（由稀有度决定可用类型）
-    final type = _determineCardType(features, rarity);
+    // 6. 确定卡牌类型（由稀有度决定可用类型，并考虑多样性）
+    final type = _determineCardType(features, rarity, cardIndex, collectionStats);
 
     final card = GameCard(
       id: DateTime.now().millisecondsSinceEpoch.toString(),
@@ -88,6 +92,9 @@ class AICardGenerator {
   // ============================================================
 
   /// 判定稀有度
+  /// 
+  /// 考虑收藏多样性：如果某种稀有度在收藏中占比过高，降低生成该稀有度的概率
+  static CardRarity _determineRarity(ImageFeatures features, int cardIndex, Map<String, int>? collectionStats) {
   /// 
   /// 【图片内容 → 稀有度判定规则】
   /// 
@@ -261,6 +268,20 @@ class AICardGenerator {
     double deckBonus = deckLevel * 0.06; // 每级+6%
     baseScore = (baseScore + deckBonus).clamp(0.0, 1.0);
 
+    // 【多样性惩罚】如果收藏中SSR+占比超过40%，降低SSR/UR出现概率
+    if (collectionStats != null && collectionStats.isNotEmpty) {
+      int ssrCount = collectionStats['ssr'] ?? 0;
+      int urCount = collectionStats['ur'] ?? 0;
+      int totalCards = collectionStats['total'] ?? 1;
+      int highRarityTotal = ssrCount + urCount;
+      
+      if (highRarityTotal / totalCards > 0.4) {
+        // SSR/UR过多时，降低基础分
+        double penalty = ((highRarityTotal / totalCards) - 0.4) * 0.3;
+        baseScore = (baseScore - penalty).clamp(0.0, 1.0);
+      }
+    }
+
     // 掷骰子（控制一点随机性）
     final roll = _random.nextDouble();
 
@@ -292,9 +313,12 @@ class AICardGenerator {
   }
 
   /// 判定卡牌类型
-  static CardType _determineCardType(ImageFeatures features, CardRarity rarity) {
+  /// 判定卡牌类型（考虑稀有度+多样性）
+  static CardType _determineCardType(
+      ImageFeatures features, CardRarity rarity, int cardIndex, Map<String, int>? collectionStats) {
     final available = _availableTypes(rarity);
     
+    // 基于类别的基础类型
     CardType base;
     switch (features.category) {
       case '人物':
@@ -316,6 +340,32 @@ class AICardGenerator {
         break;
       default:
         base = CardType.unit;
+    }
+
+    // 【多样性控制】如果当前收藏中该类型占比超过50%，尝试选择其他类型
+    if (collectionStats != null && collectionStats.isNotEmpty) {
+      final typeCount = collectionStats['type_$base'] ?? 0;
+      final totalCards = collectionStats['total'] ?? 1;
+      
+      if (typeCount / totalCards > 0.5 && available.length > 1) {
+        // 该类型过多，尝试选择其他可用类型
+        // 优先选择当前收藏中较少出现的类型
+        CardType? bestAlternative;
+        int minCount = typeCount;
+        
+        for (var alt in available) {
+          if (alt == base) continue;
+          int altCount = collectionStats['type_$alt'] ?? 0;
+          if (altCount < minCount) {
+            minCount = altCount;
+            bestAlternative = alt;
+          }
+        }
+        
+        if (bestAlternative != null && _random.nextDouble() > 0.4) {
+          return bestAlternative;
+        }
+      }
     }
 
     if (available.contains(base)) return base;

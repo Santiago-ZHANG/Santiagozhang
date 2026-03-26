@@ -150,11 +150,27 @@ class _ScannerScreenState extends State<ScannerScreen>
     // 获取当前卡牌数量作为新卡的序号（用于决定可用机制）
     final collection = Provider.of<CardCollection>(context, listen: false);
     final cardIndex = collection.totalCards;
+
+    // 构建收藏统计，用于多样性控制
+    Map<String, int> collectionStats = {
+      'total': cardIndex,
+      'ssr': collection.countByRarity(CardRarity.ssr),
+      'ur': collection.countByRarity(CardRarity.ur),
+      'type_unit': collection.filterByType(CardType.unit).length,
+      'type_spell': collection.filterByType(CardType.spell).length,
+      'type_equip': collection.filterByType(CardType.equip).length,
+      'type_env': collection.filterByType(CardType.env).length,
+      'type_ritual': collection.filterByType(CardType.ritual).length,
+      'type_counter': collection.filterByType(CardType.counter).length,
+      'type_continuous': collection.filterByType(CardType.continuous).length,
+    };
+
     final card = AICardGenerator.generateCard(
       name: _buildCardName(features),
       imageUrl: '', // 暂时为空，后续可存储图片
       features: features,
       cardIndex: cardIndex,
+      collectionStats: collectionStats,
     );
 
     // 保存到收藏
