@@ -280,15 +280,16 @@ class DialogAvatar extends StatelessWidget {
   }
 
   String? _getAvatarPath(String speakerId) {
+    // AI 生成的 PNG 插画（需提前保存到 assets/story/characters/）
     final paths = {
-      'liubei': 'assets/story/characters/liubei.svg',
-      'guanyu': 'assets/story/characters/guanyu.svg',
-      'zhangfei': 'assets/story/characters/zhangfei.svg',
-      'zhugeliang': 'assets/story/characters/zhugeliang.svg',
-      'caocao': 'assets/story/characters/caocao.svg',
-      'songjiang': 'assets/story/characters/songjiang.svg',
-      'wusong': 'assets/story/characters/wusong.svg',
-      'linchong': 'assets/story/characters/linchong.svg',
+      'liubei': 'assets/story/characters/liubei.png',
+      'guanyu': 'assets/story/characters/guanyu.png',
+      'zhangfei': 'assets/story/characters/zhangfei.png',
+      'zhugeliang': 'assets/story/characters/zhugeliang.png',
+      'caocao': 'assets/story/characters/caocao.png',
+      'songjiang': 'assets/story/characters/songjiang.png',
+      'wusong': 'assets/story/characters/wusong.png',
+      'linchong': 'assets/story/characters/linchong.png',
     };
     return paths[speakerId];
   }
