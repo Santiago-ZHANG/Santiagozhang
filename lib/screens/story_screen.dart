@@ -247,6 +247,15 @@ class _ChapterCard extends StatelessWidget {
     }
   }
 
+  /// 获取章节对应的AI生成背景图路径（需提前保存PNG素材到assets）
+  /// ch1_taoyuan→桃园结义, ch2_zhiqv→智取生辰纲, ch3_chibi→赤壁风云, ch4_liangshan→梁山好汉
+  String? getChapterBgImage(String chapterId) => {
+    'ch1_taoyuan':   'assets/story/backgrounds/taoyuan.png',
+    'ch2_zhiqv':     'assets/story/backgrounds/shengchen.png',
+    'ch3_chibi':     'assets/story/backgrounds/chibi.png',
+    'ch4_liangshan': 'assets/story/backgrounds/liangshan.png',
+  }[chapterId];
+
   IconData _getChapterIcon(String source) {
     switch (source) {
       case '三国':
