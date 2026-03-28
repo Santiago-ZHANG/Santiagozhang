@@ -26,7 +26,7 @@ class StoryData {
       title: '桃园豪义',
       subtitle: '第一章 · 相遇',
       description: '东汉末年，黄巾起义。三位英雄在幽州相遇，志同道合，结为异姓兄弟，共同对抗黄巾贼乱。',
-      backgroundImage: '${_imgBase}taoyuan.jpg',
+      backgroundImage: '${_imgBase}taoyuan.png',
       storySource: '三国',
       requiredLevel: 1,
       clearRewards: {
@@ -199,7 +199,7 @@ class StoryData {
       title: '七星聚义',
       subtitle: '第二章 · 智取',
       description: '北京大名府，杨志奉命押送生辰纲。晁盖、吴用等人设下妙计，智取这笔不义之财。',
-      backgroundImage: '${_imgBase}shengchen.jpg',
+      backgroundImage: '${_imgBase}shengchen.png',
       storySource: '水浒',
       requiredLevel: 10,
       clearRewards: {
@@ -371,7 +371,7 @@ class StoryData {
       title: '赤壁雄风',
       subtitle: '第三章 · 火攻',
       description: '曹操率八十万大军南下，孙刘联军在赤壁以少胜多，一把火烧尽曹操统一天下之梦。',
-      backgroundImage: '${_imgBase}chibi.jpg',
+      backgroundImage: '${_imgBase}chibi.png',
       storySource: '三国',
       requiredLevel: 20,
       clearRewards: {
@@ -549,7 +549,7 @@ class StoryData {
       title: '替天行道',
       subtitle: '第四章 · 聚义',
       description: '一百单八将齐聚梁山，替天行道，除暴安良。官军屡次征讨，梁山好汉皆一一化解。',
-      backgroundImage: '${_imgBase}liangshan.jpg',
+      backgroundImage: '${_imgBase}liangshan.png',
       storySource: '水浒',
       requiredLevel: 30,
       clearRewards: {
@@ -733,7 +733,7 @@ class StoryData {
       title: '白虎试炼',
       subtitle: '第五章 · 试炼',
       description: '神秘的白虎试炼降临，只有真正的强者才能通过。击败四方神兽，获得白虎之力。',
-      backgroundImage: '${_imgBase}baiwei.jpg',
+      backgroundImage: '${_imgBase}baiwei.png',
       storySource: '原创',
       requiredLevel: 40,
       clearRewards: {
@@ -887,7 +887,7 @@ class StoryData {
       title: '明珠归来',
       subtitle: '第六章 · 结局',
       description: '传说中有一颗上古明珠，蕴含改天换地的力量。各方势力为争夺它而展开最终决战。',
-      backgroundImage: '${_imgBase}mingzhu.jpg',
+      backgroundImage: '${_imgBase}mingzhu.png',
       storySource: '原创',
       requiredLevel: 50,
       clearRewards: {
