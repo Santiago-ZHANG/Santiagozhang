@@ -166,18 +166,83 @@ lib/
 
 ---
 
-## 5. 开发阶段
+## 5. 插画资源管道
 
-### Phase 1: MVP (当前)
+### 5.1 AI 插画生成流程
+角色插画和场景背景通过 AI 生图工具生成：
+
+**工具**: `image_generate` (MiniMax image-01) 或 EvoLink API
+
+**角色插画规格**:
+- 尺寸: 1:1 正方形 (1024x1024)
+- 风格: Chinese historical illustration + modern epic portrait
+- 格式: PNG (替代原有 SVG)
+
+**场景背景规格**:
+- 尺寸: 16:9 宽屏 (1024x576)
+- 风格: Cinematic landscape, Chinese classical painting
+- 格式: PNG
+
+### 5.2 角色插画清单
+| 角色 | 章节 | 稀有度 | 风格关键词 |
+|------|------|--------|-----------|
+| 刘备 | ch1_taoyuan | UR | emperor, dragon robes, Double-Edged Sword |
+| 关羽 | ch1_taoyuan | UR | Green Dragon Blade, green gold armor |
+| 张飞 | ch1_taoyuan | SR | Serpent Spear, battle armor, fierce |
+| 曹操 | ch3_chibi | UR | warlord, dark red robes, sword |
+| 诸葛亮 | ch3_chibi | UR | feather fan, Taoist robe, wisdom |
+| 宋江 | ch4_liangshan | SR | scholar robes, mountain fortress |
+| 武松 | ch4_liangshan | R | martial arts, tiger slayer |
+| 林冲 | ch4_liangshan | SR | military officer, snow mist |
+
+### 5.3 场景背景清单
+| 场景 | 章节 | 风格 |
+|------|------|------|
+| 桃园 | ch1_taoyuan | Peach blossoms, oath ceremony, golden sunrise |
+| 赤壁 | ch3_chibi | Naval warfare, fire and moonlight |
+| 梁山 | ch4_liangshan | Mountain lake, fortress, sunset |
+| 黄泥冈 | ch2_zhiqv | Night ambush, moonlit, torchlight |
+
+### 5.4 资产目录结构
+```
+assets/
+├── story/
+│   ├── characters/          # 角色立绘 PNG (512x512)
+│   │   ├── liubei.png
+│   │   ├── guanyu.png
+│   │   ├── zhangfei.png
+│   │   ├── caocao.png
+│   │   ├── zhugeliang.png
+│   │   ├── songjiang.png
+│   │   ├── wusong.png
+│   │   └── linchong.png
+│   ├── backgrounds/         # 场景背景 PNG (1024x576)
+│   │   ├── taoyuan.png
+│   │   ├── chibi.png
+│   │   ├── liangshan.png
+│   │   └── shengchen.png
+│   └── character_data.json  # 角色元数据 + AI prompt
+├── images/
+├── fonts/
+└── sounds/
+```
+
+---
+
+## 6. 开发阶段
+
+### Phase 1: MVP (当前) ✅ ~88%
 - [x] 卡牌模型定义
 - [x] AI 生成逻辑（模拟）
 - [x] 对战系统核心
 - [x] 相机扫描 UI
 - [x] 主页/收藏/商店/对战界面
-- [ ] CardCollection Provider（缺失）
-- [ ] 修复 battle.dart 重复代码
-- [ ] Flame 游戏引擎集成
-- [ ] 真实 AI API 集成
+- [x] 6章节故事模式（剧情+对话UI）
+- [x] 卡组构建+稀有度分级
+- [x] AI 插画生成（MiniMax image-01）
+- [x] CardCollection Provider
+- [ ] Flame 游戏引擎集成（2D动画）
+- [ ] 真实 AI API 集成（ML Kit）
 
 ### Phase 2: 完善
 - [ ] ML Kit 图像识别集成
