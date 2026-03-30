@@ -2,6 +2,33 @@ import 'dart:math';
 import '../models/card.dart';
 import 'enemy_ai.dart';
 
+/// 获取卡牌元素
+String _getCardElement(GameCard card) {
+  final name = card.name;
+  if (name.contains('火') || name.contains('焰') || name.contains('凤')) return 'fire';
+  if (name.contains('水') || name.contains('龙')) return 'water';
+  if (name.contains('木') || name.contains('林') || name.contains('竹')) return 'wood';
+  if (name.contains('土') || name.contains('岩') || name.contains('石')) return 'earth';
+  if (name.contains('雷') || name.contains('电')) return 'thunder';
+  if (name.contains('光') || name.contains('圣') || name.contains('天使')) return 'light';
+  if (name.contains('暗') || name.contains('冥') || name.contains('妖') || name.contains('邪')) return 'dark';
+  return 'dark';
+}
+
+/// 元素克制倍率
+double _getElementMultiplier(String attacker, String defender) {
+  final adv = {
+    'fire': {'wood': 1.5, 'water': 0.67},
+    'water': {'fire': 1.5, 'earth': 0.67, 'thunder': 0.67},
+    'wood': {'earth': 1.5, 'fire': 0.67},
+    'earth': {'thunder': 1.5, 'wood': 0.67},
+    'thunder': {'water': 1.5, 'fire': 1.3, 'earth': 0.67},
+    'light': {'dark': 1.5},
+    'dark': {'light': 1.5},
+  };
+  return (adv[attacker]?[defender] ?? 1.0);
+}
+
 /// 战场卡牌包装类 - 包含运行时状态
 class BattleCard {
   final GameCard card;
@@ -405,10 +432,16 @@ class BattleSystem {
 
       if (defender != null && defender.isAlive) {
         // --- 攻防战 ---
-        int damageToDefender =
-            (attacker.actualAttack - defender.actualDefense).clamp(0, 999);
+        // 元素克制
+        String atkElem = _getCardElement(attacker.card);
+        String defElem = _getCardElement(defender.card);
+        double elemMult = _getElementMultiplier(atkElem, defElem);
+        int elemBonus = ((attacker.actualAttack * elemMult - attacker.actualAttack)).round();
 
-        // 攻击动画事件
+        int damageToDefender =
+            ((attacker.actualAttack - defender.actualDefense) * elemMult).round().clamp(0, 999);
+
+        // 攻击动画事件（带元素克制信息）
         eventQueue.add(BattleEvent(
           type: 'attack',
           attackerId: attacker.card.id,
@@ -419,6 +452,12 @@ class BattleSystem {
           targetSlot: 0,
           damage: damageToDefender,
           isPlayerAttacking: isPlayerAttacking,
+          extra: {
+            'elementMultiplier': elemMult,
+            'elementBonus': elemBonus,
+            'attackerElement': atkElem,
+            'defenderElement': defElem,
+          },
         ));
 
         defender.currentHp -= damageToDefender;
