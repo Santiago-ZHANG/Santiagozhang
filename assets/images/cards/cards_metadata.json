@@ -1,0 +1,147 @@
+{
+  "cards": [
+    {
+      "id": "unit_fire_dragon",
+      "name": "焰龙·赤帝",
+      "type": "unit",
+      "rarity": "ur",
+      "element": "fire",
+      "image": "assets/images/cards/card_ur_fire_dragon.png",
+      "stats": {"cost": 8, "hp": 1200, "attack": 450, "defense": 200, "speed": 150, "effect": 0},
+      "keywords": ["必杀", "追击", "入场"],
+      "description": "操控烈焰的远古火龙，焚尽一切阻挡之物"
+    },
+    {
+      "id": "unit_ice_phoenix",
+      "name": "霜凤·冰羽",
+      "type": "unit",
+      "rarity": "sr",
+      "element": "ice",
+      "image": "assets/images/cards/card_sr_ice_phoenix.png",
+      "stats": {"cost": 6, "hp": 800, "attack": 300, "defense": 150, "speed": 200, "effect": 50},
+      "keywords": ["闪避", "迅捷", "恢复"],
+      "description": "冰霜之凤，展翅间冻封千里"
+    },
+    {
+      "id": "unit_thunder_wolf",
+      "name": "雷狼·裂空",
+      "type": "unit",
+      "rarity": "r",
+      "element": "thunder",
+      "image": "assets/images/cards/card_r_thunder_wolf.png",
+      "stats": {"cost": 4, "hp": 500, "attack": 200, "defense": 100, "speed": 150, "effect": 50},
+      "keywords": ["突进", "暴击"],
+      "description": "雷狼疾如闪电，撕裂长空"
+    },
+    {
+      "id": "unit_stone_guardian",
+      "name": "岩卫·镇山",
+      "type": "unit",
+      "rarity": "n",
+      "element": "earth",
+      "image": "assets/images/cards/card_n_stone_guardian.png",
+      "stats": {"cost": 3, "hp": 400, "attack": 80, "defense": 150, "speed": 50, "effect": 20},
+      "keywords": ["护盾", "耐久"],
+      "description": "镇守山门的石甲卫士"
+    },
+    {
+      "id": "unit_water_dragon",
+      "name": "水龙·渊皇",
+      "type": "unit",
+      "rarity": "ssr",
+      "element": "water",
+      "image": "assets/images/cards/card_ssr_water_dragon.png",
+      "stats": {"cost": 7, "hp": 1000, "attack": 350, "defense": 180, "speed": 170, "effect": 100},
+      "keywords": ["吸收", "弱化", "领导"],
+      "description": "海渊之主，执掌万水之权"
+    },
+    {
+      "id": "unit_wind_assassin",
+      "name": "风刃·幻影",
+      "type": "unit",
+      "rarity": "sr",
+      "element": "wind",
+      "image": "assets/images/cards/card_sr_wind_assassin.png",
+      "stats": {"cost": 5, "hp": 600, "attack": 280, "defense": 100, "speed": 220, "effect": 0},
+      "keywords": ["闪避", "追击", "必杀"],
+      "description": "御风而行的隐形刺客"
+    },
+    {
+      "id": "unit_bamboo_monk",
+      "name": "竹隐·禅师",
+      "type": "unit",
+      "rarity": "r",
+      "element": "wood",
+      "image": "assets/images/cards/card_r_bamboo_monk.png",
+      "stats": {"cost": 4, "hp": 450, "attack": 150, "defense": 120, "speed": 130, "effect": 100},
+      "keywords": ["恢复", "增益", "永续"],
+      "description": "竹海深处的隐世禅师"
+    },
+    {
+      "id": "unit_fox_spirit",
+      "name": "妖狐·九尾",
+      "type": "unit",
+      "rarity": "sr",
+      "element": "dark",
+      "image": "assets/images/cards/card_sr_fox_spirit.png",
+      "stats": {"cost": 5, "hp": 550, "attack": 250, "defense": 100, "speed": 180, "effect": 120},
+      "keywords": ["封印", "魅惑", "迅捷"],
+      "description": "九尾妖狐，魅惑众生"
+    },
+    {
+      "id": "spell_dark_curse",
+      "name": "幽冥咒",
+      "type": "spell",
+      "rarity": "sr",
+      "element": "dark",
+      "image": "assets/images/cards/card_spell_dark_curse.png",
+      "stats": {"cost": 3, "hp": 0, "attack": 0, "defense": 0, "speed": 0, "effect": 200},
+      "keywords": ["破坏", "弱化", "封印"],
+      "description": "冥界禁咒，夺魂蚀魄"
+    },
+    {
+      "id": "equip_divine_sword",
+      "name": "赤霄剑",
+      "type": "equip",
+      "rarity": "ssr",
+      "element": "fire",
+      "image": "assets/images/cards/card_equip_divine_sword.png",
+      "stats": {"cost": 2, "hp": 0, "attack": 300, "defense": 100, "speed": 0, "effect": 0},
+      "keywords": ["强化", "荆棘"],
+      "description": "帝道之剑，斩尽不臣"
+    },
+    {
+      "id": "env_forbidden_library",
+      "name": "天机阁",
+      "type": "env",
+      "rarity": "ur",
+      "element": "dark",
+      "image": "assets/images/cards/card_env_forbidden_library.png",
+      "stats": {"cost": 4, "hp": 0, "attack": 0, "defense": 0, "speed": 0, "effect": 300},
+      "keywords": ["抽卡", "墓效", "永续"],
+      "description": "禁中秘府，万卷天机尽藏于此"
+    },
+    {
+      "id": "ritual_ancient_dragon",
+      "name": "龙祭召唤·古龙",
+      "type": "ritual",
+      "rarity": "ssr",
+      "element": "fire",
+      "image": "assets/images/cards/card_ritual_ancient_dragon.png",
+      "stats": {"cost": 9, "hp": 1500, "attack": 500, "defense": 300, "speed": 100, "effect": 0},
+      "keywords": ["灵祭召唤", "献祭", "苏生"],
+      "description": "以龙魂为祭，召唤亘古真龙"
+    },
+    {
+      "id": "counter_trap_shield",
+      "name": "金蝉脱壳",
+      "type": "counter",
+      "rarity": "r",
+      "element": "earth",
+      "image": "assets/images/cards/card_counter_trap_shield.png",
+      "stats": {"cost": 2, "hp": 0, "attack": 0, "defense": 150, "speed": 0, "effect": 100},
+      "keywords": ["连锁", "反击", "无效"],
+      "description": "金蝉脱壳，逢凶化吉"
+    }
+  ]
+}
