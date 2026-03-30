@@ -1,0 +1,158 @@
+{
+  "villainDecks": {
+    "luobu": {
+      "villainName": "吕布",
+      "villainTitle": "飞将军·天下第一武将",
+      "villainCard": {
+        "id": "villain_luobu_boss", "name": "吕布·无双", "title": "战神降世", "type": "unit", "rarity": "ur", "element": "fire",
+        "stats": {"cost": 10, "hp": 2000, "attack": 800, "defense": 400, "speed": 200, "effect": 0},
+        "keywords": ["必杀", "追击", "入场", "领导", "贯穿"],
+        "skills": [
+          {"id": "lub_001", "name": "天下无敌", "description": "每回合攻击力+100，永不停止，直到战斗结束", "cost": 0, "effect": "buff_atk"},
+          {"id": "lub_002", "name": "辕门射戟", "description": "攻击无视防御，直接造成伤害", "cost": 0, "effect": "true_damage"},
+          {"id": "lub_003", "name": "战神之力", "description": "入场时对所有敌人造成300点伤害", "cost": 0, "effect": "aoe_damage"}
+        ],
+        "description": "三国第一猛将，无人能敌其三招"
+      },
+      "uniqueCards": [
+        {"id": "villain_luobu_001", "name": "并州狼骑", "type": "unit", "rarity": "sr", "element": "fire", "stats": {"cost": 5, "hp": 700, "attack": 350, "defense": 120, "speed": 200, "effect": 0}, "keywords": ["突进", "追击"], "description": "吕布麾下最精锐的骑兵"},
+        {"id": "villain_luobu_002", "name": "方天画戟", "type": "equip", "rarity": "ssr", "element": "fire", "stats": {"cost": 3, "hp": 0, "attack": 400, "defense": 100, "speed": 0, "effect": 0}, "keywords": ["必杀", "贯穿"], "description": "吕布的标志性武器，一戟劈下天地变色"},
+        {"id": "villain_luobu_003", "name": "暴怒战魂", "type": "spell", "rarity": "sr", "element": "fire", "stats": {"cost": 2, "hp": 0, "attack": 0, "defense": 0, "speed": 0, "effect": 300}, "keywords": ["强化"], "description": "怒火冲天，攻击力翻倍"},
+        {"id": "villain_luobu_004", "name": "虎牢关雄", "type": "unit", "rarity": "sr", "element": "fire", "stats": {"cost": 7, "hp": 1200, "attack": 500, "defense": 200, "speed": 150, "effect": 0}, "keywords": ["必杀", "贯通"], "description": "虎牢关前单挑十八路诸侯"}
+      ]
+    },
+    "diaochan": {
+      "villainName": "貂蝉",
+      "villainTitle": "闭月之容",
+      "villainCard": {
+        "id": "villain_diaochan_boss", "name": "貂蝉·闭月", "title": "连环计主谋", "type": "unit", "rarity": "ur", "element": "dark",
+        "stats": {"cost": 8, "hp": 800, "attack": 400, "defense": 200, "speed": 250, "effect": 300},
+        "keywords": ["封印", "魅惑", "连锁", "迅捷", "无效"],
+        "skills": [
+          {"id": "dia_001", "name": "闭月羞花", "description": "敌方全体攻击力降为0，持续2回合", "cost": 0, "effect": "seal_all"},
+          {"id": "dia_002", "name": "连环计", "description": "使敌方2张手牌无法使用", "cost": 0, "effect": "hand_seal"},
+          {"id": "dia_003", "name": "魅惑众生", "description": "敌方随机1张卡倒戈", "cost": 0, "effect": "control"}
+        ],
+        "description": "古代四大美女之一，以美色与武艺双绝迷惑众生"
+      },
+      "uniqueCards": [
+        {"id": "villain_diaochan_001", "name": "月下侍婢", "type": "unit", "rarity": "sr", "element": "dark", "stats": {"cost": 3, "hp": 400, "attack": 150, "defense": 80, "speed": 180, "effect": 50}, "keywords": ["魅惑", "闪避"], "description": "貂蝉的贴身侍女"},
+        {"id": "villain_diaochan_002", "name": "美人扇", "type": "equip", "rarity": "sr", "element": "dark", "stats": {"cost": 2, "hp": 0, "attack": 200, "defense": 100, "speed": 100, "effect": 50}, "keywords": ["无效", "封印"], "description": "貂蝉的随身法器，可封印敌人"},
+        {"id": "villain_diaochan_003", "name": "迷雾幻阵", "type": "spell", "rarity": "sr", "element": "dark", "stats": {"cost": 4, "hp": 0, "attack": 0, "defense": 0, "speed": 0, "effect": 250}, "keywords": ["幻术"], "description": "以迷雾扰乱敌人心智"}
+      ]
+    },
+    "dongzhuo": {
+      "villainName": "董卓",
+      "villainTitle": "国贼",
+      "villainCard": {
+        "id": "villain_dongzhuo_boss", "name": "董卓·暴政", "title": "西凉霸主", "type": "unit", "rarity": "ur", "element": "earth",
+        "stats": {"cost": 9, "hp": 2500, "attack": 500, "defense": 600, "speed": 50, "effect": 0},
+        "keywords": ["守护", "耐久", "荆棘", "护盾", "永续"],
+        "skills": [
+          {"id": "don_001", "name": "暴政压制", "description": "每回合开始时，敌方全体减少50HP", "cost": 0, "effect": "oppression"},
+          {"id": "don_002", "name": "铁壁", "description": "防御力永久+200", "cost": 0, "effect": "buff_def"},
+          {"id": "don_003", "name": "西凉怒吼", "description": "敌方攻击力降低50%，持续3回合", "cost": 0, "effect": "weaken"}
+        ],
+        "description": "西凉军阀，废立天子，专权乱政"
+      },
+      "uniqueCards": [
+        {"id": "villain_dongzhuo_001", "name": "西凉铁骑", "type": "unit", "rarity": "sr", "element": "earth", "stats": {"cost": 5, "hp": 800, "attack": 250, "defense": 250, "speed": 120, "effect": 0}, "keywords": ["护盾", "耐久"], "description": "董卓麾下最精锐的骑兵"},
+        {"id": "villain_dongzhuo_002", "name": "暴政之火", "type": "spell", "rarity": "sr", "element": "fire", "stats": {"cost": 3, "hp": 0, "attack": 0, "defense": 0, "speed": 0, "effect": 200}, "keywords": ["持续"], "description": "持续燃烧的火焰，每回合造成伤害"}
+      ]
+    },
+    "yuanshao": {
+      "villainName": "袁绍",
+      "villainTitle": "四世三公",
+      "villainCard": {
+        "id": "villain_yuanshao_boss", "name": "袁绍·名门", "title": "联军盟主", "type": "unit", "rarity": "ur", "element": "thunder",
+        "stats": {"cost": 8, "hp": 1500, "attack": 400, "defense": 300, "speed": 150, "effect": 200},
+        "keywords": ["领导", "抽卡", "增益", "协作"],
+        "skills": [
+          {"id": "yua_001", "name": "名门之势", "description": "每回合额外抽1张卡，手牌上限+5", "cost": 0, "effect": "draw_extra"},
+          {"id": "yua_002", "name": "兵多将广", "description": "场上每多一张袁绍卡，全队攻击力+30", "cost": 0, "effect": "buff_atk"},
+          {"id": "yua_003", "name": "官渡决战", "description": "消耗资源优势，对敌方造成大量伤害", "cost": 0, "effect": "true_damage"}
+        ],
+        "description": "出身名门望族，麾下精兵强将众多"
+      },
+      "uniqueCards": [
+        {"id": "villain_yuanshao_001", "name": "河北弓骑", "type": "unit", "rarity": "sr", "element": "thunder", "stats": {"cost": 4, "hp": 500, "attack": 220, "defense": 100, "speed": 180, "effect": 50}, "keywords": ["迅捷", "追击"], "description": "袁绍麾下的精锐弓骑"},
+        {"id": "villain_yuanshao_002", "name": "谋士阵列", "type": "spell", "rarity": "sr", "element": "thunder", "stats": {"cost": 3, "hp": 0, "attack": 0, "defense": 0, "speed": 0, "effect": 180}, "keywords": ["增益"], "description": "谋士团的集体智慧"}
+      ]
+    },
+    "caocao": {
+      "villainName": "曹操",
+      "villainTitle": "乱世奸雄",
+      "villainCard": {
+        "id": "villain_caocao_boss", "name": "曹操·魏武", "title": "奸雄本色", "type": "unit", "rarity": "ur", "element": "dark",
+        "stats": {"cost": 8, "hp": 1200, "attack": 450, "defense": 250, "speed": 180, "effect": 200},
+        "keywords": ["领导", "抽卡", "弱化", "迅捷", "连锁"],
+        "skills": [
+          {"id": "cao_001", "name": "挟天子令诸侯", "description": "复制敌方一张手牌的效果", "cost": 0, "effect": "copy"},
+          {"id": "cao_002", "name": "知己知彼", "description": "查看敌方手牌并使其攻击力-30%", "cost": 0, "effect": "spy_weaken"},
+          {"id": "cao_003", "name": "唯才是举", "description": "从牌库抽2张卡", "cost": 0, "effect": "draw"}
+        ],
+        "description": "东汉末年枭雄，挟天子以令诸侯"
+      },
+      "uniqueCards": [
+        {"id": "villain_caocao_001", "name": "虎豹骑", "type": "unit", "rarity": "sr", "element": "dark", "stats": {"cost": 6, "hp": 700, "attack": 320, "defense": 150, "speed": 200, "effect": 0}, "keywords": ["追击", "暴击"], "description": "曹操麾下最精锐的骑兵"},
+        {"id": "villain_caocao_002", "name": "谋士荀彧", "type": "unit", "rarity": "sr", "element": "water", "stats": {"cost": 4, "hp": 400, "attack": 150, "defense": 100, "speed": 120, "effect": 150}, "keywords": ["增益", "抽卡"], "description": "曹操的首席谋士"}
+      ]
+    },
+    "hua_xiong": {
+      "villainName": "华雄",
+      "villainTitle": "汜水关守将",
+      "villainCard": {
+        "id": "villain_huaxiong_boss", "name": "华雄·血战", "title": "汜水关雄", "type": "unit", "rarity": "ssr", "element": "fire",
+        "stats": {"cost": 7, "hp": 1100, "attack": 480, "defense": 200, "speed": 140, "effect": 0},
+        "keywords": ["暴击", "荆棘", "遗言", "必杀"],
+        "skills": [
+          {"id": "hua_001", "name": "血战到底", "description": "死亡时对攻击者造成300点反伤", "cost": 0, "effect": "death_blow"},
+          {"id": "hua_002", "name": "连斩敌将", "description": "击杀单位后再次攻击", "cost": 0, "effect": "double_attack"}
+        ],
+        "description": "董卓麾下猛将，连斩数员大将后被关羽所斩"
+      },
+      "uniqueCards": [
+        {"id": "villain_huaxiong_001", "name": "西凉步兵", "type": "unit", "rarity": "r", "element": "fire", "stats": {"cost": 3, "hp": 400, "attack": 150, "defense": 100, "speed": 60, "effect": 0}, "keywords": ["护盾"], "description": "华雄麾下的西凉步兵"}
+      ]
+    },
+    "sima_yi": {
+      "villainName": "司马懿",
+      "villainTitle": "冢虎",
+      "villainCard": {
+        "id": "villain_simayi_boss", "name": "司马懿·老谋", "title": "晋宣帝", "type": "unit", "rarity": "ur", "element": "earth",
+        "stats": {"cost": 8, "hp": 1000, "attack": 300, "defense": 350, "speed": 100, "effect": 250},
+        "keywords": ["闪避", "恢复", "连锁", "无效", "抽卡"],
+        "skills": [
+          {"id": "si_001", "name": "以逸待劳", "description": "每回合恢复80HP，敌方攻击30%几率MISS", "cost": 0, "effect": "dodge_heal"},
+          {"id": "si_002", "name": "老谋深算", "description": "使敌方全体效果降低50%", "cost": 0, "effect": "negate"},
+          {"id": "si_003", "name": "鹰视狼顾", "description": "每回合抽1张卡并查看敌方手牌", "cost": 0, "effect": "spy_draw"}
+        ],
+        "description": "魏国谋士，深谙兵法，善于隐忍后发制人"
+      },
+      "uniqueCards": [
+        {"id": "villain_simayi_001", "name": "死士刺客", "type": "unit", "rarity": "sr", "element": "earth", "stats": {"cost": 4, "hp": 450, "attack": 280, "defense": 100, "speed": 200, "effect": 0}, "keywords": ["闪避", "必杀"], "description": "司马懿培养的死士"},
+        {"id": "villain_simayi_002", "name": "连环甲", "type": "equip", "rarity": "sr", "element": "earth", "stats": {"cost": 2, "hp": 0, "attack": 0, "defense": 250, "speed": 0, "effect": 0}, "keywords": ["护盾", "恢复"], "description": "防御极强的铠甲"}
+      ]
+    },
+    "zhang_jiao": {
+      "villainName": "张角",
+      "villainTitle": "天公将军",
+      "villainCard": {
+        "id": "villain_zhangjiao_boss", "name": "张角·天公", "title": "黄巾起义领袖", "type": "unit", "rarity": "ur", "element": "thunder",
+        "stats": {"cost": 8, "hp": 1100, "attack": 400, "defense": 200, "speed": 150, "effect": 300},
+        "keywords": ["召唤", "增益", "抽卡", "恢复", "人海"],
+        "skills": [
+          {"id": "zha_001", "name": "天公降临", "description": "召唤3个黄巾民兵", "cost": 0, "effect": "summon_3"},
+          {"id": "zha_002", "name": "太平道术", "description": "我方全体攻击力+30%，持续3回合", "cost": 0, "effect": "buff_atk_all"},
+          {"id": "zha_003", "name": "黄天当立", "description": "每回合开始时随机使一名敌人中毒", "cost": 0, "effect": "poison_random"}
+        ],
+        "description": "黄巾起义领袖，自称天公将军，以太平道蛊惑民众"
+      },
+      "uniqueCards": [
+        {"id": "villain_zhangjiao_001", "name": "黄巾民兵", "type": "unit", "rarity": "n", "element": "thunder", "stats": {"cost": 1, "hp": 100, "attack": 50, "defense": 20, "speed": 30, "effect": 0}, "keywords": ["人海"], "description": "黄巾起义的普通士兵"},
+        {"id": "villain_zhangjiao_002", "name": "黄巾术士", "type": "unit", "rarity": "r", "element": "thunder", "stats": {"cost": 3, "hp": 300, "attack": 180, "defense": 60, "speed": 100, "effect": 80}, "keywords": ["增益"], "description": "张角训练的法术使用者"},
+        {"id": "villain_zhangjiao_003", "name": "天公符咒", "type": "spell", "rarity": "sr", "element": "thunder", "stats": {"cost": 4, "hp": 0, "attack": 0, "defense": 0, "speed": 0, "effect": 200}, "keywords": ["召唤"], "description": "召唤大量黄巾民兵"}
+      ]
+    }
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "version": "2.0",
+  "totalStarterCards": 48,
+  "villains": [
+    {
+      "id": "luobu",
+      "name": "吕布",
+      "title": "飞将军·天下第一武将",
+      "chapter": "ch2_zhiqv",
+      "description": "三国第一猛将，武艺冠绝天下，无人能敌其三招。性格暴烈傲慢，但重情重义，是所有武将的噩梦。",
+      "personality": "暴烈 / 傲慢 / 孤傲 / 勇猛",
+      "fightingStyle": "以力破巧，无坚不摧，追求一击必杀",
+      "signatureSkill": "天下无敌",
+      "signatureSkillDesc": "战斗中攻击力不断提升，越战越强",
+      "villainDeck": {
+        "theme": "无双战魂",
+        "description": "以吕布为核心的暴力速攻卡组，牺牲防御追求极致输出，每回合造成海量伤害",
+        "strategy": "aggro",
+        "coreCards": ["luobu_boss","luobu_veteran","luobu_cavalry","luobu_rage"],
+        "element": "fire",
+        "playStyle": "前期压制，3回合内决胜"
+      },
+      "cardIds": [
+        "villain_luobu_001","villain_luobu_002","villain_luobu_003","villain_luobu_004",
+        "villain_luobu_005","villain_luobu_006","villain_luobu_007","villain_luobu_008",
+        "villain_luobu_009","villain_luobu_010","villain_luobu_011","villain_luobu_012",
+        "villain_luobu_013","villain_luobu_014","villain_luobu_015","villain_luobu_016",
+        "villain_luobu_017","villain_luobu_018","villain_luobu_019","villain_luobu_020",
+        "villain_luobu_021","villain_luobu_022","villain_luobu_023","villain_luobu_024",
+        "villain_luobu_025","villain_luobu_026","villain_luobu_027","villain_luobu_028",
+        "villain_luobu_029","villain_luobu_030"
+      ]
+    },
+    {
+      "id": "diaochan",
+      "name": "貂蝉",
+      "title": "闭月之容·连环计主谋",
+      "chapter": "ch2_zhiqv",
+      "description": "古代四大美女之一，容貌倾国倾城。实为深藏不露的绝世高手，以美色与武艺双绝迷惑众生，是王允的义女，暗中策划连环计诛杀董卓。",
+      "personality": "柔媚 / 机智 / 隐忍 / 狠毒",
+      "fightingStyle": "以柔克刚，魅惑与幻术结合，扰乱心智后致命一击",
+      "signatureSkill": "闭月羞花",
+      "signatureSkillDesc": "使敌方全体攻击力降为0，持续1回合",
+      "villainDeck": {
+        "theme": "魅影迷踪",
+        "description": "以貂蝉为核心的控场卡组，利用魅惑和幻术扰乱敌方，消耗战取胜",
+        "strategy": "control",
+        "coreCards": ["diaochan_boss","diaochan_maid","diaochan_fan","diaochan_mist"],
+        "element": "dark",
+        "playStyle": "中期控场，后期收割"
+      },
+      "cardIds": [
+        "villain_diaochan_001","villain_diaochan_002","villain_diaochan_003","villain_diaochan_004",
+        "villain_diaochan_005","villain_diaochan_006","villain_diaochan_007","villain_diaochan_008",
+        "villain_diaochan_009","villain_diaochan_010","villain_diaochan_011","villain_diaochan_012",
+        "villain_diaochan_013","villain_diaochan_014","villain_diaochan_015","villain_diaochan_016",
+        "villain_diaochan_017","villain_diaochan_018","villain_diaochan_019","villain_diaochan_020",
+        "villain_diaochan_021","villain_diaochan_022","villain_diaochan_023","villain_diaochan_024",
+        "villain_diaochan_025","villain_diaochan_026","villain_diaochan_027","villain_diaochan_028",
+        "villain_diaochan_029","villain_diaochan_030"
+      ]
+    },
+    {
+      "id": "dongzhuo",
+      "name": "董卓",
+      "title": "国贼·西凉铁骑之主",
+      "chapter": "ch2_zhiqv",
+      "description": "西凉军阀，废立天子，专权乱政，凶残暴虐。麾下西凉铁骑纵横天下，是汉室的心腹大患。体型肥胖却力大无穷，善于以势压人。",
+      "personality": "残暴 / 贪婪 / 狡猾 / 凶狠",
+      "fightingStyle": "以势压人，暴力碾压，配合毒辣阴招",
+      "signatureSkill": "暴政压制",
+      "signatureSkillDesc": "每回合开始时，敌方全体减少50HP",
+      "villainDeck": {
+        "theme": "暴政统治",
+        "description": "以董卓为核心的消耗卡组，利用持续伤害和护盾消耗敌方",
+        "strategy": "defense",
+        "coreCards": ["dongzhuo_boss","dongzhuo_elite","dongzhuo_horse","dongzhuo_fire"],
+        "element": "earth",
+        "playStyle": "护盾抵消伤害，消耗战获胜"
+      },
+      "cardIds": [
+        "villain_dongzhuo_001","villain_dongzhuo_002","villain_dongzhuo_003","villain_dongzhuo_004",
+        "villain_dongzhuo_005","villain_dongzhuo_006","villain_dongzhuo_007","villain_dongzhuo_008",
+        "villain_dongzhuo_009","villain_dongzhuo_010","villain_dongzhuo_011","villain_dongzhuo_012",
+        "villain_dongzhuo_013","villain_dongzhuo_014","villain_dongzhuo_015","villain_dongzhuo_016",
+        "villain_dongzhuo_017","villain_dongzhuo_018","villain_dongzhuo_019","villain_dongzhuo_020",
+        "villain_dongzhuo_021","villain_dongzhuo_022","villain_dongzhuo_023","villain_dongzhuo_024",
+        "villain_dongzhuo_025","villain_dongzhuo_026","villain_dongzhuo_027","villain_dongzhuo_028",
+        "villain_dongzhuo_029","villain_dongzhuo_030"
+      ]
+    },
+    {
+      "id": "yuanshao",
+      "name": "袁绍",
+      "title": "四世三公·讨董联军盟主",
+      "chapter": "ch3_chibi",
+      "description": "出身名门望族，麾下精兵强将众多，是讨董联军的盟主。性格高傲自负，兵多将广但优柔寡断，是曹操最强的对手。",
+      "personality": "高傲 / 自负 / 多疑 / 优柔",
+      "fightingStyle": "以众欺寡，大军压境，依靠资源优势碾压",
+      "signatureSkill": "名门之势",
+      "signatureSkillDesc": "每回合额外抽1张卡，手牌上限+3",
+      "villainDeck": {
+        "theme": "名门霸业",
+        "description": "以袁绍为核心的节奏卡组，依靠卡差和资源优势取胜",
+        "strategy": "midrange",
+        "coreCards": ["yuanshao_boss","yuanshao_elite","yuanshao_archer","yuanshao_tactics"],
+        "element": "thunder",
+        "playStyle": "稳定发育，中后期发力"
+      },
+      "cardIds": [
+        "villain_yuanshao_001","villain_yuanshao_002","villain_yuanshao_003","villain_yuanshao_004",
+        "villain_yuanshao_005","villain_yuanshao_006","villain_yuanshao_007","villain_yuanshao_008",
+        "villain_yuanshao_009","villain_yuanshao_010","villain_yuanshao_011","villain_yuanshao_012",
+        "villain_yuanshao_013","villain_yuanshao_014","villain_yuanshao_015","villain_yuanshao_016",
+        "villain_yuanshao_017","villain_yuanshao_018","villain_yuanshao_019","villain_yuanshao_020",
+        "villain_yuanshao_021","villain_yuanshao_022","villain_yuanshao_023","villain_yuanshao_024",
+        "villain_yuanshao_025","villain_yuanshao_026","villain_yuanshao_027","villain_yuanshao_028",
+        "villain_yuanshao_029","villain_yuanshao_030"
+      ]
+    },
+    {
+      "id": "caocao",
+      "name": "曹操",
+      "title": "魏武帝·乱世奸雄",
+      "chapter": "ch3_chibi",
+      "description": "东汉末年枭雄，挟天子以令诸侯，文武双全，心狠手辣。知人善任，唯才是举，是三国最杰出的政治家和军事家。",
+      "personality": "奸雄 / 多谋 / 果断 / 狠辣",
+      "fightingStyle": "知己知彼，百战不殆，善于针对敌方弱点",
+      "signatureSkill": "挟天子令诸侯",
+      "signatureSkillDesc": "复制敌方一张手牌的效果",
+      "villainDeck": {
+        "theme": "霸业雄图",
+        "description": "以曹操为核心的全能卡组，攻防兼备，适应性强",
+        "strategy": "midrange",
+        "coreCards": ["caocao_boss","caocao_cavalry","caocao_strategist","caocao_assassin"],
+        "element": "dark",
+        "playStyle": "见招拆招，灵活应对"
+      },
+      "cardIds": [
+        "villain_caocao_001","villain_caocao_002","villain_caocao_003","villain_caocao_004",
+        "villain_caocao_005","villain_caocao_006","villain_caocao_007","villain_caocao_008",
+        "villain_caocao_009","villain_caocao_010","villain_caocao_011","villain_caocao_012",
+        "villain_caocao_013","villain_caocao_014","villain_caocao_015","villain_caocao_016",
+        "villain_caocao_017","villain_caocao_018","villain_caocao_019","villain_caocao_020",
+        "villain_caocao_021","villain_caocao_022","villain_caocao_023","villain_caocao_024",
+        "villain_caocao_025","villain_caocao_026","villain_caocao_027","villain_caocao_028",
+        "villain_caocao_029","villain_caocao_030"
+      ]
+    },
+    {
+      "id": "hua_xiong",
+      "name": "华雄",
+      "title": "西凉猛将·汜水关守将",
+      "chapter": "ch1_taoyuan",
+      "description": "董卓麾下猛将，镇守汜水关，连斩十八路诸侯数员大将，威震天下。后被关羽温酒斩之。",
+      "personality": "狂傲 / 凶猛 / 有勇无谋",
+      "fightingStyle": "正面强攻，以力服人",
+      "signatureSkill": "血战到底",
+      "signatureSkillDesc": "死亡时对攻击者造成200点反伤",
+      "villainDeck": {
+        "theme": "血战到底",
+        "description": "以华雄为核心的莽夫卡组，以命换命",
+        "strategy": "aggro",
+        "coreCards": ["hua_xiong_boss","hua_xiong_warrior","hua_xiong_elite","hua_xiong_fury"],
+        "element": "fire",
+        "playStyle": "有我无敌，不死不休"
+      },
+      "cardIds": [
+        "villain_huaxiong_001","villain_huaxiong_002","villain_huaxiong_003","villain_huaxiong_004",
+        "villain_huaxiong_005","villain_huaxiong_006","villain_huaxiong_007","villain_huaxiong_008",
+        "villain_huaxiong_009","villain_huaxiong_010","villain_huaxiong_011","villain_huaxiong_012",
+        "villain_huaxiong_013","villain_huaxiong_014","villain_huaxiong_015","villain_huaxiong_016",
+        "villain_huaxiong_017","villain_huaxiong_018","villain_huaxiong_019","villain_huaxiong_020",
+        "villain_huaxiong_021","villain_huaxiong_022","villain_huaxiong_023","villain_huaxiong_024",
+        "villain_huaxiong_025","villain_huaxiong_026","villain_huaxiong_027","villain_huaxiong_028",
+        "villain_huaxiong_029","villain_huaxiong_030"
+      ]
+    },
+    {
+      "id": "sima_yi",
+      "name": "司马懿",
+      "title": "冢虎·晋宣帝",
+      "chapter": "ch5_luoyang",
+      "description": "魏国谋士，后成为晋朝奠基人。善于隐忍，厚积薄发，诸葛亮最强大的对手。深谙兵法，晚年权倾朝野。",
+      "personality": "隐忍 / 狡诈 / 深谋 / 冷酷",
+      "fightingStyle": "后发制人，以守为攻，消耗敌方",
+      "signatureSkill": "以逸待劳",
+      "signatureSkillDesc": "每回合恢复50HP，敌方攻击有30%几率MISS",
+      "villainDeck": {
+        "theme": "老谋深算",
+        "description": "以司马懿为核心的反击卡组，后发制人",
+        "strategy": "control",
+        "coreCards": ["sima_yi_boss","sima_yi_strategist","sima_yi_guard","sima_yi_trap"],
+        "element": "earth",
+        "playStyle": "以逸待劳，后发制人"
+      },
+      "cardIds": [
+        "villain_simayi_001","villain_simayi_002","villain_simayi_003","villain_simayi_004",
+        "villain_simayi_005","villain_simayi_006","villain_simayi_007","villain_simayi_008",
+        "villain_simayi_009","villain_simayi_010","villain_simayi_011","villain_simayi_012",
+        "villain_simayi_013","villain_simayi_014","villain_simayi_015","villain_simayi_016",
+        "villain_simayi_017","villain_simayi_018","villain_simayi_019","villain_simayi_020",
+        "villain_simayi_021","villain_simayi_022","villain_simayi_023","villain_simayi_024",
+        "villain_simayi_025","villain_simayi_026","villain_simayi_027","villain_simayi_028",
+        "villain_simayi_029","villain_simayi_030"
+      ]
+    },
+    {
+      "id": "zhang_jiao",
+      "name": "张角",
+      "title": "天公将军·黄巾起义领袖",
+      "chapter": "ch0_tutorial",
+      "description": "黄巾起义领袖，自称天公将军，以太平道蛊惑民众。善于蛊惑人心，麾下黄巾军人数众多，是汉室的心腹大患。",
+      "personality": "狂热 / 蛊惑 / 野心 / 神秘",
+      "fightingStyle": "人海战术，配合蛊惑和疫病",
+      "signatureSkill": "天公降临",
+      "signatureSkillDesc": "召唤3个黄巾民兵",
+      "villainDeck": {
+        "theme": "黄巾起义",
+        "description": "以张角为核心的人海卡组，召唤大量低费单位淹没敌方",
+        "strategy": "aggro",
+        "coreCards": ["zhangjiao_boss","zhangjiao_follower","zhangjiao_sorcerer","zhangjiao_plague"],
+        "element": "thunder",
+        "playStyle": "人海战术，以量取胜"
+      },
+      "cardIds": [
+        "villain_zhangjiao_001","villain_zhangjiao_002","villain_zhangjiao_003","villain_zhangjiao_004",
+        "villain_zhangjiao_005","villain_zhangjiao_006","villain_zhangjiao_007","villain_zhangjiao_008",
+        "villain_zhangjiao_009","villain_zhangjiao_010","villain_zhangjiao_011","villain_zhangjiao_012",
+        "villain_zhangjiao_013","villain_zhangjiao_014","villain_zhangjiao_015","villain_zhangjiao_016",
+        "villain_zhangjiao_017","villain_zhangjiao_018","villain_zhangjiao_019","villain_zhangjiao_020",
+        "villain_zhangjiao_021","villain_zhangjiao_022","villain_zhangjiao_023","villain_zhangjiao_024",
+        "villain_zhangjiao_025","villain_zhangjiao_026","villain_zhangjiao_027","villain_zhangjiao_028",
+        "villain_zhangjiao_029","villain_zhangjiao_030"
+      ]
+    }
+  ]
+}

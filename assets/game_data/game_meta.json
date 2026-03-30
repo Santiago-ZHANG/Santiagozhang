@@ -1,0 +1,92 @@
+{
+  "meta": {
+    "version": "2.0",
+    "totalStarterCards": 48,
+    "totalVillainCards": 240,
+    "totalUniqueVillainCards": 72,
+    "totalCards": 288,
+    "villains": 8,
+    "storyChapters": 6
+  },
+  "files": {
+    "starterCards": "game_data/starter_cards.json",
+    "villains": "game_data/villains.json",
+    "villainDecks": "game_data/villain_decks.json"
+  },
+  "storyChapters": [
+    {
+      "id": "ch0_tutorial",
+      "name": "序章·黄巾起义",
+      "description": "张角率领黄巾军起义，是所有英雄的试炼之地",
+      "availableVillains": ["zhang_jiao"],
+      "recommendedLevel": 1
+    },
+    {
+      "id": "ch1_taoyuan",
+      "name": "第一章·桃园结义",
+      "description": "刘备、关羽、张飞在桃园结义，开启乱世传奇",
+      "availableVillains": ["hua_xiong"],
+      "recommendedLevel": 3
+    },
+    {
+      "id": "ch2_zhiqv",
+      "name": "第二章·诸侯讨董",
+      "description": "十八路诸侯会盟讨伐董卓，吕布华雄连番挑战",
+      "availableVillains": ["dongzhuo", "luobu", "diaochan"],
+      "recommendedLevel": 5
+    },
+    {
+      "id": "ch3_chibi",
+      "name": "第三章·赤壁之战",
+      "description": "曹操率大军南下，孙刘联军火烧赤壁",
+      "availableVillains": ["caocao", "yuanshao"],
+      "recommendedLevel": 8
+    },
+    {
+      "id": "ch4_jiujiang",
+      "name": "第四章·合肥争夺",
+      "description": "孙权与曹操在合肥展开激战",
+      "availableVillains": ["sima_yi"],
+      "recommendedLevel": 10
+    },
+    {
+      "id": "ch5_luoyang",
+      "name": "第五章·洛阳攻略",
+      "description": "司马懿暗中布局，天下格局再度改变",
+      "availableVillains": ["sima_yi"],
+      "recommendedLevel": 12
+    }
+  ],
+  "gameModes": [
+    {
+      "id": "story",
+      "name": "故事模式",
+      "description": "跟随主线剧情，挑战各章节反派",
+      "difficulty": "progressive"
+    },
+    {
+      "id": "deck_build",
+      "name": "卡组构建",
+      "description": "使用48张入门卡自由组合卡组",
+      "difficulty": "all_levels"
+    },
+    {
+      "id": "villain_duel",
+      "name": "反派对决",
+      "description": "选择一位反派，使用其专属30卡卡组对战",
+      "difficulty": "challenging"
+    },
+    {
+      "id": "boss_rush",
+      "name": "BOSS连战",
+      "description": "连续挑战8位反派，获胜则获得稀有奖励",
+      "difficulty": "hardcore"
+    }
+  ],
+  "rewards": {
+    "story_chapter_clear": "解锁下一章节 + 卡包×1",
+    "villain_defeat": "获得该反派1张随机SSR+卡",
+    "boss_rush_complete": "全套反派卡组(240张) + 限定皮肤",
+    "first_win": "新手礼包：随机UR卡×1"
+  }
+}

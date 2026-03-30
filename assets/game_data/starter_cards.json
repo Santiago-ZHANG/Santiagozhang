@@ -1,0 +1,151 @@
+{
+  "version": "2.0",
+  "totalStarterCards": 48,
+  "totalVillainCards": 240,
+  "allCards": [
+    {
+      "id": "starter_001","name": "新兵战士","title":"初出茅庐","type":"unit","rarity":"n","element":"fire","stats":{"cost":1,"hp":150,"attack":50,"defense":30,"speed":40,"effect":0},"keywords":["突进"],"skills":[{"name":"热血","description":"首次攻击伤害+30%","cost":0,"effect":"buff_atk"}],"description":"刚入伍的新兵，满怀热血渴望杀敌"
+    },
+    {
+      "id": "starter_002","name": "民兵士兵","title":"保家卫国","type":"unit","rarity":"n","element":"earth","stats":{"cost":1,"hp":200,"attack":40,"defense":50,"speed":30,"effect":0},"keywords":["护盾"],"skills":[],"description":"乡村民兵，拿起武器保卫家园"
+    },
+    {
+      "id": "starter_003","name": "学徒道士","title":"初窥道法","type":"unit","rarity":"n","element":"water","stats":{"cost":2,"hp":120,"attack":60,"defense":20,"speed":50,"effect":30},"keywords":["迅捷"],"skills":[{"name":"寒冰弹","description":"造成50点冰伤害","cost":0,"effect":"damage"}],"description":"道观的学徒道士，刚学会基础法术"
+    },
+    {
+      "id": "starter_004","name": "流浪商人护卫","title":"江湖镖师","type":"unit","rarity":"n","element":"earth","stats":{"cost":2,"hp":180,"attack":55,"defense":45,"speed":35,"effect":0},"keywords":["警戒"],"skills":[],"description":"保护商队走镖的镖师，江湖经验丰富"
+    },
+    {
+      "id": "starter_005","name": "隐居弟子","title":"深山修行","type":"unit","rarity":"n","element":"wood","stats":{"cost":2,"hp":130,"attack":45,"defense":35,"speed":60,"effect":40},"keywords":["恢复"],"skills":[{"name":"养气","description":"每回合恢复20HP","cost":0,"effect":"heal"}],"description":"在深山修行的年轻弟子，内功初成"
+    },
+    {
+      "id": "starter_006","name": "火球术","title":"基础火焰","type":"spell","rarity":"n","element":"fire","stats":{"cost":1,"hp":0,"attack":0,"defense":0,"speed":0,"effect":80},"keywords":["直接伤害"],"skills":[{"name":"火球","description":"对敌方单卡造成80点火焰伤害","cost":1,"effect":"damage"}],"description":"最基础的火焰法术，新手法师必学"
+    },
+    {
+      "id": "starter_007","name": "河盗","title":"水路绿林","type":"unit","rarity":"n","element":"water","stats":{"cost":2,"hp":160,"attack":70,"defense":25,"speed":45,"effect":0},"keywords":["暴击"],"skills":[],"description":"盘踞河道的强盗，水性极佳"
+    },
+    {
+      "id": "starter_008","name": "宫中侍女","title":"深宫暗卫","type":"unit","rarity":"n","element":"dark","stats":{"cost":2,"hp":100,"attack":80,"defense":20,"speed":70,"effect":0},"keywords":["闪避","速攻"],"skills":[],"description":"宫中训练的暗卫，身怀绝技"
+    },
+    {
+      "id": "starter_009","name": "治愈符","title":"符水疗伤","type":"spell","rarity":"n","element":"wood","stats":{"cost":1,"hp":0,"attack":0,"defense":0,"speed":0,"effect":50},"keywords":["恢复"],"skills":[{"name":"符水","description":"我方恢复50HP","cost":1,"effect":"heal"}],"description":"道士书写的符咒，可疗伤治病"
+    },
+    {
+      "id": "starter_010","name": "马贩","title":"汗血宝马商","type":"unit","rarity":"n","element":"fire","stats":{"cost":1,"hp":120,"attack":30,"defense":25,"speed":80,"effect":0},"keywords":["迅捷"],"skills":[],"description":"经营马匹的商人，日行千里"
+    },
+    {
+      "id": "starter_011","name": "竹盾","title":"竹制防护","type":"equip","rarity":"n","element":"wood","stats":{"cost":1,"hp":0,"attack":0,"defense":60,"speed":0,"effect":0},"keywords":["护盾"],"skills":[{"name":"竹韧","description":"装备者防御+40","cost":0,"effect":"buff_def"}],"description":"用竹子编织的简易盾牌，轻便实用"
+    },
+    {
+      "id": "starter_012","name": "风刃术","title":"御风之术","type":"spell","rarity":"n","element":"wind","stats":{"cost":2,"hp":0,"attack":0,"defense":0,"speed":0,"effect":90},"keywords":["风系"],"skills":[{"name":"风刃","description":"对敌方单卡造成90点风属性伤害","cost":2,"effect":"damage"}],"description":"道士的基础风系攻击法术"
+    },
+    {
+      "id": "starter_013","name": "乞丐高手","title":"扫地僧","type":"unit","rarity":"n","element":"earth","stats":{"cost":3,"hp":250,"attack":60,"defense":80,"speed":20,"effect":0},"keywords":["守护"],"skills":[{"name":"不动","description":"受到伤害-20%","cost":0,"effect":"shield"}],"description":"外表邋遢实则是隐世高手"
+    },
+    {
+      "id": "starter_014","name": "桥头守卫","title":"一夫当关","type":"unit","rarity":"n","element":"earth","stats":{"cost":3,"hp":300,"attack":50,"defense":70,"speed":15,"effect":0},"keywords":["守护","耐久"],"skills":[],"description":"镇守桥头的守卫，坚守岗位"
+    },
+    {
+      "id": "starter_015","name": "街头艺人","title":"卖艺江湖","type":"unit","rarity":"n","element":"wind","stats":{"cost":2,"hp":140,"attack":55,"defense":30,"speed":65,"effect":20},"keywords":["闪避"],"skills":[],"description":"在街头卖艺的江湖人，身法灵活"
+    },
+    {
+      "id": "starter_016","name": "渔夫战士","title":"浪里白条","type":"unit","rarity":"n","element":"water","stats":{"cost":2,"hp":170,"attack":60,"defense":40,"speed":55,"effect":0},"keywords":["水战"],"skills":[],"description":"以打渔为生的水上高手"
+    },
+    {
+      "id": "starter_017","name": "落跑贵女","title":"大家闺秀","type":"unit","rarity":"n","element":"dark","stats":{"cost":3,"hp":130,"attack":70,"defense":30,"speed":60,"effect":40},"keywords":["魅惑"],"skills":[],"description":"逃离家族的千金小姐，身怀绝技"
+    },
+    {
+      "id": "starter_018","name": "地主少爷","title":"纨绔子弟","type":"unit","rarity":"n","element":"earth","stats":{"cost":3,"hp":200,"attack":80,"defense":40,"speed":30,"effect":0},"keywords":["增益"],"skills":[],"description":"富户人家的少爷，养尊处优"
+    },
+    {
+      "id": "starter_019","name": "小商贩","title":"市井百态","type":"unit","rarity":"n","element":"fire","stats":{"cost":1,"hp":100,"attack":40,"defense":30,"speed":50,"effect":20},"keywords":["交易"],"skills":[],"description":"街头叫卖的小商贩，精明能干"
+    },
+    {
+      "id": "starter_020","name": "寒冰箭","title":"冰系入门","type":"spell","rarity":"n","element":"water","stats":{"cost":2,"hp":0,"attack":0,"defense":0,"speed":0,"effect":100},"keywords":["冰封"],"skills":[{"name":"冰箭","description":"造成100点冰伤害，20%几率冰封1回合","cost":2,"effect":"seal"}],"description":"冰系入门法术，可冻伤敌人"
+    },
+    {
+      "id": "starter_021","name": "雷狼·裂空","title":"疾风之狼","type":"unit","rarity":"r","element":"thunder","stats":{"cost":4,"hp":500,"attack":200,"defense":100,"speed":150,"effect":50},"keywords":["突进","暴击"],"skills":[{"name":"雷爪","description":"攻击时20%几率使敌人麻痹","cost":0,"effect":"seal"}],"description":"雷狼疾如闪电，撕裂长空"
+    },
+    {
+      "id": "starter_022","name": "竹隐·禅师","title":"禅定无形","type":"unit","rarity":"r","element":"wood","stats":{"cost":4,"hp":450,"attack":150,"defense":120,"speed":130,"effect":100},"keywords":["恢复","增益","永续"],"skills":[{"name":"禅心护体","description":"我方全体持续恢复50HP/回合","cost":0,"effect":"heal"}],"description":"竹海深处的隐世禅师，以禅定之力护佑苍生"
+    },
+    {
+      "id": "starter_023","name": "战魂·赤兔","title":"日行千里","type":"unit","rarity":"r","element":"fire","stats":{"cost":3,"hp":380,"attack":180,"defense":80,"speed":200,"effect":0},"keywords":["突进","迅捷"],"skills":[{"name":"冲锋","description":"首回合攻击力+50%","cost":0,"effect":"buff_atk"}],"description":"汗血宝马之魂化为战骑，日行千里"
+    },
+    {
+      "id": "starter_024","name": "铁僧·金刚","title":"护法金刚","type":"unit","rarity":"r","element":"earth","stats":{"cost":4,"hp":550,"attack":140,"defense":180,"speed":80,"effect":0},"keywords":["护盾","耐久","守护"],"skills":[{"name":"金钟罩","description":"受到伤害-20%","cost":0,"effect":"shield"}],"description":"少林护法金刚转世，铁拳铜躯"
+    },
+    {
+      "id": "starter_025","name": "雷鼓战阵","title":"战鼓雷鸣","type":"spell","rarity":"r","element":"thunder","stats":{"cost":3,"hp":0,"attack":0,"defense":0,"speed":0,"effect":150},"keywords":["范围"],"skills":[{"name":"雷鸣","description":"对敌方全体造成120点雷伤害","cost":3,"effect":"aoe_damage"}],"description":"战鼓声中雷霆万钧，震慑敌胆"
+    },
+    {
+      "id": "starter_026","name": "猛虎猎人","title":"打虎英雄","type":"unit","rarity":"r","element":"fire","stats":{"cost":4,"hp":480,"attack":220,"defense":90,"speed":110,"effect":0},"keywords":["暴击","追击"],"skills":[{"name":"虎击","description":"对低血量敌人伤害+50%","cost":0,"effect":"pursuit"}],"description":"敢打猛虎的猎人，武艺高强"
+    },
+    {
+      "id": "starter_027","name": "民兵队长","title":"乡勇领袖","type":"unit","rarity":"r","element":"earth","stats":{"cost":4,"hp":420,"attack":160,"defense":130,"speed":90,"effect":40},"keywords":["领导"],"skills":[{"name":"鼓舞","description":"我方全体攻击力+15%","cost":0,"effect":"buff_atk"}],"description":"民兵队伍的首领，有一定指挥才能"
+    },
+    {
+      "id": "starter_028","name": "毒雾弥漫","title":"瘴气毒素","type":"spell","rarity":"r","element":"dark","stats":{"cost":3,"hp":0,"attack":0,"defense":0,"speed":0,"effect":180},"keywords":["持续"],"skills":[{"name":"中毒","description":"敌方全体每回合损失80HP，持续3回合","cost":3,"effect":"poison"}],"description":"毒瘴弥漫，令敌人中毒虚弱"
+    },
+    {
+      "id": "starter_029","name": "金蝉脱壳","title":"逢凶化吉","type":"counter","rarity":"r","element":"earth","stats":{"cost":2,"hp":0,"attack":0,"defense":150,"speed":0,"effect":100},"keywords":["连锁","反击","无效"],"skills":[{"name":"脱壳","description":"受到攻击时反弹50%伤害","cost":0,"effect":"counter"}],"description":"金蝉脱壳，逢凶化吉"
+    },
+    {
+      "id": "starter_030","name": "岩卫·镇山","title":"不动如山","type":"unit","rarity":"n","element":"earth","stats":{"cost":3,"hp":400,"attack":80,"defense":150,"speed":50,"effect":20},"keywords":["护盾","耐久"],"skills":[],"description":"镇守山门的石甲卫士"
+    },
+    {
+      "id": "starter_031","name": "七星斩魔剑","title":"道剑除妖","type":"spell","rarity":"r","element":"light","stats":{"cost":2,"hp":0,"attack":180,"defense":0,"speed":0,"effect":100},"keywords":["破坏","必杀"],"skills":[{"name":"七星剑斩","description":"对敌方单卡造成250点光伤害","cost":2,"effect":"destroy"}],"description":"茅山道剑，七星封印，斩妖除魔"
+    },
+    {
+      "id": "starter_032","name": "双股剑·雌雄","title":"鸳鸯利刃","type":"equip","rarity":"r","element":"wind","stats":{"cost":1,"hp":0,"attack":150,"defense":50,"speed":80,"effect":0},"keywords":["迅捷","暴击"],"skills":[{"name":"双刃","description":"装备者速度+30%","cost":0,"effect":"speed"}],"description":"雌雄双股剑，攻守兼备"
+    },
+    {
+      "id": "starter_033","name": "霜凤·冰羽","title":"寒冰之翼","type":"unit","rarity":"sr","element":"water","stats":{"cost":6,"hp":800,"attack":300,"defense":150,"speed":200,"effect":50},"keywords":["闪避","迅捷","恢复"],"skills":[{"name":"冰封","description":"使敌方一张卡牌封印1回合","cost":0,"effect":"seal"}],"description":"冰霜之凤，展翅间冻封千里"
+    },
+    {
+      "id": "starter_034","name": "妖狐·九尾","title":"媚惑众生","type":"unit","rarity":"sr","element":"dark","stats":{"cost":5,"hp":550,"attack":250,"defense":100,"speed":180,"effect":120},"keywords":["封印","魅惑","迅捷"],"skills":[{"name":"媚惑","description":"使敌方随机1张手牌暂时无法使用","cost":0,"effect":"seal"},{"name":"幻术","description":"回避率+30%","cost":0,"effect":"dodge"}],"description":"九尾妖狐修炼千年，魅惑众生"
+    },
+    {
+      "id": "starter_035","name": "风刃·幻影","title":"无形杀手","type":"unit","rarity":"sr","element":"wind","stats":{"cost":5,"hp":600,"attack":280,"defense":100,"speed":220,"effect":0},"keywords":["闪避","追击","必杀"],"skills":[{"name":"影杀","description":"攻击必定暴击","cost":0,"effect":"crit"}],"description":"御风而行的隐形刺客"
+    },
+    {
+      "id": "starter_036","name": "火将从军·赤焰","title":"火焰将军","type":"unit","rarity":"sr","element":"fire","stats":{"cost":5,"hp":650,"attack":300,"defense":120,"speed":160,"effect":0},"keywords":["暴击","追击","强化"],"skills":[{"name":"烈焰斩","description":"攻击伤害+50%","cost":0,"effect":"buff_atk"}],"description":"统御火焰军团的猛将"
+    },
+    {
+      "id": "starter_037","name": "木龙·青龙灵","title":"森域之主","type":"unit","rarity":"sr","element":"wood","stats":{"cost":6,"hp":850,"attack":250,"defense":200,"speed":140,"effect":100},"keywords":["恢复","增益","协作"],"skills":[{"name":"森灵缠绕","description":"敌方攻击力降低30%持续2回合","cost":0,"effect":"weaken"},{"name":"生机复苏","description":"我方全体恢复100点HP","cost":0,"effect":"heal"}],"description":"青龙之魂注入古木，化为森域守护巨龙"
+    },
+    {
+      "id": "starter_038","name": "幽冥咒","title":"夺魂蚀魄","type":"spell","rarity":"sr","element":"dark","stats":{"cost":3,"hp":0,"attack":0,"defense":0,"speed":0,"effect":200},"keywords":["破坏","弱化","封印"],"skills":[{"name":"冥蚀","description":"对敌方全体造成200点暗属性伤害","cost":3,"effect":"aoe_damage"},{"name":"魂锁","description":"敌方攻击力降低50%持续2回合","cost":2,"effect":"weaken"}],"description":"冥界禁咒，夺魂蚀魄"
+    },
+    {
+      "id": "starter_039","name": "千年冰棱·万箭","title":"寒冰暴雨","type":"spell","rarity":"sr","element":"water","stats":{"cost":4,"hp":0,"attack":0,"defense":0,"speed":0,"effect":300},"keywords":["冰封","范围"],"skills":[{"name":"冰棱万箭","description":"对敌方全体造成250点冰伤害，30%几率冰封1回合","cost":4,"effect":"aoe_damage"}],"description":"千年寒冰化为万箭齐发"
+    },
+    {
+      "id": "starter_040","name": "噬魂大法","title":"吸取精魄","type":"spell","rarity":"sr","element":"dark","stats":{"cost":3,"hp":0,"attack":0,"defense":0,"speed":0,"effect":250},"keywords":["吸收","墓效"],"skills":[{"name":"魂噬","description":"吸取敌方全体200点生命值转化为己方HP","cost":3,"effect":"absorb"}],"description":"邪派至高武学，吸取敌人精魄"
+    },
+    {
+      "id": "starter_041","name": "照妖镜","title":"百邪不侵","type":"equip","rarity":"sr","element":"light","stats":{"cost":2,"hp":0,"attack":0,"defense":180,"speed":0,"effect":100},"keywords":["护盾","无效"],"skills":[{"name":"镜壁","description":"装备者获得200点护盾","cost":0,"effect":"shield"},{"name":"破幻","description":"使场上所有负面魔法失效","cost":0,"effect":"negate"}],"description":"上古神器，能照破一切妖邪"
+    },
+    {
+      "id": "starter_042","name": "万木结界","title":"森域守护","type":"continuous","rarity":"sr","element":"wood","stats":{"cost":3,"hp":0,"attack":0,"defense":200,"speed":0,"effect":150},"keywords":["永续","恢复","护盾"],"skills":[{"name":"森之守护","description":"我方全体每回合恢复80HP","cost":0,"effect":"heal"},{"name":"木遁","description":"我方单位受到伤害-15%","cost":0,"effect":"shield"}],"description":"万木之灵结成的永恒结界"
+    },
+    {
+      "id": "starter_043","name": "枯骨轮回阵","title":"阴阳逆转","type":"counter","rarity":"sr","element":"dark","stats":{"cost":3,"hp":0,"attack":0,"defense":100,"speed":0,"effect":200},"keywords":["连锁","苏生","破坏"],"skills":[{"name":"轮回","description":"敌方攻击时我方墓地1张卡复活","cost":0,"effect":"revive"},{"name":"骨爆","description":"受到攻击时对敌方造成100点反伤","cost":0,"effect":"thorns"}],"description":"枯骨大阵逆转阴阳"
+    },
+    {
+      "id": "starter_044","name": "龙渊召唤式","title":"深渊之龙","type":"ritual","rarity":"sr","element":"water","stats":{"cost":7,"hp":1100,"attack":380,"defense":220,"speed":120,"effect":0},"keywords":["灵祭召唤","吸收","入场"],"skills":[{"name":"深渊召唤","description":"入场时吸取敌方单卡200HP","cost":0,"effect":"absorb"}],"description":"龙渊秘术，召唤深渊中的远古龙族"
+    },
+    {
+      "id": "starter_045","name": "赤霄剑","title":"帝道之剑","type":"equip","rarity":"ssr","element":"fire","stats":{"cost":2,"hp":0,"attack":300,"defense":100,"speed":0,"effect":0},"keywords":["强化","荆棘"],"skills":[{"name":"剑意","description":"装备者攻击力+200","cost":0,"effect":"buff_atk"},{"name":"反噬","description":"受到攻击时反弹100点伤害","cost":0,"effect":"thorns"}],"description":"帝道之剑，斩尽不臣"
+    },
+    {
+      "id": "starter_046","name": "血月升天","title":"万魂觉醒","type":"env","rarity":"ssr","element":"dark","stats":{"cost":5,"hp":0,"attack":0,"defense":0,"speed":0,"effect":400},"keywords":["苏生","墓效","永续"],"skills":[{"name":"亡者归来","description":"我方墓地单位每回合有30%几率复活","cost":0,"effect":"revive"},{"name":"血祭","description":"我方单位攻击力+50%","cost":0,"effect":"buff_atk"}],"description":"血月当空，万魂觉醒"
+    },
+    {
+      "id": "starter_047","name": "龙祭召唤·古龙","title":"亘古真龙","type":"ritual","rarity":"ssr","element":"fire","stats":{"cost":9,"hp":1500,"attack":500,"defense":300,"speed":100,"effect":0},"keywords":["灵祭召唤","献祭","苏生"],"skills":[{"name":"古龙之怒","description":"对敌方全体造成400点伤害","cost":0,"effect":"aoe_damage"},{"name":"龙魂不灭","description":"离场时自动从墓地复活","cost":0,"effect":"revive"}],"description":"以龙魂为祭，召唤亘古真龙"
+    },
+    {
+      "id": "starter_048","name": "焰龙·赤帝","title":"焚天之怒","type":"unit","rarity":"ur","element":"fire","stats":{"cost":8,"hp":1200,"attack":450,"defense":200,"speed":150,"effect":0},"keywords":["必杀","追击","入场"],"skills":[{"name":"龙息","description":"入场时对所有敌方卡牌造成100点火焰伤害","cost":0,"effect":"aoe_damage"},{"name":"焚尽","description":"攻击时附带敌方最大生命值10%的燃烧伤害","cost":0,"effect":"burn"}],"description":"操控烈焰的远古火龙，焚尽一切阻挡之物"
+    }
+  ]
+}
