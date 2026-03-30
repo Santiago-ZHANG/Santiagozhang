@@ -1,0 +1,473 @@
+{
+  "version": "1.0",
+  "totalCards": 29,
+  "elements": ["fire","water","earth","wood","thunder","dark","light"],
+  "cardTypes": {
+    "unit": "灵影卡",
+    "spell": "咒术卡", 
+    "equip": "武装卡",
+    "env": "境域卡",
+    "ritual": "仪式卡",
+    "counter": "反击卡",
+    "continuous": "持续卡"
+  },
+  "rarityLabels": {
+    "ur": "限定",
+    "ssr": "典藏",
+    "sr": "超稀有",
+    "r": "稀有",
+    "n": "普通"
+  },
+  "cards": [
+    {
+      "id": "unit_fire_dragon",
+      "name": "焰龙·赤帝",
+      "title": "焚天之怒",
+      "type": "unit",
+      "rarity": "ur",
+      "element": "fire",
+      "image": "assets/images/cards/card_ur_fire_dragon.png",
+      "stats": {"cost": 8, "hp": 1200, "attack": 450, "defense": 200, "speed": 150, "effect": 0},
+      "keywords": ["必杀", "追击", "入场"],
+      "skills": [
+        {"id": "skill_001", "name": "龙息", "description": "入场时对所有敌方卡牌造成100点火焰伤害", "cost": 0, "effect": "aoe_damage"},
+        {"id": "skill_002", "name": "焚尽", "description": "攻击时附带敌方最大生命值10%的燃烧伤害", "cost": 0, "effect": "burn"}
+      ],
+      "description": "操控烈焰的远古火龙，焚尽一切阻挡之物"
+    },
+    {
+      "id": "unit_thunder_emperor",
+      "name": "雷帝·九天",
+      "title": "雷霆之主",
+      "type": "unit",
+      "rarity": "ur",
+      "element": "thunder",
+      "image": "assets/images/cards/card_ur_thunder_emperor.png",
+      "stats": {"cost": 9, "hp": 1000, "attack": 500, "defense": 180, "speed": 280, "effect": 50},
+      "keywords": ["速攻", "连锁", "贯穿"],
+      "skills": [
+        {"id": "skill_003", "name": "天罚", "description": "攻击时50%几率使敌方全体停顿1回合", "cost": 0, "effect": "seal"},
+        {"id": "skill_004", "name": "雷狱", "description": "入场时对随机3张敌方手牌各造成100点伤害", "cost": 0, "effect": "random_damage"}
+      ],
+      "description": "执掌九天雷霆的万神之尊，一怒则天地失色"
+    },
+    {
+      "id": "unit_light_maiden",
+      "name": "圣光·天使",
+      "title": "裁决之光",
+      "type": "unit",
+      "rarity": "ur",
+      "element": "light",
+      "image": "assets/images/cards/card_ur_light_maiden.png",
+      "stats": {"cost": 7, "hp": 900, "attack": 320, "defense": 250, "speed": 180, "effect": 200},
+      "keywords": ["恢复", "无效", "增益"],
+      "skills": [
+        {"id": "skill_005", "name": "神圣庇护", "description": "我方全体获得200点护盾", "cost": 0, "effect": "shield"},
+        {"id": "skill_006", "name": "净化", "description": "移除场上所有负面效果", "cost": 0, "effect": "negate"},
+        {"id": "skill_007", "name": "圣愈", "description": "我方全体恢复150点生命值", "cost": 0, "effect": "heal"}
+      ],
+      "description": "来自天界的光明使者，以圣光裁决世间一切不义"
+    },
+    {
+      "id": "unit_water_dragon",
+      "name": "水龙·渊皇",
+      "title": "沧海之君",
+      "type": "unit",
+      "rarity": "ssr",
+      "element": "water",
+      "image": "assets/images/cards/card_ssr_water_dragon.png",
+      "stats": {"cost": 7, "hp": 1000, "attack": 350, "defense": 180, "speed": 170, "effect": 100},
+      "keywords": ["吸收", "弱化", "领导"],
+      "skills": [
+        {"id": "skill_008", "name": "海啸", "description": "对敌方全体造成150点水属性伤害", "cost": 0, "effect": "aoe_damage"},
+        {"id": "skill_009", "name": "水灵护体", "description": "受到攻击时恢复50点生命值", "cost": 0, "effect": "absorb"}
+      ],
+      "description": "海渊之主，执掌万水之权，统御七海龙族"
+    },
+    {
+      "id": "unit_earth_dragon",
+      "name": "岩龙·盘古裔",
+      "title": "大地之脊",
+      "type": "unit",
+      "rarity": "ssr",
+      "element": "earth",
+      "image": "assets/images/cards/card_ssr_earth_dragon.png",
+      "stats": {"cost": 8, "hp": 1500, "attack": 280, "defense": 350, "speed": 60, "effect": 0},
+      "keywords": ["护盾", "守护", "耐久"],
+      "skills": [
+        {"id": "skill_010", "name": "山崩", "description": "破坏敌方一张装备卡", "cost": 0, "effect": "destroy"},
+        {"id": "skill_011", "name": "大地之力", "description": "防御力永久+100", "cost": 0, "effect": "buff_def"}
+      ],
+      "description": "盘古血脉后裔，大地的守护者，山川皆为其躯"
+    },
+    {
+      "id": "unit_flame_warrior",
+      "name": "火将从军·赤焰",
+      "title": "火焰将军",
+      "type": "unit",
+      "rarity": "sr",
+      "element": "fire",
+      "image": "assets/images/cards/card_sr_flame_warrior.png",
+      "stats": {"cost": 5, "hp": 650, "attack": 300, "defense": 120, "speed": 160, "effect": 0},
+      "keywords": ["暴击", "追击", "强化"],
+      "skills": [
+        {"id": "skill_012", "name": "烈焰斩", "description": "攻击伤害+50%", "cost": 0, "effect": "buff_atk"}
+      ],
+      "description": "统御火焰军团的猛将，烈焰为甲，刀兵所向披靡"
+    },
+    {
+      "id": "unit_wood_dragon",
+      "name": "木龙·青龙灵",
+      "title": "森域之主",
+      "type": "unit",
+      "rarity": "sr",
+      "element": "wood",
+      "image": "assets/images/cards/card_sr_wood_dragon.png",
+      "stats": {"cost": 6, "hp": 850, "attack": 250, "defense": 200, "speed": 140, "effect": 100},
+      "keywords": ["恢复", "增益", "协作"],
+      "skills": [
+        {"id": "skill_013", "name": "森灵缠绕", "description": "敌方攻击力降低30%持续2回合", "cost": 0, "effect": "weaken"},
+        {"id": "skill_014", "name": "生机复苏", "description": "我方全体恢复100点HP", "cost": 0, "effect": "heal"}
+      ],
+      "description": "青龙之魂注入古木，化为森域守护巨龙"
+    },
+    {
+      "id": "unit_ice_phoenix",
+      "name": "霜凤·冰羽",
+      "title": "寒冰之翼",
+      "type": "unit",
+      "rarity": "sr",
+      "element": "water",
+      "image": "assets/images/cards/card_sr_ice_phoenix.png",
+      "stats": {"cost": 6, "hp": 800, "attack": 300, "defense": 150, "speed": 200, "effect": 50},
+      "keywords": ["闪避", "迅捷", "恢复"],
+      "skills": [
+        {"id": "skill_015", "name": "冰封", "description": "使敌方一张卡牌封印1回合", "cost": 0, "effect": "seal"}
+      ],
+      "description": "冰霜之凤，展翅间冻封千里，死后浴火重生"
+    },
+    {
+      "id": "unit_fox_spirit",
+      "name": "妖狐·九尾",
+      "title": "媚惑众生",
+      "type": "unit",
+      "rarity": "sr",
+      "element": "dark",
+      "image": "assets/images/cards/card_sr_fox_spirit.png",
+      "stats": {"cost": 5, "hp": 550, "attack": 250, "defense": 100, "speed": 180, "effect": 120},
+      "keywords": ["封印", "魅惑", "迅捷"],
+      "skills": [
+        {"id": "skill_016", "name": "媚惑", "description": "使敌方随机1张手牌暂时无法使用", "cost": 0, "effect": "seal"},
+        {"id": "skill_017", "name": "幻术", "description": "回避率+30%", "cost": 0, "effect": "dodge"}
+      ],
+      "description": "九尾妖狐修炼千年，魅惑众生，迷惑心智"
+    },
+    {
+      "id": "unit_wind_assassin",
+      "name": "风刃·幻影",
+      "title": "无形杀手",
+      "type": "unit",
+      "rarity": "sr",
+      "element": "wind",
+      "image": "assets/images/cards/card_sr_wind_assassin.png",
+      "stats": {"cost": 5, "hp": 600, "attack": 280, "defense": 100, "speed": 220, "effect": 0},
+      "keywords": ["闪避", "追击", "必杀"],
+      "skills": [
+        {"id": "skill_018", "name": "影杀", "description": "攻击必定暴击", "cost": 0, "effect": "crit"}
+      ],
+      "description": "御风而行的隐形刺客，来无影去无踪，一击必杀"
+    },
+    {
+      "id": "unit_thunder_wolf",
+      "name": "雷狼·裂空",
+      "title": "疾风之狼",
+      "type": "unit",
+      "rarity": "r",
+      "element": "thunder",
+      "image": "assets/images/cards/card_r_thunder_wolf.png",
+      "stats": {"cost": 4, "hp": 500, "attack": 200, "defense": 100, "speed": 150, "effect": 50},
+      "keywords": ["突进", "暴击"],
+      "skills": [
+        {"id": "skill_019", "name": "雷爪", "description": "攻击时20%几率使敌人麻痹", "cost": 0, "effect": "seal"}
+      ],
+      "description": "雷狼疾如闪电，撕裂长空，所到之处雷鸣阵阵"
+    },
+    {
+      "id": "unit_bamboo_monk",
+      "name": "竹隐·禅师",
+      "title": "禅定无形",
+      "type": "unit",
+      "rarity": "r",
+      "element": "wood",
+      "image": "assets/images/cards/card_r_bamboo_monk.png",
+      "stats": {"cost": 4, "hp": 450, "attack": 150, "defense": 120, "speed": 130, "effect": 100},
+      "keywords": ["恢复", "增益", "永续"],
+      "skills": [
+        {"id": "skill_020", "name": "禅心护体", "description": "我方全体持续恢复50HP/回合", "cost": 0, "effect": "heal"}
+      ],
+      "description": "竹海深处的隐世禅师，以禅定之力护佑苍生"
+    },
+    {
+      "id": "unit_war_horse_spirit",
+      "name": "战魂·赤兔",
+      "title": "日行千里",
+      "type": "unit",
+      "rarity": "r",
+      "element": "fire",
+      "image": "assets/images/cards/card_r_war_horse_spirit.png",
+      "stats": {"cost": 3, "hp": 380, "attack": 180, "defense": 80, "speed": 200, "effect": 0},
+      "keywords": ["突进", "迅捷"],
+      "skills": [
+        {"id": "skill_021", "name": "冲锋", "description": "首回合攻击力+50%", "cost": 0, "effect": "buff_atk"}
+      ],
+      "description": "汗血宝马之魂化为战骑，日行千里不在话下"
+    },
+    {
+      "id": "unit_iron_monk",
+      "name": "铁僧·金刚",
+      "title": "护法金刚",
+      "type": "unit",
+      "rarity": "r",
+      "element": "earth",
+      "image": "assets/images/cards/card_r_iron_monk.png",
+      "stats": {"cost": 4, "hp": 550, "attack": 140, "defense": 180, "speed": 80, "effect": 0},
+      "keywords": ["护盾", "耐久", "守护"],
+      "skills": [
+        {"id": "skill_022", "name": "金钟罩", "description": "受到伤害-20%", "cost": 0, "effect": "shield"}
+      ],
+      "description": "少林护法金刚转世，铁拳铜躯，护佑正法"
+    },
+    {
+      "id": "unit_stone_guardian",
+      "name": "岩卫·镇山",
+      "title": "不动如山",
+      "type": "unit",
+      "rarity": "n",
+      "element": "earth",
+      "image": "assets/images/cards/card_n_stone_guardian.png",
+      "stats": {"cost": 3, "hp": 400, "attack": 80, "defense": 150, "speed": 50, "effect": 20},
+      "keywords": ["护盾", "耐久"],
+      "skills": [],
+      "description": "镇守山门的石甲卫士，不动如山"
+    },
+    {
+      "id": "spell_dark_curse",
+      "name": "幽冥咒",
+      "title": "夺魂蚀魄",
+      "type": "spell",
+      "rarity": "sr",
+      "element": "dark",
+      "image": "assets/images/cards/card_spell_dark_curse.png",
+      "stats": {"cost": 3, "hp": 0, "attack": 0, "defense": 0, "speed": 0, "effect": 200},
+      "keywords": ["破坏", "弱化", "封印"],
+      "skills": [
+        {"id": "skill_023", "name": "冥蚀", "description": "对敌方全体造成200点暗属性伤害", "cost": 3, "effect": "aoe_damage"},
+        {"id": "skill_024", "name": "魂锁", "description": "敌方攻击力降低50%持续2回合", "cost": 2, "effect": "weaken"}
+      ],
+      "description": "冥界禁咒，夺魂蚀魄，令敌人在痛苦中消亡"
+    },
+    {
+      "id": "spell_sealed_sword",
+      "name": "七星斩魔剑",
+      "title": "道剑除妖",
+      "type": "spell",
+      "rarity": "r",
+      "element": "light",
+      "image": "assets/images/cards/card_spell_sealed_sword.png",
+      "stats": {"cost": 2, "hp": 0, "attack": 180, "defense": 0, "speed": 0, "effect": 100},
+      "keywords": ["破坏", "必杀"],
+      "skills": [
+        {"id": "skill_025", "name": "七星剑斩", "description": "对敌方单卡造成250点光属性伤害", "cost": 2, "effect": "destroy"}
+      ],
+      "description": "茅山道剑，七星封印，斩妖除魔不在话下"
+    },
+    {
+      "id": "spell_ice_rain",
+      "name": "千年冰棱·万箭",
+      "title": "寒冰暴雨",
+      "type": "spell",
+      "rarity": "sr",
+      "element": "water",
+      "image": "assets/images/cards/card_spell_ice_rain.png",
+      "stats": {"cost": 4, "hp": 0, "attack": 0, "defense": 0, "speed": 0, "effect": 300},
+      "keywords": ["冰封", "范围"],
+      "skills": [
+        {"id": "skill_026", "name": "冰棱万箭", "description": "对敌方全体造成250点冰伤害，30%几率冰封1回合", "cost": 4, "effect": "aoe_damage"}
+      ],
+      "description": "千年寒冰化为万箭齐发，冰封万里，冻彻心扉"
+    },
+    {
+      "id": "spell_soul_drain",
+      "name": "噬魂大法",
+      "title": "吸取精魄",
+      "type": "spell",
+      "rarity": "sr",
+      "element": "dark",
+      "image": "assets/images/cards/card_spell_soul_drain.png",
+      "stats": {"cost": 3, "hp": 0, "attack": 0, "defense": 0, "speed": 0, "effect": 250},
+      "keywords": ["吸收", "墓效"],
+      "skills": [
+        {"id": "skill_027", "name": "魂噬", "description": "吸取敌方全体200点生命值转化为己方HP", "cost": 3, "effect": "absorb"}
+      ],
+      "description": "邪派至高武学，吸取敌人精魄，壮大自身"
+    },
+    {
+      "id": "equip_divine_sword",
+      "name": "赤霄剑",
+      "title": "帝道之剑",
+      "type": "equip",
+      "rarity": "ssr",
+      "element": "fire",
+      "image": "assets/images/cards/card_equip_divine_sword.png",
+      "stats": {"cost": 2, "hp": 0, "attack": 300, "defense": 100, "speed": 0, "effect": 0},
+      "keywords": ["强化", "荆棘"],
+      "skills": [
+        {"id": "skill_028", "name": "剑意", "description": "装备者攻击力+200", "cost": 0, "effect": "buff_atk"},
+        {"id": "skill_029", "name": "反噬", "description": "受到攻击时反弹100点伤害", "cost": 0, "effect": "thorns"}
+      ],
+      "description": "帝道之剑，斩尽不臣，霸者方可驾驭"
+    },
+    {
+      "id": "equip_spirit_mirror",
+      "name": "照妖镜",
+      "title": "百邪不侵",
+      "type": "equip",
+      "rarity": "sr",
+      "element": "light",
+      "image": "assets/images/cards/card_equip_spirit_mirror.png",
+      "stats": {"cost": 2, "hp": 0, "attack": 0, "defense": 180, "speed": 0, "effect": 100},
+      "keywords": ["护盾", "无效"],
+      "skills": [
+        {"id": "skill_030", "name": "镜壁", "description": "装备者获得200点护盾", "cost": 0, "effect": "shield"},
+        {"id": "skill_031", "name": "破幻", "description": "使场上所有负面魔法失效", "cost": 0, "effect": "negate"}
+      ],
+      "description": "上古神器，能照破一切妖邪，令百鬼现形"
+    },
+    {
+      "id": "equip_jade_blades",
+      "name": "双股剑·雌雄",
+      "title": "鸳鸯利刃",
+      "type": "equip",
+      "rarity": "r",
+      "element": "wind",
+      "image": "assets/images/cards/card_equip_jade_blades.png",
+      "stats": {"cost": 1, "hp": 0, "attack": 150, "defense": 50, "speed": 80, "effect": 0},
+      "keywords": ["迅捷", "暴击"],
+      "skills": [
+        {"id": "skill_032", "name": "双刃", "description": "装备者速度+30%", "cost": 0, "effect": "speed"}
+      ],
+      "description": "雌雄双股剑，攻守兼备，江湖人称鸳鸯剑"
+    },
+    {
+      "id": "env_forbidden_library",
+      "name": "天机阁",
+      "title": "万卷禁书",
+      "type": "env",
+      "rarity": "ur",
+      "element": "dark",
+      "image": "assets/images/cards/card_env_forbidden_library.png",
+      "stats": {"cost": 4, "hp": 0, "attack": 0, "defense": 0, "speed": 0, "effect": 300},
+      "keywords": ["抽卡", "墓效", "永续"],
+      "skills": [
+        {"id": "skill_033", "name": "博学", "description": "每回合多抽1张卡", "cost": 0, "effect": "draw"},
+        {"id": "skill_034", "name": "禁术", "description": "我方墓地卡可额外发动效果", "cost": 0, "effect": "grave_effect"}
+      ],
+      "description": "禁中秘府，万卷天机尽藏于此，窥得一眼可通神"
+    },
+    {
+      "id": "env_blood_moon",
+      "name": "血月升天",
+      "title": "万魂觉醒",
+      "type": "env",
+      "rarity": "ssr",
+      "element": "dark",
+      "image": "assets/images/cards/card_env_blood_moon.png",
+      "stats": {"cost": 5, "hp": 0, "attack": 0, "defense": 0, "speed": 0, "effect": 400},
+      "keywords": ["苏生", "墓效", "永续"],
+      "skills": [
+        {"id": "skill_035", "name": "亡者归来", "description": "我方墓地单位每回合有30%几率复活", "cost": 0, "effect": "revive"},
+        {"id": "skill_036", "name": "血祭", "description": "我方单位攻击力+50%", "cost": 0, "effect": "buff_atk"}
+      ],
+      "description": "血月当空，万魂觉醒，阴阳交界之地开启"
+    },
+    {
+      "id": "continuous_forest_guardian",
+      "name": "万木结界",
+      "title": "森域守护",
+      "type": "continuous",
+      "rarity": "sr",
+      "element": "wood",
+      "image": "assets/images/cards/card_continuous_forest_guardian.png",
+      "stats": {"cost": 3, "hp": 0, "attack": 0, "defense": 200, "speed": 0, "effect": 150},
+      "keywords": ["永续", "恢复", "护盾"],
+      "skills": [
+        {"id": "skill_037", "name": "森之守护", "description": "我方全体每回合恢复80HP", "cost": 0, "effect": "heal"},
+        {"id": "skill_038", "name": "木遁", "description": "我方单位受到伤害-15%", "cost": 0, "effect": "shield"}
+      ],
+      "description": "万木之灵结成的永恒结界，守卫生灵万物"
+    },
+    {
+      "id": "ritual_ancient_dragon",
+      "name": "龙祭召唤·古龙",
+      "title": "亘古真龙",
+      "type": "ritual",
+      "rarity": "ssr",
+      "element": "fire",
+      "image": "assets/images/cards/card_ritual_ancient_dragon.png",
+      "stats": {"cost": 9, "hp": 1500, "attack": 500, "defense": 300, "speed": 100, "effect": 0},
+      "keywords": ["灵祭召唤", "献祭", "苏生"],
+      "skills": [
+        {"id": "skill_039", "name": "古龙之怒", "description": "对敌方全体造成400点伤害", "cost": 0, "effect": "aoe_damage"},
+        {"id": "skill_040", "name": "龙魂不灭", "description": "离场时自动从墓地复活", "cost": 0, "effect": "revive"}
+      ],
+      "description": "以龙魂为祭，召唤亘古真龙，毁灭一切"
+    },
+    {
+      "id": "ritual_dragon_summoning",
+      "name": "龙渊召唤式",
+      "title": "深渊之龙",
+      "type": "ritual",
+      "rarity": "sr",
+      "element": "water",
+      "image": "assets/images/cards/card_ritual_dragon_summoning.png",
+      "stats": {"cost": 7, "hp": 1100, "attack": 380, "defense": 220, "speed": 120, "effect": 0},
+      "keywords": ["灵祭召唤", "吸收", "入场"],
+      "skills": [
+        {"id": "skill_041", "name": "深渊召唤", "description": "入场时吸取敌方单卡200HP", "cost": 0, "effect": "absorb"}
+      ],
+      "description": "龙渊秘术，召唤深渊中的远古龙族为己而战"
+    },
+    {
+      "id": "counter_trap_shield",
+      "name": "金蝉脱壳",
+      "title": "逢凶化吉",
+      "type": "counter",
+      "rarity": "r",
+      "element": "earth",
+      "image": "assets/images/cards/card_counter_trap_shield.png",
+      "stats": {"cost": 2, "hp": 0, "attack": 0, "defense": 150, "speed": 0, "effect": 100},
+      "keywords": ["连锁", "反击", "无效"],
+      "skills": [
+        {"id": "skill_042", "name": "脱壳", "description": "受到攻击时自动反弹50%伤害", "cost": 0, "effect": "counter"},
+        {"id": "skill_043", "name": "护体", "description": "抵消下一次攻击", "cost": 0, "effect": "shield"}
+      ],
+      "description": "金蝉脱壳，逢凶化吉，留形而去保全自身"
+    },
+    {
+      "id": "counter_bone_array",
+      "name": "枯骨轮回阵",
+      "title": "阴阳逆转",
+      "type": "counter",
+      "rarity": "sr",
+      "element": "dark",
+      "image": "assets/images/cards/card_counter_bone_array.png",
+      "stats": {"cost": 3, "hp": 0, "attack": 0, "defense": 100, "speed": 0, "effect": 200},
+      "keywords": ["连锁", "苏生", "破坏"],
+      "skills": [
+        {"id": "skill_044", "name": "轮回", "description": "敌方攻击时我方墓地1张卡复活", "cost": 0, "effect": "revive"},
+        {"id": "skill_045", "name": "骨爆", "description": "受到攻击时对敌方造成100点反伤", "cost": 0, "effect": "thorns"}
+      ],
+      "description": "枯骨大阵逆转阴阳，令亡者为你而战"
+    }
+  ]
+}
