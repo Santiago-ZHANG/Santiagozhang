@@ -1,0 +1,1030 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡灵战境 · 战场演示</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #1C1C2E;
+  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: white;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  height: 100vh;
+}
+canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.panel {
+  position: absolute;
+  bottom: 20px;
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+  z-index: 10;
+}
+button {
+  padding: 10px 20px;
+  border: 2px solid #6C63FF;
+  background: rgba(108,99,255,0.15);
+  color: #A09BFF;
+  border-radius: 25px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s;
+  font-weight: bold;
+  min-width: 120px;
+}
+button:hover { background: rgba(108,99,255,0.35); transform: translateY(-2px); }
+button:active { transform: translateY(0); }
+button.active { background: #6C63FF; color: white; border-color: #6C63FF; }
+.info {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  font-size: 12px;
+  color: rgba(255,255,255,0.4);
+  pointer-events: none;
+  line-height: 1.8;
+}
+.info b { color: #FFD700; }
+.badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 6px;
+  font-size: 11px;
+  margin: 2px;
+}
+.badge-ur { background: rgba(255,215,0,0.3); color: #FFD700; border: 1px solid #FFD700; }
+.badge-ssr { background: rgba(255,152,0,0.3); color: #FF9800; border: 1px solid #FF9800; }
+.badge-sr { background: rgba(156,39,176,0.3); color: #CE93D8; border: 1px solid #CE93D8; }
+.badge-r { background: rgba(33,150,243,0.3); color: #90CAF9; border: 1px solid #90CAF9; }
+.badge-n { background: rgba(158,158,158,0.3); color: #BDBDBD; border: 1px solid #BDBDBD; }
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="info" id="info">
+  🎮 卡灵战境 · 战场演示 v1.0<br>
+  ⚔️ <b>15,454</b> 行 Dart 代码 · <b>38</b> 个源文件<br>
+  ✅ Flame 动画系统 · ✅ 粒子特效 · ✅ 暴击系统<br>
+  ✅ 屏幕震动 · ✅ 呼吸动画 · ✅ 战斗日志<br>
+  ✅ 成就系统 · ✅ 新手引导 · ✅ 音效框架<br>
+  <span class="badge badge-ur">UR</span>
+  <span class="badge badge-ssr">SSR</span>
+  <span class="badge badge-sr">SR</span>
+  <span class="badge badge-r">R</span>
+  <span class="badge badge-n">N</span>
+</div>
+<div class="panel" id="panel">
+  <button onclick="play('deploy')">✨ 部署卡牌</button>
+  <button onclick="play('attack')">⚔️ 发起攻击</button>
+  <button onclick="play('crit')">💥 暴击攻击</button>
+  <button onclick="play('heal')">💚 治疗效果</button>
+  <button onclick="play('shield')">🛡️ 护盾获得</button>
+  <button onclick="play('death')">💀 卡牌死亡</button>
+  <button onclick="play('victory')">🏆 胜利结算</button>
+  <button onclick="play('battle')">⚔️ 完整战斗演示</button>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+//  卡灵战境 · 纯 Canvas 战场演示
+// ═══════════════════════════════════════════════════════════════════════════
+const canvas = document.getElementById('c');
+const ctx = canvas.getContext('2d');
+const W = canvas.width = window.innerWidth;
+const H = canvas.height = window.innerHeight - 80;
+
+// ─── 工具函数 ─────────────────────────────────────────────────────────────
+const lerp = (a, b, t) => a + (b - a) * t;
+const easeOut = t => 1 - (1 - t) ** 2;
+const easeOutBack = t => {
+  const c1 = 1.70158, c3 = c1 + 1;
+  return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2;
+};
+const rand = (min, max) => Math.random() * (max - min) + min;
+const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+// ─── 颜色 ─────────────────────────────────────────────────────────────────
+const RARITY_COLORS = {
+  n:  '#9E9E9E', r: '#2196F3', sr: '#9C27B0',
+  ssr: '#FF9800', ur: '#FFD700'
+};
+
+// ─── 粒子系统 ─────────────────────────────────────────────────────────────
+const particles = [];
+const damageTexts = [];
+
+class Particle {
+  constructor(x, y, cfg = {}) {
+    this.x = x; this.y = y;
+    this.vx = cfg.vx ?? rand(-100, 100);
+    this.vy = cfg.vy ?? rand(-150, -50);
+    this.size = cfg.size ?? rand(3, 7);
+    this.life = cfg.life ?? 0.6;
+    this.age = 0;
+    this.color = cfg.color ?? '#FFD700';
+    this.gravity = cfg.gravity ?? 200;
+    this.shrink = cfg.shrink ?? true;
+  }
+  update(dt) {
+    this.age += dt;
+    this.vy += this.gravity * dt;
+    this.x += this.vx * dt;
+    this.y += this.vy * dt;
+    this.life -= dt;
+  }
+  draw() {
+    const t = this.age / (this.age + this.life);
+    ctx.globalAlpha = clamp(1 - t, 0, 1);
+    ctx.fillStyle = this.color;
+    ctx.shadowBlur = 8;
+    ctx.shadowColor = this.color;
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.size * (this.shrink ? 1 - t * 0.5 : 1), 0, Math.PI * 2);
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.globalAlpha = 1;
+  }
+  get dead() { return this.life <= 0; }
+}
+
+class DamageText {
+  constructor(x, y, text, color = '#FF5252', isCrit = false) {
+    this.x = x; this.y = y; this.text = text;
+    this.color = color; this.isCrit = isCrit;
+    this.age = 0; this.duration = 1.1;
+    this.startY = y;
+  }
+  update(dt) {
+    this.age += dt;
+    this.y = this.startY - this.age * 35;
+  }
+  draw() {
+    const t = this.age / this.duration;
+    const opacity = clamp(1 - t * 0.8, 0, 1);
+    let scale = this.isCrit ? (t < 0.25 ? 1 + 0.6 * (1 - t / 0.25) : 1) : 1;
+    ctx.save();
+    ctx.translate(this.x, this.y);
+    ctx.scale(scale, scale);
+    ctx.globalAlpha = opacity;
+    ctx.font = `bold ${this.isCrit ? 26 : 18}px sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.strokeStyle = 'rgba(0,0,0,0.8)';
+    ctx.lineWidth = 4;
+    ctx.strokeText(this.text, 0, 0);
+    ctx.fillStyle = this.color;
+    ctx.fillText(this.text, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.restore();
+  }
+  get dead() { return this.age >= this.duration; }
+}
+
+// ─── 卡牌精灵 ─────────────────────────────────────────────────────────────
+class Card {
+  constructor(x, y, name, rarity, hp, atk, isPlayer = true) {
+    this.x = x; this.y = y;
+    this.name = name; this.rarity = rarity;
+    this.hp = hp; this.atk = atk;
+    this.maxHp = hp;
+    this.isPlayer = isPlayer;
+    this.scale = 1;
+    this.targetScale = 1;
+    this.rotation = 0;
+    this.alpha = 1;
+    this.breath = 0;
+    this.flash = 0;
+    this.flashCrit = false;
+    this.attacked = false;
+    this.buffAtk = 0;
+    this.buffDef = 0;
+    this.buffHp = 0;
+    this._homeX = x; this._homeY = y;
+    this._atkStartX = x; this._atkStartY = y;
+    this._atkTargetX = x; this._atkTargetY = y;
+    this._atkPhase = 'idle'; // idle, forward, backward
+    this._atkTime = 0;
+    this._deathPhase = 'alive'; // alive, dying, dead
+    this._deathTime = 0;
+    this._w = 80; this._h = 110;
+  }
+  get centerX() { return this.x + this._w / 2; }
+  get centerY() { return this.y + this._h / 2; }
+
+  deploy() {
+    this.scale = 0.3;
+    this._deploying = true;
+    this._deployTime = 0;
+  }
+
+  attack(targetX, targetY) {
+    this._atkPhase = 'forward';
+    this._atkTime = 0;
+    this._atkStartX = this.x;
+    this._atkStartY = this.y;
+    this._atkTargetX = targetX - this._w / 2;
+    this._atkTargetY = targetY - this._h / 2 - 25;
+  }
+
+  hit(isCrit = false) {
+    this.flash = 0.22;
+    this.flashCrit = isCrit;
+  }
+
+  die() {
+    this._deathPhase = 'dying';
+    this._deathTime = 0;
+  }
+
+  update(dt) {
+    this.breath += dt * 2.5;
+    if (this.flash > 0) this.flash -= dt;
+
+    // 部署动画
+    if (this._deploying) {
+      this._deployTime += dt;
+      const t = clamp(this._deployTime / 0.35, 0, 1);
+      this.scale = t < 0.65
+        ? lerp(0.3, 1.1, t / 0.65)
+        : lerp(1.1, 1.0, (t - 0.65) / 0.35);
+      if (t >= 1) { this.scale = 1; this._deploying = false; }
+    }
+
+    // 攻击动画
+    if (this._atkPhase === 'forward') {
+      this._atkTime += dt;
+      const t = clamp(this._atkTime / 0.18, 0, 1);
+      const ease = easeOut(t);
+      this.x = lerp(this._atkStartX, this._atkTargetX, ease);
+      this.y = lerp(this._atkStartY, this._atkTargetY, ease);
+      this.scale = 1 + Math.sin(t * Math.PI) * 0.18;
+      if (t >= 1) { this._atkPhase = 'backward'; this._atkTime = 0; }
+    } else if (this._atkPhase === 'backward') {
+      this._atkTime += dt;
+      const t = clamp(this._atkTime / 0.20, 0, 1);
+      const ease = easeOut(t);
+      this.x = lerp(this._atkTargetX, this._homeX, ease);
+      this.y = lerp(this._atkTargetY, this._homeY, ease);
+      if (t >= 1) {
+        this.x = this._homeX; this.y = this._homeY;
+        this._atkPhase = 'idle'; this.scale = 1;
+      }
+    }
+
+    // 死亡动画
+    if (this._deathPhase === 'dying') {
+      this._deathTime += dt;
+      const t = clamp(this._deathTime / 0.5, 0, 1);
+      this.x = this._homeX + Math.sin(t * Math.PI * 1.5) * 12;
+      this.y = this._homeY - t * 65;
+      this.scale = 1 - t * 0.85;
+      this.alpha = 1 - t;
+      if (t >= 1) this._deathPhase = 'dead';
+    }
+  }
+
+  draw() {
+    if (this._deathPhase === 'dead' || this.alpha <= 0) return;
+    ctx.save();
+    ctx.globalAlpha = this.alpha;
+    ctx.translate(this.x + this._w / 2, this.y + this._h / 2);
+    ctx.scale(this.scale, this.scale);
+
+    // 呼吸动画（idle时）
+    if (this._atkPhase === 'idle' && !this._deploying && !this.attacked) {
+      const breathScale = 1 + Math.sin(this.breath) * 0.025;
+      ctx.scale(breathScale, breathScale);
+    }
+    ctx.translate(-this._w / 2, -this._h / 2);
+
+    const color = RARITY_COLORS[this.rarity];
+    const r = 8;
+
+    // 选中高亮
+    if (this.selected) {
+      ctx.strokeStyle = '#FFEB3B';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(-4, -4, this._w + 8, this._h + 8);
+    }
+
+    // 护盾遮罩
+    if (this.buffDef > 0) {
+      ctx.fillStyle = 'rgba(0,191,255,0.2)';
+      ctx.beginPath();
+      ctx.roundRect(0, 0, this._w, this._h, r);
+      ctx.fill();
+    }
+
+    // 背景
+    ctx.fillStyle = color + 'DD';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, this._w, this._h, r);
+    ctx.fill();
+
+    // 受击闪烁
+    if (this.flash > 0) {
+      const prog = this.flash / 0.22;
+      const flashColor = this.flashCrit
+        ? `rgba(255,255,255,${prog * 0.8})`
+        : `rgba(255,109,0,${prog * 0.6})`;
+      ctx.fillStyle = flashColor;
+      ctx.beginPath();
+      ctx.roundRect(0, 0, this._w, this._h, r);
+      ctx.fill();
+    }
+
+    // 边框
+    ctx.strokeStyle = color;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(0, 0, this._w, this._h, r);
+    ctx.stroke();
+
+    // 卡名
+    ctx.fillStyle = 'white';
+    ctx.font = 'bold 10px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(this.name.length > 6 ? this.name.slice(0, 5) + '…' : this.name, this._w / 2, 14);
+
+    // HP / ATK
+    ctx.font = '11px sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('❤️ ' + this.hp, 4, this._h - 18);
+    ctx.textAlign = 'right';
+    ctx.fillText('⚔️ ' + this.atk, this._w - 4, this._h - 18);
+
+    // Buff 行
+    let bx = 4, by = this._h - 36;
+    if (this.buffAtk !== 0) {
+      ctx.font = '10px sans-serif';
+      ctx.fillStyle = this.buffAtk > 0 ? '#69F0AE' : '#FF5252';
+      ctx.textAlign = 'left';
+      ctx.fillText('⬆', bx, by); bx += 14;
+    }
+    if (this.buffDef !== 0) {
+      ctx.fillStyle = '#82B1FF';
+      ctx.fillText('🛡', bx, by); bx += 14;
+    }
+    if (this.buffHp !== 0) {
+      ctx.fillStyle = this.buffHp > 0 ? '#FF80AB' : '#9E9E9E';
+      ctx.fillText('❤', bx, by);
+    }
+
+    // 已攻击遮罩
+    if (this.attacked && this.isPlayer) {
+      ctx.fillStyle = 'rgba(0,0,0,0.5)';
+      ctx.beginPath();
+      ctx.roundRect(0, 0, this._w, this._h, r);
+      ctx.fill();
+      ctx.font = 'bold 10px sans-serif';
+      ctx.fillStyle = '#FF9800';
+      ctx.textAlign = 'center';
+      ctx.fillText('已攻击', this._w / 2, this._h / 2 + 3);
+    }
+
+    ctx.restore();
+  }
+}
+
+// ─── 战场状态 ──────────────────────────────────────────────────────────────
+const shake = { intensity: 0, duration: 0, elapsed: 0, offsetX: 0, offsetY: 0 };
+const laneWidth = () => W / 3;
+let screenFlash = 0;
+
+function triggerShake(intensity = 8, duration = 0.3) {
+  shake.intensity = Math.max(shake.intensity, intensity);
+  shake.duration = duration;
+  shake.elapsed = 0;
+}
+
+function spawnParticles(x, y, count, color, cfg = {}) {
+  for (let i = 0; i < count; i++) {
+    const angle = cfg.spread ? rand(-cfg.spread / 2, cfg.spread / 2) : rand(0, Math.PI * 2);
+    const speed = rand(cfg.speedMin ?? 80, cfg.speedMax ?? 200);
+    particles.push(new Particle(x, y, {
+      vx: Math.cos(angle) * speed,
+      vy: Math.sin(angle) * speed - (cfg.upward ?? 0),
+      color: Array.isArray(color) ? color[Math.floor(Math.random() * color.length)] : color,
+      size: rand(cfg.sizeMin ?? 3, cfg.sizeMax ?? 8),
+      life: rand(cfg.lifeMin ?? 0.3, cfg.lifeMax ?? 0.7),
+      gravity: cfg.gravity ?? 150,
+      shrink: cfg.shrink ?? true,
+    }));
+  }
+}
+
+// ─── 战场渲染 ─────────────────────────────────────────────────────────────
+function drawLane(y, w, color, label) {
+  ctx.fillStyle = color + '08';
+  ctx.fillRect(0, y, w, 120);
+  ctx.strokeStyle = color + '30';
+  ctx.lineWidth = 1;
+  ctx.strokeRect(0, y, w, 120);
+  ctx.font = '10px sans-serif';
+  ctx.fillStyle = color + '80';
+  ctx.textAlign = 'right';
+  ctx.fillText(label, w - 4, y + 14);
+}
+
+// ─── 主要绘制循环 ──────────────────────────────────────────────────────────
+let lastTime = 0;
+let battleRunning = false;
+let battleStep = 0;
+let battleTimer = 0;
+
+const cards = [
+  new Card(laneWidth() * 0 + 20, H * 0.25, '森林守护', 'sr', 280, 95, false),
+  new Card(laneWidth() * 1 + 20, H * 0.25, '反击阵列', 'r', 180, 75, false),
+  new Card(laneWidth() * 2 + 20, H * 0.25, '血月祭司', 'ssr', 350, 60, false),
+  new Card(laneWidth() * 0 + 20, H * 0.58, '竹林守卫', 'r', 220, 85, true),
+  new Card(laneWidth() * 1 + 20, H * 0.58, '商人之子', 'n', 160, 110, true),
+  new Card(laneWidth() * 2 + 20, H * 0.58, '灵镜护符', 'sr', 200, 45, true),
+];
+cards[0].buffDef = 30;
+cards[2].buffAtk = 20;
+cards[3].hp = 200; cards[3].maxHp = 220;
+
+function draw(timestamp) {
+  requestAnimationFrame(draw);
+  const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+  lastTime = timestamp;
+
+  // 更新震动
+  if (shake.duration > 0) {
+    shake.elapsed += dt;
+    if (shake.elapsed >= shake.duration) {
+      shake.duration = 0; shake.intensity = 0;
+      shake.offsetX = 0; shake.offsetY = 0;
+    } else {
+      const p = shake.elapsed / shake.duration;
+      const cur = shake.intensity * (1 - p);
+      shake.offsetX = (Math.random() * 2 - 1) * cur;
+      shake.offsetY = (Math.random() * 2 - 1) * cur;
+    }
+  }
+
+  // 更新粒子
+  for (let i = particles.length - 1; i >= 0; i--) {
+    particles[i].update(dt);
+    if (particles[i].dead) particles.splice(i, 1);
+  }
+  for (let i = damageTexts.length - 1; i >= 0; i--) {
+    damageTexts[i].update(dt);
+    if (damageTexts[i].dead) damageTexts.splice(i, 1);
+  }
+  for (const c of cards) c.update(dt);
+
+  // 战斗自动演示
+  if (battleRunning) {
+    battleTimer += dt;
+    if (battleStep === 0 && battleTimer > 1.0) {
+      // 玩家攻击
+      const attacker = cards[4]; // 商人之子
+      const target = cards[1];   // 反击阵列
+      attacker.attack(target.centerX, target.centerY);
+      setTimeout(() => {
+        target.hit();
+        target.hp -= attacker.atk;
+        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `-${attacker.atk}`));
+        spawnParticles(target.centerX, target.centerY, 12, ['#2196F3', '#90CAF9']);
+        triggerShake(5, 0.15);
+      }, 155);
+      battleStep = 1; battleTimer = 0;
+    } else if (battleStep === 1 && battleTimer > 0.8) {
+      // 敌方反击
+      const attacker = cards[1];
+      const target = cards[4];
+      attacker.attack(target.centerX, target.centerY);
+      setTimeout(() => {
+        target.hit();
+        target.hp -= Math.max(0, attacker.atk - target.buffDef);
+        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `-${Math.max(0, attacker.atk - target.buffDef)}`));
+        spawnParticles(target.centerX, target.centerY, 10, ['#FF5722', '#FF8A65']);
+        triggerShake(4, 0.12);
+      }, 155);
+      battleStep = 2; battleTimer = 0;
+    } else if (battleStep === 2 && battleTimer > 1.0) {
+      // 暴击
+      const attacker = cards[0];
+      const target = cards[3];
+      attacker.attack(target.centerX, target.centerY);
+      setTimeout(() => {
+        target.hit(true);
+        const dmg = Math.round(attacker.atk * 1.5);
+        target.hp -= dmg;
+        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `💥 -${dmg}`, '#FF1744', true));
+        spawnParticles(target.centerX, target.centerY, 24, ['#FF1744', '#FF6D00', '#FFEB3B']);
+        triggerShake(12, 0.25);
+      }, 155);
+      battleStep = 3; battleTimer = 0;
+    } else if (battleStep === 3 && battleTimer > 1.2) {
+      // 治疗
+      const healer = cards[4];
+      damageTexts.push(new DamageText(healer.centerX, healer.centerY - 30, '+25', '#69F0AE'));
+      spawnParticles(healer.centerX, healer.centerY, 8, ['#4CAF50', '#81C784', '#B9F6CA']);
+      healer.hp = Math.min(healer.maxHp, healer.hp + 25);
+      battleStep = 4; battleTimer = 0;
+    } else if (battleStep === 4 && battleTimer > 0.8) {
+      // 护盾
+      const shielder = cards[3];
+      shielder.buffDef += 40;
+      spawnParticles(shielder.centerX, shielder.centerY, 8, ['#2196F3', '#64B5F6', '#B3E5FC']);
+      battleStep = 5; battleTimer = 0;
+    } else if (battleStep === 5 && battleTimer > 0.8) {
+      // 死亡
+      const dying = cards[2];
+      dying.die();
+      spawnParticles(dying.centerX, dying.centerY, 30, ['#FF9800', '#9E9E9E', '#424242', '#FAFAFA']);
+      triggerShake(6, 0.18);
+      battleStep = 6; battleTimer = 0;
+    } else if (battleStep === 6 && battleTimer > 2.0) {
+      battleRunning = false;
+      battleStep = 0; battleTimer = 0;
+      // 重置
+      cards[2].hp = 350; cards[2]._deathPhase = 'alive'; cards[2].alpha = 1; cards[2].scale = 1;
+      cards[4].hp = 160; cards[4].attacked = false;
+      cards[3].buffDef = 0;
+      document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    }
+  }
+
+  // ── 渲染 ──────────────────────────────────────────────────────────────
+  ctx.save();
+  ctx.translate(shake.offsetX, shake.offsetY);
+
+  // 背景
+  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+  bgGrad.addColorStop(0, '#0D0D1A');
+  bgGrad.addColorStop(0.45, '#1A1A2E');
+  bgGrad.addColorStop(0.55, '#1A1A2E');
+  bgGrad.addColorStop(1, '#0D0D1A');
+  ctx.fillStyle = bgGrad;
+  ctx.fillRect(-20, -20, W + 40, H + 40);
+
+  // 道路分隔线
+  for (let i = 1; i < 3; i++) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(i * laneWidth(), H * 0.1);
+    ctx.lineTo(i * laneWidth(), H * 0.9);
+    ctx.stroke();
+  }
+
+  // 横向分隔线
+  ctx.strokeStyle = 'rgba(108,99,255,0.3)';
+  ctx.lineWidth = 2;
+  ctx.setLineDash([8, 6]);
+  ctx.beginPath();
+  ctx.moveTo(0, H * 0.45);
+  ctx.lineTo(W, H * 0.45);
+  ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 道路
+  drawLane(H * 0.1, laneWidth(), '#EA4335', '敌方线路1');
+  drawLane(H * 0.1 + laneWidth(), laneWidth(), '#EA4335', '敌方线路2');
+  drawLane(H * 0.1 + laneWidth() * 2, laneWidth(), '#EA4335', '敌方线路3');
+  drawLane(H * 0.55, laneWidth(), '#1A73E8', '我方线路1');
+  drawLane(H * 0.55 + laneWidth(), laneWidth(), '#1A73E8', '我方线路2');
+  drawLane(H * 0.55 + laneWidth() * 2, laneWidth(), '#1A73E8', '我方线路3');
+
+  // 基地生命值
+  ctx.font = 'bold 13px sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillStyle = '#FF5252';
+  ctx.fillText('敌方 ❤️ 25/30', 16, H * 0.48);
+  ctx.fillStyle = '#4CAF50';
+  ctx.fillText('我方 ❤️ 22/30', 16, H * 0.53);
+
+  // 法力水晶
+  for (let i = 0; i < 10; i++) {
+    const filled = i < 4;
+    ctx.beginPath();
+    ctx.arc(W - 24, H * 0.42 + i * 16, 6, 0, Math.PI * 2);
+    ctx.fillStyle = filled ? '#2196F3' : '#37474F';
+    ctx.fill();
+    if (filled) {
+      ctx.strokeStyle = '#90CAF9';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+  }
+  ctx.font = '11px sans-serif';
+  ctx.fillStyle = '#2196F3';
+  ctx.textAlign = 'right';
+  ctx.fillText('4/10', W - 24, H * 0.42 - 8);
+
+  // 回合指示
+  ctx.font = 'bold 14px sans-serif';
+  ctx.textAlign = 'center';
+  const turnColor = '#4CAF50';
+  ctx.fillStyle = turnColor;
+  ctx.beginPath();
+  ctx.roundRect(W / 2 - 55, H * 0.455, 110, 28, 14);
+  ctx.fill();
+  ctx.fillStyle = 'white';
+  ctx.fillText('⚔️ 你的回合', W / 2, H * 0.455 + 18);
+
+  // 粒子
+  for (const p of particles) p.draw();
+  // 卡牌
+  for (const c of cards) c.draw();
+  // 伤害文字
+  for (const d of damageTexts) d.draw();
+
+  ctx.restore();
+}
+
+// ─── 事件 ──────────────────────────────────────────────────────────────────
+function play(type) {
+  document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  event.target.classList.add('active');
+  battleRunning = false; battleStep = 0; battleTimer = 0;
+
+  if (type === 'battle') {
+    battleRunning = true; battleTimer = -0.5; battleStep = 0;
+    // 重置状态
+    cards[2].hp = 350; cards[2]._deathPhase = 'alive'; cards[2].alpha = 1; cards[2].scale = 1;
+    cards[4].hp = 160; cards[4].attacked = false;
+    cards[3].buffDef = 0;
+    return;
+  }
+
+  // 重置
+  cards[2].hp = 350; cards[2]._deathPhase = 'alive'; cards[2].alpha = 1; cards[2].scale = 1;
+  cards[3].hp = 200; cards[4].hp = 160;
+  cards[3].buffDef = 0; cards[3].buffAtk = 0;
+
+  switch (type) {
+    case 'deploy': {
+      const c = new Card(laneWidth() * 1 + 20, H * 0.58, '新星法师', 'sr', 200, 70, true);
+      c.deploy();
+      spawnParticles(c.centerX, c.centerY, 20,
+        ['#9C27B0', '#CE93D8', '#FFFFFF', '#9C27B0']);
+      // 临时显示
+      const tmp = { c, age: 0 };
+      tmp.update = function(dt) {
+        this.age += dt;
+        c.update(dt);
+        if (this.age > 2) {
+          const idx = tmpCards.indexOf(this);
+          if (idx >= 0) tmpCards.splice(idx, 1);
+        }
+      };
+      tmpCards.push(tmp);
+      break;
+    }
+    case 'attack': {
+      const attacker = cards[4];
+      const target = cards[1];
+      attacker.attack(target.centerX, target.centerY);
+      setTimeout(() => {
+        target.hit();
+        target.hp -= attacker.atk;
+        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `-${attacker.atk}`));
+        spawnParticles(target.centerX, target.centerY, 12, ['#2196F3', '#90CAF9']);
+        triggerShake(5, 0.15);
+      }, 155);
+      break;
+    }
+    case 'crit': {
+      const attacker = cards[0];
+      const target = cards[3];
+      attacker.attack(target.centerX, target.centerY);
+      setTimeout(() => {
+        target.hit(true);
+        const dmg = Math.round(attacker.atk * 1.5);
+        target.hp -= dmg;
+        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `💥 -${dmg}`, '#FF1744', true));
+        spawnParticles(target.centerX, target.centerY, 24, ['#FF1744', '#FF6D00', '#FFEB3B', '#FFFFFF']);
+        triggerShake(12, 0.25);
+      }, 155);
+      break;
+    }
+    case 'heal': {
+      const c = cards[4];
+      damageTexts.push(new DamageText(c.centerX, c.centerY - 30, '+25', '#69F0AE'));
+      spawnParticles(c.centerX, c.centerY, 14, ['#4CAF50', '#81C784', '#B9F6CA', '#CCFF90']);
+      c.hp = Math.min(c.maxHp      c.hp = Math.min(c.maxHp, c.hp + 25);
+      }, 50);
+      break;
+    }
+    case 'shield': {
+      const c = cards[3];
+      c.buffDef += 40;
+      spawnParticles(c.centerX, c.centerY, 8, ['#2196F3', '#64B5F6', '#B3E5FC', '#E3F2FD']);
+      break;
+    }
+    case 'death': {
+      const c = cards[2];
+      c.die();
+      spawnParticles(c.centerX, c.centerY, 30, ['#FF9800', '#9E9E9E', '#424242', '#FAFAFA']);
+      triggerShake(6, 0.18);
+      break;
+    }
+    case 'victory': {
+      const cx = W / 2, cy = H / 2;
+      // 胜利金色粒子雨
+      for (let i = 0; i < 5; i++) {
+        setTimeout(() => {
+          spawnParticles(rand(100, W - 100), rand(50, H - 200), 15,
+            ['#FFD700', '#FFF176', '#FFECB3', '#FFFFFF'], {
+            speedMin: 50, speedMax: 200, upward: 100,
+            lifeMin: 0.8, lifeMax: 1.5,
+          });
+          triggerShake(3, 0.15);
+        }, i * 200);
+      }
+      // 胜利文字
+      damageTexts.push({ x: cx, y: cy, age: 0, duration: 2.5,
+        text: '🏆 胜利！', color: '#FFD700', isCrit: false,
+        update(dt) { this.age += dt; this.y = cy - this.age * 15; },
+        draw() {
+          const t = Math.min(this.age / 0.5, 1);
+          const scale = t < 0.3 ? 1 + 0.4 * (1 - t / 0.3) : 1;
+          ctx.save();
+          ctx.globalAlpha = clamp(1 - (this.age / this.duration) * 0.7, 0, 1);
+          ctx.translate(this.x, this.y);
+          ctx.scale(scale, scale);
+          ctx.font = 'bold 36px sans-serif';
+          ctx.textAlign = 'center';
+          ctx.strokeStyle = 'rgba(0,0,0,0.7)';
+          ctx.lineWidth = 5;
+          ctx.strokeText(this.text, 0, 0);
+          ctx.fillStyle = this.color;
+          ctx.fillText(this.text, 0, 0);
+          ctx.restore();
+        },
+        get dead() { return this.age >= this.duration; }
+      });
+      break;
+    }
+  }
+}
+
+// 回合指示器呼吸动画
+let turnPulse = 0;
+function drawTurnIndicator() {
+  turnPulse += 0.016;
+  const scale = 1 + Math.sin(turnPulse) * 0.04;
+  ctx.save();
+  ctx.translate(W / 2, H * 0.455 + 14);
+  ctx.scale(scale, scale);
+  ctx.restore();
+}
+
+// 启动时播放部署动画
+setTimeout(() => {
+  // 敌方卡牌部署
+  [0, 1, 2].forEach((i, idx) => {
+    setTimeout(() => {
+      const c = cards[i];
+      c.deploy();
+      spawnParticles(c.centerX, c.centerY, 12, [RARITY_COLORS[c.rarity], 'white']);
+    }, idx * 200);
+  });
+  // 玩家卡牌部署
+  [3, 4, 5].forEach((i, idx) => {
+    setTimeout(() => {
+      const c = cards[i];
+      c.deploy();
+      spawnParticles(c.centerX, c.centerY, 12, [RARITY_COLORS[c.rarity], 'white']);
+    }, 700 + idx * 200);
+  });
+}, 300);
+
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
+
+// ─── 补充定义 ─────────────────────────────────────────────────────────────
+let deathCount = 0;
+const tmpCards = [];
+
+// 回合指示器（呼吸动画）
+function drawTurnIndicator() {
+  turnPulse += 0.016;
+  const scale = 1 + Math.sin(turnPulse) * 0.03;
+  ctx.save();
+  ctx.translate(W / 2, H * 0.455 + 14);
+  ctx.scale(scale, scale);
+  ctx.restore();
+}
+
+// 背景星空粒子
+const stars = Array.from({length: 60}, () => ({
+  x: rand(0, W), y: rand(0, H),
+  size: rand(0.5, 2),
+  speed: rand(5, 20),
+  twinkle: rand(0, Math.PI * 2),
+}));
+function drawStars() {
+  for (const s of stars) {
+    s.y += s.speed * 0.008;
+    s.twinkle += 0.02;
+    if (s.y > H) { s.y = 0; s.x = rand(0, W); }
+    const alpha = 0.3 + Math.sin(s.twinkle) * 0.2;
+    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
+    ctx.beginPath();
+    ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
+    ctx.fill();
+  }
+}
+
+// 替换主绘制循环，加入星空背景
+const _origDraw = draw;
+function draw(timestamp) {
+  requestAnimationFrame(draw);
+  const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+  lastTime = timestamp;
+  if (dt === 0) return;
+
+  // 更新
+  if (shake.duration > 0) {
+    shake.elapsed += dt;
+    if (shake.elapsed >= shake.duration) {
+      shake.duration = 0; shake.intensity = 0;
+      shake.offsetX = 0; shake.offsetY = 0;
+    } else {
+      const p = shake.elapsed / shake.duration;
+      const cur = shake.intensity * (1 - p);
+      shake.offsetX = (Math.random() * 2 - 1) * cur;
+      shake.offsetY = (Math.random() * 2 - 1) * cur;
+    }
+  }
+  for (let i = particles.length - 1; i >= 0; i--) {
+    particles[i].update(dt);
+    if (particles[i].dead) particles.splice(i, 1);
+  }
+  for (let i = damageTexts.length - 1; i >= 0; i--) {
+    damageTexts[i].update(dt);
+    if (damageTexts[i].dead) damageTexts.splice(i, 1);
+  }
+  for (const c of cards) c.update(dt);
+
+  // 战斗自动演示
+  if (battleRunning) {
+    battleTimer += dt;
+    if (battleStep === 0 && battleTimer > 1.0) {
+      const attacker = cards[4], target = cards[1];
+      attacker.attack(target.centerX, target.centerY);
+      setTimeout(() => {
+        target.hit();
+        target.hp = Math.max(0, target.hp - attacker.atk);
+        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `-${attacker.atk}`));
+        spawnParticles(target.centerX, target.centerY, 12, ['#2196F3', '#90CAF9']);
+        triggerShake(5, 0.15);
+      }, 155);
+      battleStep = 1; battleTimer = 0;
+    } else if (battleStep === 1 && battleTimer > 0.8) {
+      const attacker = cards[1], target = cards[4];
+      attacker.attack(target.centerX, target.centerY);
+      setTimeout(() => {
+        target.hit();
+        target.hp = Math.max(0, target.hp - Math.max(0, attacker.atk - target.buffDef));
+        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `-${Math.max(0, attacker.atk - target.buffDef)}`));
+        spawnParticles(target.centerX, target.centerY, 10, ['#FF5722', '#FF8A65']);
+        triggerShake(4, 0.12);
+      }, 155);
+      battleStep = 2; battleTimer = 0;
+    } else if (battleStep === 2 && battleTimer > 1.0) {
+      const attacker = cards[0], target = cards[3];
+      attacker.attack(target.centerX, target.centerY);
+      setTimeout(() => {
+        target.hit(true);
+        const dmg = Math.round(attacker.atk * 1.5);
+        target.hp = Math.max(0, target.hp - dmg);
+        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `💥 -${dmg}`, '#FF1744', true));
+        spawnParticles(target.centerX, target.centerY, 24, ['#FF1744', '#FF6D00', '#FFEB3B']);
+        triggerShake(12, 0.25);
+      }, 155);
+      battleStep = 3; battleTimer = 0;
+    } else if (battleStep === 3 && battleTimer > 1.2) {
+      const healer = cards[4];
+      damageTexts.push(new DamageText(healer.centerX, healer.centerY - 30, '+25', '#69F0AE'));
+      spawnParticles(healer.centerX, healer.centerY, 14, ['#4CAF50', '#81C784', '#CCFF90']);
+      healer.hp = Math.min(healer.maxHp, healer.hp + 25);
+      battleStep = 4; battleTimer = 0;
+    } else if (battleStep === 4 && battleTimer > 0.8) {
+      const shielder = cards[3];
+      shielder.buffDef += 40;
+      spawnParticles(shielder.centerX, shielder.centerY, 8, ['#2196F3', '#64B5F6', '#B3E5FC']);
+      battleStep = 5; battleTimer = 0;
+    } else if (battleStep === 5 && battleTimer > 0.8) {
+      const dying = cards[2];
+      dying.die();
+      spawnParticles(dying.centerX, dying.centerY, 30, ['#FF9800', '#9E9E9E', '#424242', '#FAFAFA']);
+      triggerShake(6, 0.18);
+      deathCount++;
+      battleStep = 6; battleTimer = 0;
+    } else if (battleStep === 6 && battleTimer > 2.0) {
+      battleRunning = false; battleStep = 0; battleTimer = 0;
+      cards[2].hp = 350; cards[2]._deathPhase = 'alive'; cards[2].alpha = 1; cards[2].scale = 1;
+      cards[4].hp = 160; cards[4].attacked = false;
+      cards[3].buffDef = 0;
+      document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+    }
+  }
+
+  // ── 渲染 ──────────────────────────────────────────────────────────
+  ctx.save();
+  ctx.translate(shake.offsetX, shake.offsetY);
+
+  // 背景渐变
+  const bg = ctx.createLinearGradient(0, 0, 0, H);
+  bg.addColorStop(0, '#080814');
+  bg.addColorStop(0.45, '#1A1A2E');
+  bg.addColorStop(0.55, '#1A1A2E');
+  bg.addColorStop(1, '#080814');
+  ctx.fillStyle = bg;
+  ctx.fillRect(-20, -20, W + 40, H + 40);
+
+  // 星空背景
+  drawStars();
+
+  // 道路分隔
+  for (let i = 1; i < 3; i++) {
+    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(i * laneWidth(), H * 0.1); ctx.lineTo(i * laneWidth(), H * 0.9); ctx.stroke();
+  }
+
+  // 战斗分隔线
+  ctx.strokeStyle = 'rgba(108,99,255,0.25)';
+  ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
+  ctx.beginPath(); ctx.moveTo(0, H * 0.45); ctx.lineTo(W, H * 0.45); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // 道路
+  drawLane(H * 0.1, laneWidth(), '#EA4335', '敌方线路1');
+  drawLane(H * 0.1 + laneWidth(), laneWidth(), '#EA4335', '敌方线路2');
+  drawLane(H * 0.1 + laneWidth() * 2, laneWidth(), '#EA4335', '敌方线路3');
+  drawLane(H * 0.55, laneWidth(), '#1A73E8', '我方线路1');
+  drawLane(H * 0.55 + laneWidth(), laneWidth(), '#1A73E8', '我方线路2');
+  drawLane(H * 0.55 + laneWidth() * 2, laneWidth(), '#1A73E8', '我方线路3');
+
+  // 生命值
+  ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
+  ctx.fillStyle = '#FF5252'; ctx.fillText('敌方 ❤️ 25/30', 16, H * 0.48);
+  ctx.fillStyle = '#4CAF50'; ctx.fillText('我方 ❤️ 22/30', 16, H * 0.53);
+
+  // 法力水晶
+  for (let i = 0; i < 10; i++) {
+    const filled = i < 4;
+    ctx.beginPath(); ctx.arc(W - 24, H * 0.42 + i * 16, 6, 0, Math.PI * 2);
+    ctx.fillStyle = filled ? '#2196F3' : '#263238';
+    ctx.fill();
+    if (filled) { ctx.strokeStyle = '#90CAF9'; ctx.lineWidth = 1; ctx.stroke(); }
+  }
+  ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
+  ctx.fillStyle = '#2196F3'; ctx.fillText('4/10', W - 24, H * 0.42 - 8);
+
+  // 回合指示
+  turnPulse += 0.016;
+  const turnScale = 1 + Math.sin(turnPulse) * 0.04;
+  ctx.save(); ctx.translate(W / 2, H * 0.455 + 14); ctx.scale(turnScale, turnScale);
+  ctx.fillStyle = '#4CAF50';
+  ctx.beginPath(); ctx.roundRect(-55, -14, 110, 28, 14); ctx.fill();
+  ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = 'white'; ctx.textAlign = 'center';
+  ctx.fillText('⚔️ 你的回合', 0, 5);
+  ctx.restore();
+
+  // 粒子
+  for (const p of particles) p.draw();
+  // 卡牌
+  for (const c of cards) c.draw();
+  // 伤害文字
+  for (const d of damageTexts) d.draw();
+
+  ctx.restore();
+}
+
+// 启动时播放部署动画
+setTimeout(() => {
+  [0, 1, 2].forEach((i, idx) => {
+    setTimeout(() => {
+      const c = cards[i];
+      c.deploy();
+      spawnParticles(c.centerX, c.centerY, 12, [RARITY_COLORS[c.rarity], '#FFFFFF']);
+    }, idx * 220);
+  });
+  [3, 4, 5].forEach((i, idx) => {
+    setTimeout(() => {
+      const c = cards[i];
+      c.deploy();
+      spawnParticles(c.centerX, c.centerY, 12, [RARITY_COLORS[c.rarity], '#FFFFFF']);
+    }, 700 + idx * 220);
+  });
+}, 300);
+
+requestAnimationFrame(draw);
