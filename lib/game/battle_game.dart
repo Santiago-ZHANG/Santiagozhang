@@ -6,6 +6,7 @@ import 'package:flame/particles.dart';
 import 'package:flutter/material.dart';
 import '../core/battle_system.dart';
 import '../models/card.dart';
+import 'effects.dart';
 
 /// Flame 战场游戏核心
 /// 负责渲染 3 线路战场、单位移动、攻击动画、特效粒子
@@ -123,6 +124,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
   }
 
   void _playDeployEffect(BattleEvent event) {
+    battleSounds.playDeploy();
     final sprite = _cardSprites[event.attackerId];
     if (sprite != null) {
       sprite.playDeployAnimation();
@@ -147,6 +149,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
   }
 
   void _playAttackAnimation(BattleEvent event) async {
+    battleSounds.playAttack();
     final attacker = _cardSprites[event.attackerId];
     if (attacker == null) return;
 
@@ -170,14 +173,21 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
         : const Color(0xFFFF5722);
 
     if (target != null) {
-      target.playHitEffect();
-      target.showDamageNumber(event.damage);
+      final isCrit = event.extra['isCrit'] == true;
+      target.playHitEffect(isCrit: isCrit);
+      target.showDamageNumber(event.damage, isCrit: isCrit);
       // 命中粒子
       _addParticleEffect(
         target.absolutePosition,
         particleColor,
-        _makeHitParticles(particleColor),
+        _makeHitParticles(particleColor, isCrit: isCrit),
       );
+      // 暴击特殊音效
+      if (isCrit) {
+        battleSounds.playCrit();
+      } else {
+        battleSounds.playHit();
+      }
     } else {
       // 直击基地：更强震动
       triggerShake(intensity: 18, duration: 0.45);
@@ -214,6 +224,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
   }
 
   void _playHealEffect(BattleEvent event) {
+    battleSounds.playHeal();
     // 治疗效果：在对应生命值条上方显示绿色向上粒子
     final healthBar = event.isPlayerAttacking
         ? _playerHealthBar
@@ -226,6 +237,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
   }
 
   void _playShieldEffect(BattleEvent event) {
+    battleSounds.playShield();
     // 护盾效果：在对应生命值条上方显示蓝色向上粒子
     final healthBar = event.isPlayerAttacking
         ? _playerHealthBar
@@ -237,6 +249,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
   }
 
   void _playDeathEffect(BattleEvent event) {
+    battleSounds.playDeath();
     final target = _cardSprites[event.targetId];
     if (target != null) {
       // 死亡飘散动画

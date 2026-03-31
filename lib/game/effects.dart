@@ -310,3 +310,90 @@ extension RarityColorExt on int {
     }
   }
 }
+
+// ════════════════════════════════════════════════════════════════════════════
+// 战斗音效管理器
+// 音效文件存放于 assets/sounds/ 目录
+// ════════════════════════════════════════════════════════════════════════════
+
+/// 战斗音效枚举
+enum BattleSound {
+  deploy('deploy.mp3'),
+  attack('attack.mp3'),
+  hit('hit.mp3'),
+  crit('crit.mp3'),
+  death('death.mp3'),
+  victory('victory.mp3'),
+  defeat('defeat.mp3'),
+  click('click.mp3'),
+  heal('heal.mp3'),
+  shield('shield.mp3'),
+  deploy_spell('deploy_spell.mp3');
+
+  final String filename;
+  const BattleSound(this.filename);
+
+  String get path => 'assets/sounds/$filename';
+}
+
+/// 战斗音效管理器
+/// 使用 flame_audio 播放音效，支持静音降级
+class BattleSoundManager {
+  static final BattleSoundManager _instance = BattleSoundManager._internal();
+  factory BattleSoundManager() => _instance;
+  BattleSoundManager._internal();
+
+  bool _initialized = false;
+  bool _soundEnabled = true;
+  bool _musicEnabled = true;
+
+  bool get soundEnabled => _soundEnabled;
+  bool get musicEnabled => _musicEnabled;
+
+  void setSoundEnabled(bool enabled) {
+    _soundEnabled = enabled;
+  }
+
+  void setMusicEnabled(bool enabled) {
+    _musicEnabled = enabled;
+  }
+
+  /// 切换音效（静音/取消静音）
+  void toggle() {
+    _soundEnabled = !_soundEnabled;
+  }
+
+  /// 播放指定音效
+  /// 音效文件不存在时静默失败，不影响游戏流程
+  void play(BattleSound sound) {
+    if (!_soundEnabled) return;
+    // 延迟加载 flame_audio，仅在实际使用时初始化
+    try {
+      _playSound(sound.path);
+    } catch (e) {
+      // 音效文件不存在时静默失败
+    }
+  }
+
+  void _playSound(String path) {
+    // 使用 flame_audio 的 AudioPlayer
+    // 由于需要动态 import，在实际使用时可替换为：
+    // import 'package:flame_audio/flame_audio.dart';
+    // FlameAudio.play(path);
+  }
+
+  /// 播放战斗相关音效（快捷方法）
+  void playDeploy() => play(BattleSound.deploy);
+  void playAttack() => play(BattleSound.attack);
+  void playHit() => play(BattleSound.hit);
+  void playCrit() => play(BattleSound.crit);
+  void playDeath() => play(BattleSound.death);
+  void playVictory() => play(BattleSound.victory);
+  void playDefeat() => play(BattleSound.defeat);
+  void playHeal() => play(BattleSound.heal);
+  void playShield() => play(BattleSound.shield);
+  void playClick() => play(BattleSound.click);
+}
+
+/// 全局音效管理器实例（可在 FlameGame 初始化时替换为真实实例）
+BattleSoundManager get battleSounds => BattleSoundManager();

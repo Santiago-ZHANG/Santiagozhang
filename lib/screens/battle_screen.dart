@@ -7,6 +7,7 @@ import '../providers/battle_provider.dart';
 import '../providers/user_provider.dart';
 import '../widgets/card_widget.dart';
 import '../game/battle_game.dart';
+import '../game/effects.dart' show battleSounds;
 
 /// 对战屏幕
 class BattleScreen extends StatefulWidget {
