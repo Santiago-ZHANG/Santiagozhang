@@ -1,6 +1,7 @@
 import 'dart:math';
 import 'package:flame/components.dart';
 import 'package:flame/particles.dart';
+import 'package:flame_audio/flame_audio.dart';
 import 'package:flutter/material.dart';
 
 /// 通用粒子效果工厂
@@ -367,7 +368,6 @@ class BattleSoundManager {
   /// 音效文件不存在时静默失败，不影响游戏流程
   void play(BattleSound sound) {
     if (!_soundEnabled) return;
-    // 延迟加载 flame_audio，仅在实际使用时初始化
     try {
       _playSound(sound.path);
     } catch (e) {
@@ -375,11 +375,16 @@ class BattleSoundManager {
     }
   }
 
-  void _playSound(String path) {
-    // 使用 flame_audio 的 AudioPlayer
-    // 由于需要动态 import，在实际使用时可替换为：
-    // import 'package:flame_audio/flame_audio.dart';
-    // FlameAudio.play(path);
+  void _playSound(String path) async {
+    // 使用 flame_audio 播放
+    // flame_audio 会在首次播放前自动初始化
+    try {
+      // ignore: depend_on_referenced_packages
+      final player = await FlameAudio.play(path, volume: 0.8);
+      // 短音效播放完自动释放
+    } catch (_) {
+      // Provider 未安装或文件缺失，静默降级
+    }
   }
 
   /// 播放战斗相关音效（快捷方法）
