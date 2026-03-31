@@ -53,6 +53,7 @@ class CardWidget extends StatelessWidget {
   final bool showSkills; // 是否显示技能
   final bool showDescription; // 是否显示描述
   final bool isSmall; // 小尺寸模式（用于手牌）
+  final bool hasAttacked; // 是否已攻击（暗淡效果）
 
   const CardWidget({
     super.key,
@@ -64,6 +65,7 @@ class CardWidget extends StatelessWidget {
     this.showSkills = false,
     this.showDescription = true,
     this.isSmall = false,
+    this.hasAttacked = false,
   });
 
   @override
@@ -77,8 +79,8 @@ class CardWidget extends StatelessWidget {
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(isSmall ? 8 : 12),
           border: Border.all(
-            color: isSelected 
-                ? Colors.yellow 
+            color: isSelected
+                ? Colors.yellow
                 : _getRarityColor(card.rarity),
             width: isSelected ? 3 : 2,
           ),
@@ -90,30 +92,59 @@ class CardWidget extends StatelessWidget {
             ),
           ],
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(isSmall ? 6 : 10),
-          child: Container(
-            width: isSmall ? 100 : 160,
-            height: isSmall ? 140 : 260,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                colors: [
-                  _getRarityColor(card.rarity).withOpacity(0.15),
-                  const Color(0xFF0D0D1A),
-                ],
+        child: Stack(
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(isSmall ? 6 : 10),
+              child: AnimatedOpacity(
+                duration: const Duration(milliseconds: 300),
+                opacity: hasAttacked ? 0.55 : 1.0,
+                child: Container(
+                  width: isSmall ? 100 : 160,
+                  height: isSmall ? 140 : 260,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        _getRarityColor(card.rarity).withOpacity(0.15),
+                        const Color(0xFF0D0D1A),
+                      ],
+                    ),
+                  ),
+                  child: Column(
+                    children: [
+                      _buildHeader(),
+                      if (!isSmall) _buildImage(),
+                      _buildStats(),
+                      if (showKeywords && !isSmall) _buildKeywords(),
+                    ],
+                  ),
+                ),
               ),
             ),
-            child: Column(
-              children: [
-                _buildHeader(),
-                if (!isSmall) _buildImage(),
-                _buildStats(),
-                if (showKeywords && !isSmall) _buildKeywords(),
-              ],
-            ),
-          ),
+            // 已攻击标记
+            if (hasAttacked)
+              Positioned(
+                top: 4,
+                right: 4,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
+                  decoration: BoxDecoration(
+                    color: Colors.black.withOpacity(0.6),
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: const Text(
+                    '已攻击',
+                    style: TextStyle(
+                      color: Colors.orange,
+                      fontSize: 8,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
