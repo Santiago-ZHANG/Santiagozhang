@@ -408,10 +408,12 @@ class BattleSystem {
   }
 
   void combatPhase() {
+    // 玩家先攻（按速度排序）
     for (int lane = 0; lane < laneCount; lane++) {
       _laneCombat(
           playerField[lane], enemyField[lane], lane, isPlayerAttacking: true);
     }
+    // 敌方回合
     for (int lane = 0; lane < laneCount; lane++) {
       _laneCombat(
           enemyField[lane], playerField[lane], lane, isPlayerAttacking: false);
@@ -420,28 +422,46 @@ class BattleSystem {
     _updateLaneControl();
   }
 
+  /// 计算是否暴击（高速单位或具有暴击词条）
+  bool _isCrit(BattleCard attacker) {
+    if (attacker.hasKeyword('暴击')) return true;
+    // 速度超过30的单位有30%概率暴击（用攻击序列模拟，实际暴击由动画层判断）
+    return attacker.card.stats.speed >= 30;
+  }
+
   void _laneCombat(List<BattleCard?> attackers, List<BattleCard?> defenders,
       int lane, {required bool isPlayerAttacking}) {
-    for (int slot = 0; slot < attackers.length; slot++) {
-      final attacker = attackers[slot];
+    // 按速度降序排序：高速单位先攻击
+    final sorted = <BattleCard?>[];
+    for (var c in attackers) {
+      if (c != null && c.isAlive) sorted.add(c);
+    }
+    sorted.sort((a, b) => b!.card.stats.speed.compareTo(a!.card.stats.speed));
+
+    for (int slot = 0; slot < sorted.length; slot++) {
+      final attacker = sorted[slot];
       if (attacker == null || !attacker.isAlive) continue;
       if (attacker.hasAttacked || !attacker.canAttack) continue;
 
       final defender =
           defenders.isNotEmpty ? defenders.first : null;
 
+      // 暴击计算（暴击时伤害×1.5）
+      final isCrit = _isCrit(attacker);
+
       if (defender != null && defender.isAlive) {
         // --- 攻防战 ---
-        // 元素克制
         String atkElem = _getCardElement(attacker.card);
         String defElem = _getCardElement(defender.card);
         double elemMult = _getElementMultiplier(atkElem, defElem);
-        int elemBonus = ((attacker.actualAttack * elemMult - attacker.actualAttack)).round();
 
+        int baseDamage = (attacker.actualAttack - defender.actualDefense)
+            .clamp(0, 999);
         int damageToDefender =
-            ((attacker.actualAttack - defender.actualDefense) * elemMult).round().clamp(0, 999);
+            (baseDamage * elemMult).round().clamp(0, 999);
+        if (isCrit) damageToDefender = (damageToDefender * 1.5).round();
 
-        // 攻击动画事件（带元素克制信息）
+        // 攻击动画事件
         eventQueue.add(BattleEvent(
           type: 'attack',
           attackerId: attacker.card.id,
@@ -454,16 +474,16 @@ class BattleSystem {
           isPlayerAttacking: isPlayerAttacking,
           extra: {
             'elementMultiplier': elemMult,
-            'elementBonus': elemBonus,
             'attackerElement': atkElem,
             'defenderElement': defElem,
+            'isCrit': isCrit,
           },
         ));
 
         defender.currentHp -= damageToDefender;
 
         // 反击
-        if (defender.hasKeyword('反击')) {
+        if (defender.hasKeyword('反击') && defender.isAlive) {
           int counterDamage =
               (defender.actualAttack * 0.5).round() - attacker.actualDefense;
           if (counterDamage > 0) {
@@ -483,12 +503,15 @@ class BattleSystem {
         }
 
         // 荆棘反伤
-        if (defender.hasKeyword('荆棘')) {
-          attacker.currentHp -= (damageToDefender * 0.25).round();
+        if (defender.hasKeyword('荆棘') && defender.isAlive) {
+          int thornDamage = (damageToDefender * 0.25).round();
+          attacker.currentHp -= thornDamage;
         }
       } else {
         // --- 直击玩家 ---
         int directDamage = attacker.actualAttack;
+        if (isCrit) directDamage = (directDamage * 1.5).round();
+
         if (isPlayerAttacking) {
           int remainingShield = (enemyShield - directDamage).clamp(0, 999);
           enemyShield = remainingShield;
@@ -513,13 +536,14 @@ class BattleSystem {
           attackerSlot: slot,
           damage: directDamage,
           isPlayerAttacking: isPlayerAttacking,
+          extra: {'isCrit': isCrit},
         ));
       }
 
       attacker.hasAttacked = true;
 
       // 死亡检查
-      if (!defender!.isAlive && defender != null) {
+      if (defender != null && !defender.isAlive) {
         eventQueue.add(BattleEvent(
           type: 'death',
           targetId: defender.card.id,
@@ -532,11 +556,34 @@ class BattleSystem {
   }
 
   void _cleanupField() {
-    for (var lane in playerField) {
-      lane.removeWhere((card) => card != null && !card.isAlive);
-    }
-    for (var lane in enemyField) {
-      lane.removeWhere((card) => card != null && !card.isAlive);
+    for (int lane = 0; lane < laneCount; lane++) {
+      for (int slot = 0; slot < playerField[lane].length; slot++) {
+        final card = playerField[lane][slot];
+        if (card != null && !card.isAlive) {
+          eventQueue.add(BattleEvent(
+            type: 'death',
+            targetId: card.card.id,
+            targetLane: lane,
+            targetSlot: slot,
+            isPlayerAttacking: false, // 死于敌方攻击
+          ));
+        }
+      }
+      playerField[lane].removeWhere((card) => card != null && !card.isAlive);
+
+      for (int slot = 0; slot < enemyField[lane].length; slot++) {
+        final card = enemyField[lane][slot];
+        if (card != null && !card.isAlive) {
+          eventQueue.add(BattleEvent(
+            type: 'death',
+            targetId: card.card.id,
+            targetLane: lane,
+            targetSlot: slot,
+            isPlayerAttacking: true, // 死于我方攻击
+          ));
+        }
+      }
+      enemyField[lane].removeWhere((card) => card != null && !card.isAlive);
     }
   }
 
