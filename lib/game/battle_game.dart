@@ -352,8 +352,10 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     }
 
     // 更新血量和法力
-    _playerHealthBar?.updateHp(battleSystem.playerHealth);
-    _enemyHealthBar?.updateHp(battleSystem.enemyHealth);
+    _playerHealthBar?.updateHp(battleSystem.playerHealth,
+        newShield: battleSystem.playerShield);
+    _enemyHealthBar?.updateHp(battleSystem.enemyHealth,
+        newShield: battleSystem.enemyShield);
     _manaDisplay?.updateMana(battleSystem.playerMana);
   }
 
@@ -1030,6 +1032,7 @@ class HealthBarComponent extends PositionComponent {
   int currentHp;
   final int maxHp;
   final bool isPlayer;
+  int shield = 0;
 
   // 平滑显示用
   double _displayHp;
@@ -1045,11 +1048,12 @@ class HealthBarComponent extends PositionComponent {
        _targetHp = currentHp.toDouble(),
        super(position: position, size: Vector2(150, 20));
 
-  void updateHp(int hp) {
+  void updateHp(int hp, {int? newShield}) {
     _targetHp = hp.toDouble();
     if (currentHp != hp) {
-      currentHp = hp; // 立即同步给外部逻辑用
+      currentHp = hp;
     }
+    if (newShield != null) shield = newShield;
   }
 
   @override
@@ -1079,6 +1083,18 @@ class HealthBarComponent extends PositionComponent {
             ? const Color(0xFFFF9800)
             : const Color(0xFFF44336);
 
+    // 护盾条（蓝色，叠加在HP条下方）
+    if (shield > 0) {
+      final shieldWidth = (shield / maxHp * size.x).clamp(0.0, size.x);
+      canvas.drawRRect(
+        RRect.fromRectAndRadius(
+          Rect.fromLTWH(0, 0, shieldWidth, size.y),
+          const Radius.circular(10),
+        ),
+        Paint()..color = const Color(0xFF2196F3).withAlpha(180),
+      );
+    }
+
     // 填充
     canvas.drawRRect(
       RRect.fromRectAndRadius(
@@ -1100,6 +1116,18 @@ class HealthBarComponent extends PositionComponent {
           ..color = Colors.red.withAlpha((pulse * 80).round())
           ..style = PaintingStyle.fill,
       );
+    }
+
+    // 护盾图标
+    if (shield > 0) {
+      final tp2 = TextPainter(
+        text: TextSpan(
+          text: '🛡$shield',
+          style: const TextStyle(fontSize: 9, color: Color(0xFF82B1FF)),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp2.paint(canvas, Offset(size.x - tp2.width - 4, 2));
     }
 
     final tp = TextPainter(
