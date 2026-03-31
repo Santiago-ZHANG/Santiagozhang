@@ -9,26 +9,50 @@ import '../widgets/card_widget.dart';
 import '../game/battle_game.dart';
 
 /// 对战屏幕
-class BattleScreen extends StatelessWidget {
+class BattleScreen extends StatefulWidget {
   final List<GameCard> playerDeck;
 
   const BattleScreen({super.key, required this.playerDeck});
 
   @override
+  State<BattleScreen> createState() => _BattleScreenState();
+}
+
+class _BattleScreenState extends State<BattleScreen> {
+  late BattleProvider _battleProvider;
+
+  @override
+  void initState() {
+    super.initState();
+    _battleProvider = BattleProvider();
+    _battleProvider.startBattle(widget.playerDeck);
+  }
+
+  void restartBattle() {
+    setState(() {
+      _battleProvider = BattleProvider();
+      _battleProvider.startBattle(widget.playerDeck);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) {
-        final provider = BattleProvider();
-        provider.startBattle(playerDeck);
-        return provider;
-      },
-      child: const _BattleScreenContent(),
+    return ChangeNotifierProvider.value(
+      value: _battleProvider,
+      child: _BattleScreenContent(
+        onRestart: () {
+          Navigator.pop(context); // 关闭结算弹窗
+          restartBattle(); // 重启战斗
+        },
+      ),
     );
   }
 }
 
 class _BattleScreenContent extends StatelessWidget {
-  const _BattleScreenContent();
+  final VoidCallback? onRestart;
+
+  const _BattleScreenContent({this.onRestart});
 
   @override
   Widget build(BuildContext context) {
@@ -477,14 +501,16 @@ class _BattleScreenContent extends StatelessWidget {
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => _BattleResultDialog(result: result),
+      builder: (ctx) => _BattleResultDialog(result: result, onRestart: onRestart),
     );
   }
 }
 
 class _BattleResultDialog extends StatefulWidget {
   final BattleResult result;
-  const _BattleResultDialog({required this.result});
+  final VoidCallback? onRestart;
+
+  const _BattleResultDialog({required this.result, this.onRestart});
 
   @override
   State<_BattleResultDialog> createState() => _BattleResultDialogState();
@@ -601,8 +627,9 @@ class _BattleResultDialogState extends State<_BattleResultDialog>
                         Expanded(
                           child: OutlinedButton(
                             onPressed: () {
-                              Navigator.pop(context);
-                              Navigator.pop(context);
+                              // 关闭结算弹窗，返回主页
+                              Navigator.pop(context); // 结算弹窗
+                              Navigator.pop(context); // 对战界面
                             },
                             style: OutlinedButton.styleFrom(
                               foregroundColor: Colors.white54,
@@ -617,7 +644,7 @@ class _BattleResultDialogState extends State<_BattleResultDialog>
                           child: ElevatedButton(
                             onPressed: () {
                               Navigator.pop(context);
-                              // 重新开始
+                              onRestart?.call();
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: winColor.withOpacity(0.8),

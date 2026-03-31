@@ -228,19 +228,105 @@ class ShopScreen extends StatelessWidget {
   void _buyPackage(BuildContext context, int price, int credits) async {
     final userService = Provider.of<UserService>(context, listen: false);
 
-    // Demo: just show success
-    // In real app, integrate payment SDK
+    // 真实 IAP 集成占位（这里做金币购买演示）
+    // 后续接入：Flutter InAppPurchase 或 支付宝/微信 SDK
     if (credits > 0) {
-      await userService.addCardCredits(credits);
-    }
+      // 金币不足时提示
+      if (userService.coins < price) {
+        _showShopDialog(
+          context,
+          title: '💰 金币不足',
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                '需要 $price 金币，你当前只有 ${userService.coins} 金币',
+                style: const TextStyle(color: Colors.white70),
+              ),
+              const SizedBox(height: 16),
+              const Text(
+                '💡 提示：完成故事关卡可获得金币奖励',
+                style: TextStyle(color: Colors.amber, fontSize: 13),
+              ),
+            ],
+          ),
+          actionLabel: '去充值',
+          actionColor: Colors.amber,
+          onAction: () {
+            Navigator.pop(context);
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('充值功能即将上线，敬请期待！'),
+                backgroundColor: Colors.orange,
+              ),
+            );
+          },
+        );
+        return;
+      }
 
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text('购买成功！+$credits 次'),
-          backgroundColor: Colors.green,
-        ),
-      );
+      // 扣金币，加次数
+      await userService.spendCoins(price);
+      await userService.addCardCredits(credits);
+
+      if (context.mounted) {
+        _showShopDialog(
+          context,
+          title: '🎉 购买成功',
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Icon(Icons.check_circle, color: Colors.green, size: 48),
+              const SizedBox(height: 12),
+              Text(
+                '+$credits 次制作次数',
+                style: const TextStyle(
+                  color: Colors.green,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '剩余金币: ${userService.coins}',
+                style: const TextStyle(color: Colors.white54),
+              ),
+            ],
+          ),
+          actionLabel: '太好了',
+          actionColor: Colors.green,
+          onAction: () => Navigator.pop(context),
+        );
+      }
     }
+  }
+
+  void _showShopDialog(
+    BuildContext context, {
+    required String title,
+    required Widget content,
+    required String actionLabel,
+    required Color actionColor,
+    required VoidCallback onAction,
+  }) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A2E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text(
+          title,
+          style: const TextStyle(color: Colors.white),
+        ),
+        content: content,
+        actions: [
+          TextButton(
+            onPressed: onAction,
+            child: Text(actionLabel,
+                style: TextStyle(color: actionColor, fontWeight: FontWeight.bold)),
+          ),
+        ],
+      ),
+    );
   }
 }

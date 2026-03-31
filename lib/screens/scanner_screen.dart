@@ -10,6 +10,7 @@ import '../models/card.dart';
 import '../providers/card_collection.dart';
 import '../providers/user_provider.dart';
 import '../services/image_analysis_service.dart';
+import '../widgets/card_widget.dart';
 
 /// 龙珠 Scouter 扫描仪界面
 class ScannerScreen extends StatefulWidget {
@@ -176,7 +177,10 @@ class _ScannerScreenState extends State<ScannerScreen>
     // 保存到收藏
     collection.addCard(card);
 
-    _showSuccess('卡牌「${card.name}」已生成！');
+    // 显示卡牌预览弹窗
+    if (mounted) {
+      _showCardPreviewDialog(context, card);
+    }
 
     setState(() {
       _isScanning = false;
@@ -184,6 +188,139 @@ class _ScannerScreenState extends State<ScannerScreen>
       _scanProgress = 0.0;
       _detectedFeatures = null;
     });
+  }
+
+  void _showCardPreviewDialog(BuildContext context, GameCard card) {
+    showDialog(
+      context: context,
+      barrierColor: Colors.black87,
+      builder: (ctx) => Dialog(
+        backgroundColor: const Color(0xFF1A1A2E),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 标题
+              Row(
+                children: [
+                  const Icon(Icons.auto_awesome, color: Colors.amber, size: 24),
+                  const SizedBox(width: 8),
+                  const Text(
+                    '卡牌生成成功！',
+                    style: TextStyle(
+                      color: Colors.amber,
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              // 卡牌预览
+              CardWidget(
+                card: card,
+                showKeywords: true,
+                showDescription: true,
+              ),
+              const SizedBox(height: 16),
+              // 稀有度说明
+              _RarityBanner(rarity: card.rarity),
+              const SizedBox(height: 16),
+              // 操作按钮
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        // 继续扫描
+                        setState(() {
+                          _scanComplete = false;
+                          _scanProgress = 0.0;
+                          _detectedFeatures = null;
+                        });
+                      },
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.white54,
+                        side: const BorderSide(color: Colors.white24),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      child: const Text('继续扫描'),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () {
+                        Navigator.pop(ctx);
+                        Navigator.pop(context);
+                      },
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: Colors.amber,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                      ),
+                      child: const Text('前往收藏',
+                          style: TextStyle(color: Colors.black)),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _RarityBanner extends StatelessWidget {
+  final CardRarity rarity;
+
+  const _RarityBanner({required this.rarity});
+
+  @override
+  Widget build(BuildContext context) {
+    Color color;
+    String label;
+    switch (rarity) {
+      case CardRarity.n:
+        color = Colors.grey;
+        label = '普通';
+      case CardRarity.r:
+        color = Colors.blue;
+        label = '稀有';
+      case CardRarity.sr:
+        color = Colors.purple;
+        label = '超稀有';
+      case CardRarity.ssr:
+        color = Colors.orange;
+        label = '典藏';
+      case CardRarity.ur:
+        color = const Color(0xFFFFD700);
+        label = '限定';
+    }
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      decoration: BoxDecoration(
+        color: color.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: color),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.stars, color: color, size: 16),
+          const SizedBox(width: 6),
+          Text(
+            label,
+            style: TextStyle(color: color, fontWeight: FontWeight.bold),
+          ),
+        ],
+      ),
+    );
   }
 
   String _buildCardName(ImageFeatures features) {
