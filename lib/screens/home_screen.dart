@@ -18,6 +18,7 @@ import 'card_detail_screen.dart';
 import 'daily_challenge_screen.dart';
 import 'story_screen.dart';
 import 'achievement_screen.dart';
+import 'match_history_screen.dart';
 
 /// 主页 - 游戏入口
 class HomeScreen extends StatefulWidget {
@@ -904,8 +905,9 @@ class _ProfileScreen extends StatelessWidget {
               // 菜单项
               _buildMenuItem(Icons.style, '我的收藏', '共 ${Provider.of<CardCollection>(context).totalCards} 张卡牌'),
               _buildAchievementMenuItem(context),
+              _buildMatchHistoryMenuItem(context),
               _buildMenuItem(Icons.emoji_events, '排行榜', '查看全服排名'),
-              _buildMenuItem(Icons.history, '对局记录', '查看历史战绩'),
+              _buildMatchHistoryMenuItem(context),
               _buildMenuItem(Icons.settings, '设置', '游戏偏好设置'),
             ],
           ),
@@ -995,6 +997,68 @@ class _ProfileScreen extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 8),
+                const Icon(Icons.chevron_right, color: Colors.white30),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildMatchHistoryMenuItem(BuildContext context) {
+    return Consumer<UserProvider>(
+      builder: (context, userProvider, _) {
+        final history = userProvider.matchHistory;
+        final wins = history.where((r) => r.isWin).length;
+        final total = history.length;
+
+        return InkWell(
+          onTap: () {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) => MatchHistoryScreen(records: history),
+              ),
+            );
+          },
+          borderRadius: BorderRadius.circular(16),
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 4),
+            child: Row(
+              children: [
+                Container(
+                  width: 48,
+                  height: 48,
+                  decoration: BoxDecoration(
+                    color: Colors.blue.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(Icons.history, color: Colors.blue, size: 24),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        '📜 对局记录',
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 16,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        total == 0
+                            ? '暂无记录'
+                            : '$total场 · 胜率${(wins / total * 100).toStringAsFixed(0)}%',
+                        style: const TextStyle(color: Colors.white54, fontSize: 12),
+                      ),
+                    ],
+                  ),
+                ),
                 const Icon(Icons.chevron_right, color: Colors.white30),
               ],
             ),

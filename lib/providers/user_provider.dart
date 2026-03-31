@@ -3,6 +3,43 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/user.dart';
 
+/// 对战记录条目
+class MatchRecord {
+  final DateTime timestamp;
+  final bool isWin;
+  final int playerHealth;
+  final int enemyHealth;
+  final int turns;
+  final int cardsPlayed;
+
+  MatchRecord({
+    required this.timestamp,
+    required this.isWin,
+    required this.playerHealth,
+    required this.enemyHealth,
+    required this.turns,
+    required this.cardsPlayed,
+  });
+
+  Map<String, dynamic> toJson() => {
+    'timestamp': timestamp.toIso8601String(),
+    'isWin': isWin,
+    'playerHealth': playerHealth,
+    'enemyHealth': enemyHealth,
+    'turns': turns,
+    'cardsPlayed': cardsPlayed,
+  };
+
+  factory MatchRecord.fromJson(Map<String, dynamic> json) => MatchRecord(
+    timestamp: DateTime.parse(json['timestamp'] as String),
+    isWin: json['isWin'] as bool,
+    playerHealth: json['playerHealth'] as int,
+    enemyHealth: json['enemyHealth'] as int,
+    turns: json['turns'] as int,
+    cardsPlayed: json['cardsPlayed'] as int,
+  );
+}
+
 /// 用户 Provider - 管理用户数据、金币、段位
 class UserProvider extends ChangeNotifier {
   static const String _userKey = 'card_realm_user';
@@ -21,8 +58,60 @@ class UserProvider extends ChangeNotifier {
   int get totalWins => _user?.totalWins ?? 0;
   int get totalLosses => _user?.totalLosses ?? 0;
 
+  // ─── 对战记录 ──────────────────────────────────────────────────────────────
+  static const int _maxHistory = 30;
+  List<MatchRecord> _matchHistory = [];
+  List<MatchRecord> get matchHistory => List.unmodifiable(_matchHistory);
+
+  Future<void> recordMatch({
+    required bool isWin,
+    required int playerHealth,
+    required int enemyHealth,
+    required int turns,
+    required int cardsPlayed,
+  }) async {
+    _matchHistory.insert(
+      0,
+      MatchRecord(
+        timestamp: DateTime.now(),
+        isWin: isWin,
+        playerHealth: playerHealth,
+        enemyHealth: enemyHealth,
+        turns: turns,
+        cardsPlayed: cardsPlayed,
+      ),
+    );
+    if (_matchHistory.length > _maxHistory) {
+      _matchHistory.removeLast();
+    }
+    await _saveMatchHistory();
+    notifyListeners();
+  }
+
+  Future<void> _saveMatchHistory() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final data = _matchHistory.map((r) => r.toJson()).toList();
+      await prefs.setString('card_realm_match_history', jsonEncode(data));
+    } catch (_) {}
+  }
+
+  Future<void> _loadMatchHistory() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final data = prefs.getString('card_realm_match_history');
+      if (data != null) {
+        final list = jsonDecode(data) as List;
+        _matchHistory = list
+            .map((e) => MatchRecord.fromJson(e as Map<String, dynamic>))
+            .toList();
+      }
+    } catch (_) {}
+  }
+
   UserProvider() {
     _loadUser();
+    _loadMatchHistory();
   }
 
   Future<void> _loadUser() async {

@@ -508,6 +508,9 @@ class _BattleScreenContent extends StatelessWidget {
 
     // 触发成就检查
     _checkBattleAchievements(result, context);
+
+    // 记录到历史
+    _recordMatch(result, context);
   }
 
   void _checkBattleAchievements(BattleResult result, BuildContext context) {
@@ -535,6 +538,26 @@ class _BattleScreenContent extends StatelessWidget {
       }
     } catch (_) {
       // AchievementManager not available - ignore
+    }
+  }
+
+  void _recordMatch(BattleResult result, BuildContext context) {
+    try {
+      final userProvider =
+          Provider.of<UserProvider>(context, listen: false);
+      final battleProvider =
+          Provider.of<BattleProvider>(context, listen: false);
+
+      final state = battleProvider.state;
+      userProvider.recordMatch(
+        isWin: result == BattleResult.playerWin,
+        playerHealth: state?.playerHealth ?? 0,
+        enemyHealth: state?.enemyHealth ?? 0,
+        turns: state?.turnCount ?? 0,
+        cardsPlayed: state?.playerHand.length ?? 0,
+      );
+    } catch (_) {
+      // Not available - ignore
     }
   }
 }
