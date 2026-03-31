@@ -1,1030 +1,809 @@
 <!DOCTYPE html>
-<html lang="zh">
+<html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>卡灵战境 · 战场演示</title>
+<title>Card Realm · Battle Demo</title>
 <style>
 * { margin: 0; padding: 0; box-sizing: border-box; }
 body {
-  background: #1C1C2E;
-  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
-  color: white;
+  background: #07070F;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", sans-serif;
+  color: #E0E0E0;
   overflow: hidden;
+  user-select: none;
   display: flex;
   flex-direction: column;
-  align-items: center;
   height: 100vh;
 }
-canvas {
-  display: block;
-  image-rendering: pixelated;
+
+#hud {
+  position: fixed; top: 0; left: 0; right: 0;
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 20px;
+  background: linear-gradient(to bottom, rgba(7,7,15,0.98) 0%, transparent 100%);
+  z-index: 10; pointer-events: none;
 }
-.panel {
-  position: absolute;
-  bottom: 20px;
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-  justify-content: center;
+.hud-side { display: flex; align-items: center; gap: 20px; }
+.hud-box { min-width: 110px; }
+.hud-lbl { font-size: 9px; letter-spacing: 2px; color: rgba(255,255,255,0.35); text-transform: uppercase; margin-bottom: 3px; }
+.hud-num { font-size: 22px; font-weight: 800; letter-spacing: 1px; }
+.hp-bar { width: 120px; height: 7px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; margin-top: 4px; }
+.hp-fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+.hp-fill.enemy { background: linear-gradient(90deg,#FF5252,#FF8A80); }
+.hp-fill.player { background: linear-gradient(90deg,#4CAF50,#81C784); }
+.mana-row { display: flex; gap: 3px; margin-top: 4px; }
+.mana-gem { width: 10px; height: 10px; border-radius: 50%; background: rgba(33,150,243,0.1); border: 1px solid rgba(33,150,243,0.25); }
+.mana-gem.on { background: #2196F3; border-color: #90CAF9; box-shadow: 0 0 6px rgba(33,150,243,0.8); }
+#logo { font-size: 10px; letter-spacing: 5px; color: rgba(108,99,255,0.6); text-transform: uppercase; }
+
+canvas { display: block; }
+
+#panel {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  padding: 12px 20px 16px;
+  background: linear-gradient(to top, rgba(7,7,15,0.97) 0%, transparent 100%);
   z-index: 10;
 }
-button {
-  padding: 10px 20px;
-  border: 2px solid #6C63FF;
-  background: rgba(108,99,255,0.15);
-  color: #A09BFF;
-  border-radius: 25px;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-weight: bold;
-  min-width: 120px;
+.panel-tit { text-align: center; font-size: 9px; letter-spacing: 3px; color: rgba(255,255,255,0.22); text-transform: uppercase; margin-bottom: 9px; }
+.btn-row { display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; }
+.gbtn {
+  padding: 7px 15px; border-radius: 18px;
+  font-size: 12px; font-weight: 600;
+  cursor: pointer; border: 1.5px solid transparent;
+  transition: all 0.15s ease; white-space: nowrap; font-family: inherit;
 }
-button:hover { background: rgba(108,99,255,0.35); transform: translateY(-2px); }
-button:active { transform: translateY(0); }
-button.active { background: #6C63FF; color: white; border-color: #6C63FF; }
-.info {
-  position: absolute;
-  top: 14px;
-  left: 14px;
-  font-size: 12px;
-  color: rgba(255,255,255,0.4);
-  pointer-events: none;
-  line-height: 1.8;
+.gbtn:hover { transform: translateY(-2px); filter: brightness(1.15); }
+.gbtn:active { transform: translateY(0); filter: brightness(0.92); }
+.b-deploy  { background: linear-gradient(135deg,#6C63FF,#9C27B0); color:#fff; border-color:rgba(255,255,255,0.2); }
+.b-attack  { background: linear-gradient(135deg,#E53935,#FF5252); color:#fff; border-color:rgba(255,255,255,0.2); }
+.b-crit    { background: linear-gradient(135deg,#FF1744,#FF6D00); color:#fff; border-color:rgba(255,255,255,0.2); }
+.b-heal    { background: linear-gradient(135deg,#00C853,#69F0AE); color:#1B5E20; border-color:rgba(255,255,255,0.2); }
+.b-shield  { background: linear-gradient(135deg,#1565C0,#42A5F5); color:#fff; border-color:rgba(255,255,255,0.2); }
+.b-death   { background: linear-gradient(135deg,#37474F,#546E7A); color:#B0BEC5; border-color:rgba(255,255,255,0.12); }
+.b-victory { background: linear-gradient(135deg,#FFD700,#FFA000); color:#3E2723; border-color:rgba(255,255,255,0.2); font-size:13px; padding:9px 22px; }
+.b-battle  { background: linear-gradient(135deg,#00BCD4,#00E5FF); color:#004D40; border-color:rgba(255,255,255,0.2); font-size:13px; padding:9px 26px; }
+
+#banner {
+  position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%);
+  font-size: 24px; font-weight: 900; letter-spacing: 5px;
+  color: white; text-shadow: 0 0 30px currentColor, 0 2px 8px rgba(0,0,0,0.9);
+  pointer-events: none; z-index: 20; opacity: 0; transition: opacity 0.3s;
 }
-.info b { color: #FFD700; }
-.badge {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 6px;
-  font-size: 11px;
-  margin: 2px;
+#banner.show { opacity: 1; }
+
+#overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0); display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  z-index: 30; pointer-events: none; transition: background 0.5s;
 }
-.badge-ur { background: rgba(255,215,0,0.3); color: #FFD700; border: 1px solid #FFD700; }
-.badge-ssr { background: rgba(255,152,0,0.3); color: #FF9800; border: 1px solid #FF9800; }
-.badge-sr { background: rgba(156,39,176,0.3); color: #CE93D8; border: 1px solid #CE93D8; }
-.badge-r { background: rgba(33,150,243,0.3); color: #90CAF9; border: 1px solid #90CAF9; }
-.badge-n { background: rgba(158,158,158,0.3); color: #BDBDBD; border: 1px solid #BDBDBD; }
+#overlay.on { background: rgba(0,0,0,0.72); pointer-events: all; }
+.res-icon { font-size: 64px; margin-bottom: 14px; }
+.res-title { font-size: 38px; font-weight: 900; letter-spacing: 6px; margin-bottom: 8px; }
+.res-sub { font-size: 14px; opacity: 0.5; margin-bottom: 26px; }
+.res-btn { padding: 11px 34px; border-radius: 26px; font-size: 14px; font-weight: 700; border: none; cursor: pointer; font-family: inherit; transition: transform 0.2s, filter 0.2s; }
+.res-btn:hover { transform: scale(1.06); filter: brightness(1.1); }
+.res-btn.win { background: linear-gradient(135deg,#FFD700,#FFA000); color:#3E2723; }
+.res-btn.lose { background: linear-gradient(135deg,#607D8B,#78909C); color:#fff; }
 </style>
 </head>
 <body>
+
+<div id="hud">
+  <div class="hud-side">
+    <div class="hud-box">
+      <div class="hud-lbl">Enemy HP</div>
+      <div class="hud-num" id="eHp" style="color:#FF5252;">25</div>
+      <div class="hp-bar"><div class="hp-fill enemy" id="eBar" style="width:83%"></div></div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-lbl">Enemy Mana</div>
+      <div class="mana-row" id="eMana"></div>
+    </div>
+  </div>
+  <div id="logo">Card Realm · Battle Demo</div>
+  <div class="hud-side">
+    <div class="hud-box">
+      <div class="hud-lbl">Your Mana</div>
+      <div class="mana-row" id="pMana"></div>
+    </div>
+    <div class="hud-box">
+      <div class="hud-lbl">Your HP</div>
+      <div class="hud-num" id="pHp" style="color:#4CAF50;">22</div>
+      <div class="hp-bar"><div class="hp-fill player" id="pBar" style="width:73%"></div></div>
+    </div>
+  </div>
+</div>
+
+<div id="banner"></div>
+
+<div id="overlay">
+  <div class="res-icon" id="rIco"></div>
+  <div class="res-title" id="rTit"></div>
+  <div class="res-sub"   id="rSub"></div>
+  <button class="res-btn" id="rBtn"></button>
+</div>
+
+<div id="panel">
+  <div class="panel-tit">Battle Effects</div>
+  <div class="btn-row">
+    <button class="gbtn b-deploy"  onclick="demo('deploy')">Deploy</button>
+    <button class="gbtn b-attack"  onclick="demo('attack')">Attack</button>
+    <button class="gbtn b-crit"    onclick="demo('crit')">Critical</button>
+    <button class="gbtn b-heal"    onclick="demo('heal')">Heal</button>
+    <button class="gbtn b-shield"  onclick="demo('shield')">Shield</button>
+    <button class="gbtn b-death"   onclick="demo('death')">Death</button>
+    <button class="gbtn b-victory" onclick="demo('victory')">Victory</button>
+  </div>
+  <div class="btn-row" style="margin-top:8px">
+    <button class="gbtn b-battle" onclick="runBattle()">Full Battle</button>
+  </div>
+</div>
+
 <canvas id="c"></canvas>
-<div class="info" id="info">
-  🎮 卡灵战境 · 战场演示 v1.0<br>
-  ⚔️ <b>15,454</b> 行 Dart 代码 · <b>38</b> 个源文件<br>
-  ✅ Flame 动画系统 · ✅ 粒子特效 · ✅ 暴击系统<br>
-  ✅ 屏幕震动 · ✅ 呼吸动画 · ✅ 战斗日志<br>
-  ✅ 成就系统 · ✅ 新手引导 · ✅ 音效框架<br>
-  <span class="badge badge-ur">UR</span>
-  <span class="badge badge-ssr">SSR</span>
-  <span class="badge badge-sr">SR</span>
-  <span class="badge badge-r">R</span>
-  <span class="badge badge-n">N</span>
-</div>
-<div class="panel" id="panel">
-  <button onclick="play('deploy')">✨ 部署卡牌</button>
-  <button onclick="play('attack')">⚔️ 发起攻击</button>
-  <button onclick="play('crit')">💥 暴击攻击</button>
-  <button onclick="play('heal')">💚 治疗效果</button>
-  <button onclick="play('shield')">🛡️ 护盾获得</button>
-  <button onclick="play('death')">💀 卡牌死亡</button>
-  <button onclick="play('victory')">🏆 胜利结算</button>
-  <button onclick="play('battle')">⚔️ 完整战斗演示</button>
-</div>
 
 <script>
-// ═══════════════════════════════════════════════════════════════════════════
-//  卡灵战境 · 纯 Canvas 战场演示
-// ═══════════════════════════════════════════════════════════════════════════
-const canvas = document.getElementById('c');
-const ctx = canvas.getContext('2d');
-const W = canvas.width = window.innerWidth;
-const H = canvas.height = window.innerHeight - 80;
+(function() {
+  'use strict';
 
-// ─── 工具函数 ─────────────────────────────────────────────────────────────
-const lerp = (a, b, t) => a + (b - a) * t;
-const easeOut = t => 1 - (1 - t) ** 2;
-const easeOutBack = t => {
-  const c1 = 1.70158, c3 = c1 + 1;
-  return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2;
-};
-const rand = (min, max) => Math.random() * (max - min) + min;
-const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  // ── Canvas setup ──────────────────────────────────────────────────
+  var canvas = document.getElementById('c');
+  var ctx    = canvas.getContext('2d');
 
-// ─── 颜色 ─────────────────────────────────────────────────────────────────
-const RARITY_COLORS = {
-  n:  '#9E9E9E', r: '#2196F3', sr: '#9C27B0',
-  ssr: '#FF9800', ur: '#FFD700'
-};
+  function W() { return canvas.width; }
+  function H() { return canvas.height; }
 
-// ─── 粒子系统 ─────────────────────────────────────────────────────────────
-const particles = [];
-const damageTexts = [];
+  function resize() {
+    canvas.width  = window.innerWidth;
+    canvas.height = window.innerHeight - 124;
+    buildStars();
+    if (typeof relayout === 'function' && cards.length) relayout();
+  }
+  window.addEventListener('resize', resize);
 
-class Particle {
-  constructor(x, y, cfg = {}) {
+  // ── Helpers ───────────────────────────────────────────────────────
+  var PI   = Math.PI;
+  var rand = function(a, b) { return a + Math.random() * (b - a); };
+  var clamp = function(v, a, b) { return Math.max(a, Math.min(b, v)); };
+  var lerp  = function(a, b, t) { return a + (b - a) * t; };
+  var eOut  = function(t) { return 1 - Math.pow(1 - t, 2); };
+  var eIn   = function(t) { return t * t; };
+
+  // ── Palette ───────────────────────────────────────────────────────
+  var RARITY = {
+    n:  '#9E9E9E',
+    r:  '#1E88E5',
+    sr: '#AB47BC',
+    ssr:'#FB8C00',
+    ur: '#FFD700',
+  };
+
+  // ── Stars ─────────────────────────────────────────────────────────
+  var stars = [];
+  function buildStars() {
+    stars = [];
+    for (var i = 0; i < 90; i++) {
+      stars.push({ x: rand(0, W()), y: rand(0, H()), s: rand(0.3, 1.7), v: rand(3, 15), p: rand(0, PI * 2) });
+    }
+  }
+
+  // ── Particles ─────────────────────────────────────────────────────
+  var parts = [];
+
+  function P(x, y, cfg) {
+    cfg = cfg || {};
     this.x = x; this.y = y;
-    this.vx = cfg.vx ?? rand(-100, 100);
-    this.vy = cfg.vy ?? rand(-150, -50);
-    this.size = cfg.size ?? rand(3, 7);
-    this.life = cfg.life ?? 0.6;
+    var ang = cfg.angle != null ? cfg.angle : rand(0, PI * 2);
+    var spd = cfg.spd    != null ? cfg.spd    : rand(60, 230);
+    this.vx = Math.cos(ang) * spd;
+    this.vy = Math.sin(ang) * spd;
+    this.sz  = cfg.sz  != null ? cfg.sz  : rand(2.5, 7.5);
+    this.lf  = cfg.lf  != null ? cfg.lf  : rand(0.3, 0.88);
     this.age = 0;
-    this.color = cfg.color ?? '#FFD700';
-    this.gravity = cfg.gravity ?? 200;
-    this.shrink = cfg.shrink ?? true;
+    this.grav = cfg.grav != null ? cfg.grav : 170;
+    this.shrink = cfg.shrink !== false;
+    this.glow   = cfg.glow === true;
+    var cs = cfg.cs || ['#fff'];
+    this.cs = cs; this.col = cs[0];
+    this.r  = rand(0, PI * 2);
+    this.rs = rand(-4, 4);
   }
-  update(dt) {
+  P.prototype.tick = function(dt) {
     this.age += dt;
-    this.vy += this.gravity * dt;
-    this.x += this.vx * dt;
-    this.y += this.vy * dt;
-    this.life -= dt;
-  }
-  draw() {
-    const t = this.age / (this.age + this.life);
-    ctx.globalAlpha = clamp(1 - t, 0, 1);
-    ctx.fillStyle = this.color;
-    ctx.shadowBlur = 8;
-    ctx.shadowColor = this.color;
-    ctx.beginPath();
-    ctx.arc(this.x, this.y, this.size * (this.shrink ? 1 - t * 0.5 : 1), 0, Math.PI * 2);
-    ctx.fill();
-    ctx.shadowBlur = 0;
-    ctx.globalAlpha = 1;
-  }
-  get dead() { return this.life <= 0; }
-}
-
-class DamageText {
-  constructor(x, y, text, color = '#FF5252', isCrit = false) {
-    this.x = x; this.y = y; this.text = text;
-    this.color = color; this.isCrit = isCrit;
-    this.age = 0; this.duration = 1.1;
-    this.startY = y;
-  }
-  update(dt) {
-    this.age += dt;
-    this.y = this.startY - this.age * 35;
-  }
-  draw() {
-    const t = this.age / this.duration;
-    const opacity = clamp(1 - t * 0.8, 0, 1);
-    let scale = this.isCrit ? (t < 0.25 ? 1 + 0.6 * (1 - t / 0.25) : 1) : 1;
+    this.vy  += this.grav * dt;
+    this.vx  *= 0.985;
+    this.x   += this.vx * dt;
+    this.y   += this.vy * dt;
+    this.r   += this.rs * dt;
+    this.lf  -= dt;
+    if (this.age > 0.05 && this.cs.length > 1) {
+      var t   = Math.min(this.age / 0.35, 1);
+      var idx = Math.min(Math.floor(t * this.cs.length), this.cs.length - 1);
+      this.col = this.cs[idx];
+    }
+  };
+  P.prototype.draw = function() {
+    if (this.lf <= 0) return;
+    var t  = this.age / (this.age + this.lf);
+    var al = clamp(1 - t, 0, 1);
+    var sz = this.shrink ? this.sz * (1 - t * 0.65) : this.sz;
     ctx.save();
+    ctx.globalAlpha = al;
     ctx.translate(this.x, this.y);
-    ctx.scale(scale, scale);
-    ctx.globalAlpha = opacity;
-    ctx.font = `bold ${this.isCrit ? 26 : 18}px sans-serif`;
-    ctx.textAlign = 'center';
-    ctx.strokeStyle = 'rgba(0,0,0,0.8)';
-    ctx.lineWidth = 4;
-    ctx.strokeText(this.text, 0, 0);
-    ctx.fillStyle = this.color;
-    ctx.fillText(this.text, 0, 0);
-    ctx.globalAlpha = 1;
+    ctx.rotate(this.r);
+    if (this.glow) { ctx.shadowBlur = 10; ctx.shadowColor = this.col; }
+    ctx.fillStyle = this.col;
+    ctx.fillRect(-sz * 0.5, -sz * 0.5, sz, sz);
     ctx.restore();
-  }
-  get dead() { return this.age >= this.duration; }
-}
+  };
+  Object.defineProperty(P.prototype, 'dead', { get: function() { return this.lf <= 0; } });
 
-// ─── 卡牌精灵 ─────────────────────────────────────────────────────────────
-class Card {
-  constructor(x, y, name, rarity, hp, atk, isPlayer = true) {
-    this.x = x; this.y = y;
-    this.name = name; this.rarity = rarity;
-    this.hp = hp; this.atk = atk;
-    this.maxHp = hp;
-    this.isPlayer = isPlayer;
-    this.scale = 1;
-    this.targetScale = 1;
-    this.rotation = 0;
-    this.alpha = 1;
-    this.breath = 0;
-    this.flash = 0;
-    this.flashCrit = false;
-    this.attacked = false;
-    this.buffAtk = 0;
-    this.buffDef = 0;
-    this.buffHp = 0;
-    this._homeX = x; this._homeY = y;
-    this._atkStartX = x; this._atkStartY = y;
-    this._atkTargetX = x; this._atkTargetY = y;
-    this._atkPhase = 'idle'; // idle, forward, backward
-    this._atkTime = 0;
-    this._deathPhase = 'alive'; // alive, dying, dead
-    this._deathTime = 0;
-    this._w = 80; this._h = 110;
-  }
-  get centerX() { return this.x + this._w / 2; }
-  get centerY() { return this.y + this._h / 2; }
-
-  deploy() {
-    this.scale = 0.3;
-    this._deploying = true;
-    this._deployTime = 0;
-  }
-
-  attack(targetX, targetY) {
-    this._atkPhase = 'forward';
-    this._atkTime = 0;
-    this._atkStartX = this.x;
-    this._atkStartY = this.y;
-    this._atkTargetX = targetX - this._w / 2;
-    this._atkTargetY = targetY - this._h / 2 - 25;
-  }
-
-  hit(isCrit = false) {
-    this.flash = 0.22;
-    this.flashCrit = isCrit;
-  }
-
-  die() {
-    this._deathPhase = 'dying';
-    this._deathTime = 0;
-  }
-
-  update(dt) {
-    this.breath += dt * 2.5;
-    if (this.flash > 0) this.flash -= dt;
-
-    // 部署动画
-    if (this._deploying) {
-      this._deployTime += dt;
-      const t = clamp(this._deployTime / 0.35, 0, 1);
-      this.scale = t < 0.65
-        ? lerp(0.3, 1.1, t / 0.65)
-        : lerp(1.1, 1.0, (t - 0.65) / 0.35);
-      if (t >= 1) { this.scale = 1; this._deploying = false; }
-    }
-
-    // 攻击动画
-    if (this._atkPhase === 'forward') {
-      this._atkTime += dt;
-      const t = clamp(this._atkTime / 0.18, 0, 1);
-      const ease = easeOut(t);
-      this.x = lerp(this._atkStartX, this._atkTargetX, ease);
-      this.y = lerp(this._atkStartY, this._atkTargetY, ease);
-      this.scale = 1 + Math.sin(t * Math.PI) * 0.18;
-      if (t >= 1) { this._atkPhase = 'backward'; this._atkTime = 0; }
-    } else if (this._atkPhase === 'backward') {
-      this._atkTime += dt;
-      const t = clamp(this._atkTime / 0.20, 0, 1);
-      const ease = easeOut(t);
-      this.x = lerp(this._atkTargetX, this._homeX, ease);
-      this.y = lerp(this._atkTargetY, this._homeY, ease);
-      if (t >= 1) {
-        this.x = this._homeX; this.y = this._homeY;
-        this._atkPhase = 'idle'; this.scale = 1;
-      }
-    }
-
-    // 死亡动画
-    if (this._deathPhase === 'dying') {
-      this._deathTime += dt;
-      const t = clamp(this._deathTime / 0.5, 0, 1);
-      this.x = this._homeX + Math.sin(t * Math.PI * 1.5) * 12;
-      this.y = this._homeY - t * 65;
-      this.scale = 1 - t * 0.85;
-      this.alpha = 1 - t;
-      if (t >= 1) this._deathPhase = 'dead';
+  function burst(x, y, n, cs, cfg) {
+    cfg = cfg || {};
+    for (var i = 0; i < n; i++) {
+      parts.push(new P(x, y, {
+        angle: cfg.angle,
+        spd:   cfg.smn != null ? rand(cfg.smn, cfg.smx || 220) : rand(50, 250),
+        sz:    cfg.szMn != null ? rand(cfg.szMn, cfg.szMx || 9) : rand(2.5, 8.5),
+        lf:    cfg.lfMn != null ? rand(cfg.lfMn, cfg.lfMx || 0.85) : rand(0.28, 0.88),
+        grav:  cfg.grav,
+        cs:    cs,
+        glow:  cfg.glow,
+      }));
     }
   }
 
-  draw() {
-    if (this._deathPhase === 'dead' || this.alpha <= 0) return;
+  // ── Floating text ────────────────────────────────────────────────
+  var fxts = [];
+
+  function FxText(x, y, txt, cfg) {
+    cfg = cfg || {};
+    this.x = x; this.y = y; this.txt = txt;
+    this.col = cfg.col || '#fff';
+    this.fnt = cfg.fnt || 'bold 18px -apple-system, sans-serif';
+    this.dur = cfg.dur || 1.2;
+    this.dy  = cfg.dy  || -30;
+    this.age = 0;
+    this.sc0 = cfg.sc  || 1;
+  }
+  FxText.prototype.tick = function(dt) { this.age += dt; };
+  FxText.prototype.draw = function() {
+    var p = this.age / this.dur;
+    if (p >= 1) return;
+    var al = clamp(1 - p * 0.7, 0, 1);
+    var yy = this.y + this.dy * eOut(p);
+    var sc = this.sc0;
+    if (this.sc0 > 1 && p < 0.3) sc = 1 + (this.sc0 - 1) * (1 - p / 0.3);
     ctx.save();
-    ctx.globalAlpha = this.alpha;
-    ctx.translate(this.x + this._w / 2, this.y + this._h / 2);
-    ctx.scale(this.scale, this.scale);
-
-    // 呼吸动画（idle时）
-    if (this._atkPhase === 'idle' && !this._deploying && !this.attacked) {
-      const breathScale = 1 + Math.sin(this.breath) * 0.025;
-      ctx.scale(breathScale, breathScale);
-    }
-    ctx.translate(-this._w / 2, -this._h / 2);
-
-    const color = RARITY_COLORS[this.rarity];
-    const r = 8;
-
-    // 选中高亮
-    if (this.selected) {
-      ctx.strokeStyle = '#FFEB3B';
-      ctx.lineWidth = 3;
-      ctx.strokeRect(-4, -4, this._w + 8, this._h + 8);
-    }
-
-    // 护盾遮罩
-    if (this.buffDef > 0) {
-      ctx.fillStyle = 'rgba(0,191,255,0.2)';
-      ctx.beginPath();
-      ctx.roundRect(0, 0, this._w, this._h, r);
-      ctx.fill();
-    }
-
-    // 背景
-    ctx.fillStyle = color + 'DD';
-    ctx.beginPath();
-    ctx.roundRect(0, 0, this._w, this._h, r);
-    ctx.fill();
-
-    // 受击闪烁
-    if (this.flash > 0) {
-      const prog = this.flash / 0.22;
-      const flashColor = this.flashCrit
-        ? `rgba(255,255,255,${prog * 0.8})`
-        : `rgba(255,109,0,${prog * 0.6})`;
-      ctx.fillStyle = flashColor;
-      ctx.beginPath();
-      ctx.roundRect(0, 0, this._w, this._h, r);
-      ctx.fill();
-    }
-
-    // 边框
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(0, 0, this._w, this._h, r);
-    ctx.stroke();
-
-    // 卡名
-    ctx.fillStyle = 'white';
-    ctx.font = 'bold 10px sans-serif';
+    ctx.globalAlpha = al;
+    ctx.translate(this.x, yy);
+    ctx.scale(sc, sc);
+    ctx.font = this.fnt;
     ctx.textAlign = 'center';
-    ctx.fillText(this.name.length > 6 ? this.name.slice(0, 5) + '…' : this.name, this._w / 2, 14);
+    ctx.textBaseline = 'middle';
+    ctx.strokeStyle = 'rgba(0,0,0,0.88)';
+    ctx.lineWidth = 4;
+    ctx.strokeText(this.txt, 0, 0);
+    ctx.fillStyle = this.col;
+    ctx.fillText(this.txt, 0, 0);
+    ctx.restore();
+  };
+  Object.defineProperty(FxText.prototype, 'dead', { get: function() { return this.age >= this.dur; } });
 
-    // HP / ATK
-    ctx.font = '11px sans-serif';
+  // ── Screen shake ─────────────────────────────────────────────────
+  var sk = { i:0, d:0, e:0, ox:0, oy:0 };
+  function shake(int, dur) { if (int > sk.i) { sk.i = int; sk.d = dur; sk.e = 0; } }
+  function tickShk(dt) {
+    if (sk.d <= 0) return;
+    sk.e += dt;
+    if (sk.e >= sk.d) { sk.d = 0; sk.i = 0; sk.ox = 0; sk.oy = 0; return; }
+    var p = sk.e / sk.d, c = sk.i * (1 - p);
+    sk.ox = (Math.random() * 2 - 1) * c;
+    sk.oy = (Math.random() * 2 - 1) * c;
+  }
+
+  // ── Card ─────────────────────────────────────────────────────────
+  function Card(x, y, cfg) {
+    cfg = cfg || {};
+    this.x = x; this.y = y;
+    this.name  = cfg.name || 'Card';
+    this.rar   = cfg.rar  || 'r';
+    this.hp    = cfg.hp   || 100;
+    this.maxHp = this.hp;
+    this.atk   = cfg.atk  || 50;
+    this.side  = cfg.side !== undefined ? cfg.side : 1;
+    this.bAtk  = cfg.bAtk || 0;
+    this.bDef  = cfg.bDef || 0;
+    this.bHp   = cfg.bHp  || 0;
+    this.canAtk = cfg.canAtk !== undefined ? cfg.canAtk : true;
+    this.sel   = false;
+    this._w = 80; this._h = 108;
+    this.sc = 1; this.al = 1;
+    this.br  = rand(0, PI * 2);
+    this.flash = 0; this.flCrit = false;
+    this._aph = 'idle'; this._at = 0;
+    this._asx = x; this._asy = y; this._atx = x; this._aty = y;
+    this._dph = 'done'; this._dt = 0; this._dst = 0;
+    this._dth = 'alive'; this._ddt = 0;
+    this._hx = x; this._hy = y;
+  }
+  Card.prototype.getCX = function() { return this.x + this._w * 0.5; };
+  Card.prototype.getCY = function() { return this.y + this._h * 0.5; };
+
+  Card.prototype.deploy = function() {
+    this._dph = 'scaling'; this._dt = 0;
+    this._dst = performance.now() / 1000;
+    this.sc = 0.2;
+  };
+  Card.prototype.atkTo = function(tx, ty) {
+    if (this._aph !== 'idle') return;
+    this._aph = 'fwd'; this._at = 0;
+    this._asx = this.x; this._asy = this.y;
+    this._atx = tx - this._w * 0.5; this._aty = ty - this._h * 0.5;
+  };
+  Card.prototype.hit = function(crit) { this.flash = 1; this.flCrit = !!crit; };
+  Card.prototype.die = function() { this._dth = 'dying'; this._ddt = 0; };
+
+  Card.prototype.tick = function(dt) {
+    this.br += dt * 2.1;
+    if (this.flash > 0) this.flash = Math.max(0, this.flash - dt / 0.22);
+
+    if (this._dph === 'scaling') {
+      var el = (performance.now() / 1000) - this._dst;
+      var t  = clamp(el / 0.42, 0, 1);
+      this.sc = t < 0.65
+        ? lerp(0.2, 1.13, eOut(t / 0.65))
+        : lerp(1.13, 1.0,  eIn((t - 0.65) / 0.35));
+      if (t >= 1) { this.sc = 1; this._dph = 'done'; }
+    }
+    if (this._aph === 'fwd') {
+      this._at += dt;
+      var t = clamp(this._at / 0.17, 0, 1);
+      this.x  = lerp(this._asx, this._atx, eOut(t));
+      this.y  = lerp(this._asy, this._aty, eOut(t));
+      this.sc = 1 + Math.sin(t * PI) * 0.19;
+      if (t >= 1) { this._aph = 'back'; this._at = 0; this.x = this._atx; this.y = this._aty; }
+    } else if (this._aph === 'back') {
+      this._at += dt;
+      var t = clamp(this._at / 0.19, 0, 1);
+      this.x  = lerp(this._atx, this._hx, eOut(t));
+      this.y  = lerp(this._aty, this._hy, eOut(t));
+      if (t >= 1) { this.x = this._hx; this.y = this._hy; this._aph = 'idle'; this.sc = 1; }
+    }
+    if (this._dth === 'dying') {
+      this._ddt += dt;
+      var t = clamp(this._ddt / 0.58, 0, 1);
+      this.x  = this._hx + Math.sin(t * PI * 1.5) * 13;
+      this.y  = this._hy - t * 72;
+      this.sc = Math.max(0, 1 - t * 0.9);
+      this.al = 1 - t;
+      if (t >= 1) this._dth = 'dead';
+    }
+  };
+
+  Card.prototype.draw = function() {
+    if (this._dth === 'dead' || this.al <= 0) return;
+    var col = RARITY[this.rar] || '#9E9E9E';
+
+    ctx.save();
+    ctx.globalAlpha = this.al;
+    ctx.translate(this.getCX(), this.getCY());
+
+    if (this._aph === 'idle' && this._dph === 'done') {
+      var bs = 1 + Math.sin(this.br) * 0.023;
+      ctx.scale(bs, bs);
+    }
+    ctx.scale(this.sc, this.sc);
+    ctx.translate(-this._w * 0.5, -this._h * 0.5);
+
+    var r = 8;
+
+    if (this.sel) {
+      ctx.shadowBlur = 16; ctx.shadowColor = '#FFD700';
+      ctx.strokeStyle = '#FFD700'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.roundRect(0, 0, this._w, this._h, r); ctx.stroke();
+      ctx.shadowBlur = 0;
+    }
+
+    if (this.bDef > 0) {
+      ctx.fillStyle = 'rgba(33,150,243,0.15)';
+      ctx.beginPath(); ctx.roundRect(0, 0, this._w, this._h, r); ctx.fill();
+    }
+
+    ctx.fillStyle = col + 'DD';
+    ctx.beginPath(); ctx.roundRect(0, 0, this._w, this._h, r); ctx.fill();
+
+    if (this.flash > 0) {
+      var fc = this.flCrit
+        ? 'rgba(255,255,255,' + (this.flash * 0.78) + ')'
+        : 'rgba(255,80,0,'    + (this.flash * 0.52) + ')';
+      ctx.fillStyle = fc;
+      ctx.beginPath(); ctx.roundRect(0, 0, this._w, this._h, r); ctx.fill();
+    }
+
+    ctx.strokeStyle = col; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.roundRect(0, 0, this._w, this._h, r); ctx.stroke();
+
+    // Name
+    ctx.fillStyle = '#FFFFFF';
+    ctx.font = 'bold 10px -apple-system,sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    var nm = this.name.length > 5 ? this.name.slice(0, 5) + '..' : this.name;
+    ctx.fillText(nm, this._w * 0.5, 13);
+
+    // HP bar
+    var hpRat = clamp(this.hp / this.maxHp, 0, 1);
+    var by    = 24, bh = 5, bw = this._w - 10;
+    ctx.fillStyle = 'rgba(0,0,0,0.45)';
+    ctx.beginPath(); ctx.roundRect(5, by, bw, bh, 2); ctx.fill();
+    var hpCol = hpRat > 0.5 ? '#4CAF50' : hpRat > 0.25 ? '#FFA000' : '#F44336';
+    ctx.fillStyle = hpCol;
+    ctx.beginPath(); ctx.roundRect(5, by, bw * hpRat, bh, 2); ctx.fill();
+
+    // Stats
+    ctx.fillStyle = '#BDBDBD'; ctx.font = '9px -apple-system,sans-serif';
+    ctx.textAlign = 'left';   ctx.fillText('HP ' + this.hp, 5, by + bh + 9);
+    ctx.textAlign = 'right'; ctx.fillText('ATK ' + (this.atk + this.bAtk), this._w - 5, by + bh + 9);
+
+    // Buffs
     ctx.textAlign = 'left';
-    ctx.fillText('❤️ ' + this.hp, 4, this._h - 18);
-    ctx.textAlign = 'right';
-    ctx.fillText('⚔️ ' + this.atk, this._w - 4, this._h - 18);
+    var bx = 5, by2 = this._h - 16;
+    if (this.bAtk) { ctx.fillStyle = this.bAtk > 0 ? '#69F0AE' : '#FF5252'; ctx.fillText('\u25B2' + Math.abs(this.bAtk), bx, by2); bx += 22; }
+    if (this.bDef) { ctx.fillStyle = '#64B5F6'; ctx.fillText('\u25C6' + this.bDef, bx, by2); bx += 22; }
+    if (this.bHp)  { ctx.fillStyle = '#F48FB1'; ctx.fillText('\u2665' + this.bHp, bx, by2); }
 
-    // Buff 行
-    let bx = 4, by = this._h - 36;
-    if (this.buffAtk !== 0) {
-      ctx.font = '10px sans-serif';
-      ctx.fillStyle = this.buffAtk > 0 ? '#69F0AE' : '#FF5252';
-      ctx.textAlign = 'left';
-      ctx.fillText('⬆', bx, by); bx += 14;
-    }
-    if (this.buffDef !== 0) {
-      ctx.fillStyle = '#82B1FF';
-      ctx.fillText('🛡', bx, by); bx += 14;
-    }
-    if (this.buffHp !== 0) {
-      ctx.fillStyle = this.buffHp > 0 ? '#FF80AB' : '#9E9E9E';
-      ctx.fillText('❤', bx, by);
-    }
-
-    // 已攻击遮罩
-    if (this.attacked && this.isPlayer) {
+    // Exhausted
+    if (!this.canAtk && this.side === 1) {
       ctx.fillStyle = 'rgba(0,0,0,0.5)';
-      ctx.beginPath();
-      ctx.roundRect(0, 0, this._w, this._h, r);
-      ctx.fill();
-      ctx.font = 'bold 10px sans-serif';
-      ctx.fillStyle = '#FF9800';
-      ctx.textAlign = 'center';
-      ctx.fillText('已攻击', this._w / 2, this._h / 2 + 3);
+      ctx.beginPath(); ctx.roundRect(0, 0, this._w, this._h, r); ctx.fill();
+      ctx.fillStyle = '#FFA726'; ctx.font = 'bold 8px -apple-system,sans-serif';
+      ctx.textAlign = 'center'; ctx.fillText('EXHAUSTED', this._w * 0.5, this._h * 0.5 + 1);
     }
 
     ctx.restore();
-  }
-}
+  };
 
-// ─── 战场状态 ──────────────────────────────────────────────────────────────
-const shake = { intensity: 0, duration: 0, elapsed: 0, offsetX: 0, offsetY: 0 };
-const laneWidth = () => W / 3;
-let screenFlash = 0;
+  // ── State ─────────────────────────────────────────────────────────
+  var pHP = 22, eHP = 25;
+  var MAX = 30;
 
-function triggerShake(intensity = 8, duration = 0.3) {
-  shake.intensity = Math.max(shake.intensity, intensity);
-  shake.duration = duration;
-  shake.elapsed = 0;
-}
-
-function spawnParticles(x, y, count, color, cfg = {}) {
-  for (let i = 0; i < count; i++) {
-    const angle = cfg.spread ? rand(-cfg.spread / 2, cfg.spread / 2) : rand(0, Math.PI * 2);
-    const speed = rand(cfg.speedMin ?? 80, cfg.speedMax ?? 200);
-    particles.push(new Particle(x, y, {
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - (cfg.upward ?? 0),
-      color: Array.isArray(color) ? color[Math.floor(Math.random() * color.length)] : color,
-      size: rand(cfg.sizeMin ?? 3, cfg.sizeMax ?? 8),
-      life: rand(cfg.lifeMin ?? 0.3, cfg.lifeMax ?? 0.7),
-      gravity: cfg.gravity ?? 150,
-      shrink: cfg.shrink ?? true,
-    }));
-  }
-}
-
-// ─── 战场渲染 ─────────────────────────────────────────────────────────────
-function drawLane(y, w, color, label) {
-  ctx.fillStyle = color + '08';
-  ctx.fillRect(0, y, w, 120);
-  ctx.strokeStyle = color + '30';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(0, y, w, 120);
-  ctx.font = '10px sans-serif';
-  ctx.fillStyle = color + '80';
-  ctx.textAlign = 'right';
-  ctx.fillText(label, w - 4, y + 14);
-}
-
-// ─── 主要绘制循环 ──────────────────────────────────────────────────────────
-let lastTime = 0;
-let battleRunning = false;
-let battleStep = 0;
-let battleTimer = 0;
-
-const cards = [
-  new Card(laneWidth() * 0 + 20, H * 0.25, '森林守护', 'sr', 280, 95, false),
-  new Card(laneWidth() * 1 + 20, H * 0.25, '反击阵列', 'r', 180, 75, false),
-  new Card(laneWidth() * 2 + 20, H * 0.25, '血月祭司', 'ssr', 350, 60, false),
-  new Card(laneWidth() * 0 + 20, H * 0.58, '竹林守卫', 'r', 220, 85, true),
-  new Card(laneWidth() * 1 + 20, H * 0.58, '商人之子', 'n', 160, 110, true),
-  new Card(laneWidth() * 2 + 20, H * 0.58, '灵镜护符', 'sr', 200, 45, true),
-];
-cards[0].buffDef = 30;
-cards[2].buffAtk = 20;
-cards[3].hp = 200; cards[3].maxHp = 220;
-
-function draw(timestamp) {
-  requestAnimationFrame(draw);
-  const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
-  lastTime = timestamp;
-
-  // 更新震动
-  if (shake.duration > 0) {
-    shake.elapsed += dt;
-    if (shake.elapsed >= shake.duration) {
-      shake.duration = 0; shake.intensity = 0;
-      shake.offsetX = 0; shake.offsetY = 0;
-    } else {
-      const p = shake.elapsed / shake.duration;
-      const cur = shake.intensity * (1 - p);
-      shake.offsetX = (Math.random() * 2 - 1) * cur;
-      shake.offsetY = (Math.random() * 2 - 1) * cur;
-    }
+  function upHUD() {
+    document.getElementById('pHp').textContent = Math.max(0, pHP);
+    document.getElementById('pBar').style.width = clamp(pHP / MAX * 100, 0, 100) + '%';
+    document.getElementById('eHp').textContent  = Math.max(0, eHP);
+    document.getElementById('eBar').style.width  = clamp(eHP  / MAX * 100, 0, 100) + '%';
   }
 
-  // 更新粒子
-  for (let i = particles.length - 1; i >= 0; i--) {
-    particles[i].update(dt);
-    if (particles[i].dead) particles.splice(i, 1);
-  }
-  for (let i = damageTexts.length - 1; i >= 0; i--) {
-    damageTexts[i].update(dt);
-    if (damageTexts[i].dead) damageTexts.splice(i, 1);
-  }
-  for (const c of cards) c.update(dt);
-
-  // 战斗自动演示
-  if (battleRunning) {
-    battleTimer += dt;
-    if (battleStep === 0 && battleTimer > 1.0) {
-      // 玩家攻击
-      const attacker = cards[4]; // 商人之子
-      const target = cards[1];   // 反击阵列
-      attacker.attack(target.centerX, target.centerY);
-      setTimeout(() => {
-        target.hit();
-        target.hp -= attacker.atk;
-        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `-${attacker.atk}`));
-        spawnParticles(target.centerX, target.centerY, 12, ['#2196F3', '#90CAF9']);
-        triggerShake(5, 0.15);
-      }, 155);
-      battleStep = 1; battleTimer = 0;
-    } else if (battleStep === 1 && battleTimer > 0.8) {
-      // 敌方反击
-      const attacker = cards[1];
-      const target = cards[4];
-      attacker.attack(target.centerX, target.centerY);
-      setTimeout(() => {
-        target.hit();
-        target.hp -= Math.max(0, attacker.atk - target.buffDef);
-        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `-${Math.max(0, attacker.atk - target.buffDef)}`));
-        spawnParticles(target.centerX, target.centerY, 10, ['#FF5722', '#FF8A65']);
-        triggerShake(4, 0.12);
-      }, 155);
-      battleStep = 2; battleTimer = 0;
-    } else if (battleStep === 2 && battleTimer > 1.0) {
-      // 暴击
-      const attacker = cards[0];
-      const target = cards[3];
-      attacker.attack(target.centerX, target.centerY);
-      setTimeout(() => {
-        target.hit(true);
-        const dmg = Math.round(attacker.atk * 1.5);
-        target.hp -= dmg;
-        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `💥 -${dmg}`, '#FF1744', true));
-        spawnParticles(target.centerX, target.centerY, 24, ['#FF1744', '#FF6D00', '#FFEB3B']);
-        triggerShake(12, 0.25);
-      }, 155);
-      battleStep = 3; battleTimer = 0;
-    } else if (battleStep === 3 && battleTimer > 1.2) {
-      // 治疗
-      const healer = cards[4];
-      damageTexts.push(new DamageText(healer.centerX, healer.centerY - 30, '+25', '#69F0AE'));
-      spawnParticles(healer.centerX, healer.centerY, 8, ['#4CAF50', '#81C784', '#B9F6CA']);
-      healer.hp = Math.min(healer.maxHp, healer.hp + 25);
-      battleStep = 4; battleTimer = 0;
-    } else if (battleStep === 4 && battleTimer > 0.8) {
-      // 护盾
-      const shielder = cards[3];
-      shielder.buffDef += 40;
-      spawnParticles(shielder.centerX, shielder.centerY, 8, ['#2196F3', '#64B5F6', '#B3E5FC']);
-      battleStep = 5; battleTimer = 0;
-    } else if (battleStep === 5 && battleTimer > 0.8) {
-      // 死亡
-      const dying = cards[2];
-      dying.die();
-      spawnParticles(dying.centerX, dying.centerY, 30, ['#FF9800', '#9E9E9E', '#424242', '#FAFAFA']);
-      triggerShake(6, 0.18);
-      battleStep = 6; battleTimer = 0;
-    } else if (battleStep === 6 && battleTimer > 2.0) {
-      battleRunning = false;
-      battleStep = 0; battleTimer = 0;
-      // 重置
-      cards[2].hp = 350; cards[2]._deathPhase = 'alive'; cards[2].alpha = 1; cards[2].scale = 1;
-      cards[4].hp = 160; cards[4].attacked = false;
-      cards[3].buffDef = 0;
-      document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
+  function buildMana() {
+    var ep = document.getElementById('eMana');
+    var pp = document.getElementById('pMana');
+    ep.innerHTML = ''; pp.innerHTML = '';
+    for (var i = 0; i < 10; i++) {
+      var ed = document.createElement('div'); ed.className = 'mana-gem' + (i < 3 ? ' on' : ''); ep.appendChild(ed);
+      var pd = document.createElement('div'); pd.className = 'mana-gem' + (i < 4 ? ' on' : ''); pp.appendChild(pd);
     }
   }
+  buildMana();
 
-  // ── 渲染 ──────────────────────────────────────────────────────────────
-  ctx.save();
-  ctx.translate(shake.offsetX, shake.offsetY);
+  // ── Card layout ───────────────────────────────────────────────────
+  var cards = [];
+  function LW() { return W() / 3; }
 
-  // 背景
-  const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-  bgGrad.addColorStop(0, '#0D0D1A');
-  bgGrad.addColorStop(0.45, '#1A1A2E');
-  bgGrad.addColorStop(0.55, '#1A1A2E');
-  bgGrad.addColorStop(1, '#0D0D1A');
-  ctx.fillStyle = bgGrad;
-  ctx.fillRect(-20, -20, W + 40, H + 40);
-
-  // 道路分隔线
-  for (let i = 1; i < 3; i++) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.06)';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(i * laneWidth(), H * 0.1);
-    ctx.lineTo(i * laneWidth(), H * 0.9);
-    ctx.stroke();
-  }
-
-  // 横向分隔线
-  ctx.strokeStyle = 'rgba(108,99,255,0.3)';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([8, 6]);
-  ctx.beginPath();
-  ctx.moveTo(0, H * 0.45);
-  ctx.lineTo(W, H * 0.45);
-  ctx.stroke();
-  ctx.setLineDash([]);
-
-  // 道路
-  drawLane(H * 0.1, laneWidth(), '#EA4335', '敌方线路1');
-  drawLane(H * 0.1 + laneWidth(), laneWidth(), '#EA4335', '敌方线路2');
-  drawLane(H * 0.1 + laneWidth() * 2, laneWidth(), '#EA4335', '敌方线路3');
-  drawLane(H * 0.55, laneWidth(), '#1A73E8', '我方线路1');
-  drawLane(H * 0.55 + laneWidth(), laneWidth(), '#1A73E8', '我方线路2');
-  drawLane(H * 0.55 + laneWidth() * 2, laneWidth(), '#1A73E8', '我方线路3');
-
-  // 基地生命值
-  ctx.font = 'bold 13px sans-serif';
-  ctx.textAlign = 'left';
-  ctx.fillStyle = '#FF5252';
-  ctx.fillText('敌方 ❤️ 25/30', 16, H * 0.48);
-  ctx.fillStyle = '#4CAF50';
-  ctx.fillText('我方 ❤️ 22/30', 16, H * 0.53);
-
-  // 法力水晶
-  for (let i = 0; i < 10; i++) {
-    const filled = i < 4;
-    ctx.beginPath();
-    ctx.arc(W - 24, H * 0.42 + i * 16, 6, 0, Math.PI * 2);
-    ctx.fillStyle = filled ? '#2196F3' : '#37474F';
-    ctx.fill();
-    if (filled) {
-      ctx.strokeStyle = '#90CAF9';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-    }
-  }
-  ctx.font = '11px sans-serif';
-  ctx.fillStyle = '#2196F3';
-  ctx.textAlign = 'right';
-  ctx.fillText('4/10', W - 24, H * 0.42 - 8);
-
-  // 回合指示
-  ctx.font = 'bold 14px sans-serif';
-  ctx.textAlign = 'center';
-  const turnColor = '#4CAF50';
-  ctx.fillStyle = turnColor;
-  ctx.beginPath();
-  ctx.roundRect(W / 2 - 55, H * 0.455, 110, 28, 14);
-  ctx.fill();
-  ctx.fillStyle = 'white';
-  ctx.fillText('⚔️ 你的回合', W / 2, H * 0.455 + 18);
-
-  // 粒子
-  for (const p of particles) p.draw();
-  // 卡牌
-  for (const c of cards) c.draw();
-  // 伤害文字
-  for (const d of damageTexts) d.draw();
-
-  ctx.restore();
-}
-
-// ─── 事件 ──────────────────────────────────────────────────────────────────
-function play(type) {
-  document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-  event.target.classList.add('active');
-  battleRunning = false; battleStep = 0; battleTimer = 0;
-
-  if (type === 'battle') {
-    battleRunning = true; battleTimer = -0.5; battleStep = 0;
-    // 重置状态
-    cards[2].hp = 350; cards[2]._deathPhase = 'alive'; cards[2].alpha = 1; cards[2].scale = 1;
-    cards[4].hp = 160; cards[4].attacked = false;
-    cards[3].buffDef = 0;
-    return;
-  }
-
-  // 重置
-  cards[2].hp = 350; cards[2]._deathPhase = 'alive'; cards[2].alpha = 1; cards[2].scale = 1;
-  cards[3].hp = 200; cards[4].hp = 160;
-  cards[3].buffDef = 0; cards[3].buffAtk = 0;
-
-  switch (type) {
-    case 'deploy': {
-      const c = new Card(laneWidth() * 1 + 20, H * 0.58, '新星法师', 'sr', 200, 70, true);
-      c.deploy();
-      spawnParticles(c.centerX, c.centerY, 20,
-        ['#9C27B0', '#CE93D8', '#FFFFFF', '#9C27B0']);
-      // 临时显示
-      const tmp = { c, age: 0 };
-      tmp.update = function(dt) {
-        this.age += dt;
-        c.update(dt);
-        if (this.age > 2) {
-          const idx = tmpCards.indexOf(this);
-          if (idx >= 0) tmpCards.splice(idx, 1);
-        }
-      };
-      tmpCards.push(tmp);
-      break;
-    }
-    case 'attack': {
-      const attacker = cards[4];
-      const target = cards[1];
-      attacker.attack(target.centerX, target.centerY);
-      setTimeout(() => {
-        target.hit();
-        target.hp -= attacker.atk;
-        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `-${attacker.atk}`));
-        spawnParticles(target.centerX, target.centerY, 12, ['#2196F3', '#90CAF9']);
-        triggerShake(5, 0.15);
-      }, 155);
-      break;
-    }
-    case 'crit': {
-      const attacker = cards[0];
-      const target = cards[3];
-      attacker.attack(target.centerX, target.centerY);
-      setTimeout(() => {
-        target.hit(true);
-        const dmg = Math.round(attacker.atk * 1.5);
-        target.hp -= dmg;
-        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `💥 -${dmg}`, '#FF1744', true));
-        spawnParticles(target.centerX, target.centerY, 24, ['#FF1744', '#FF6D00', '#FFEB3B', '#FFFFFF']);
-        triggerShake(12, 0.25);
-      }, 155);
-      break;
-    }
-    case 'heal': {
-      const c = cards[4];
-      damageTexts.push(new DamageText(c.centerX, c.centerY - 30, '+25', '#69F0AE'));
-      spawnParticles(c.centerX, c.centerY, 14, ['#4CAF50', '#81C784', '#B9F6CA', '#CCFF90']);
-      c.hp = Math.min(c.maxHp      c.hp = Math.min(c.maxHp, c.hp + 25);
-      }, 50);
-      break;
-    }
-    case 'shield': {
-      const c = cards[3];
-      c.buffDef += 40;
-      spawnParticles(c.centerX, c.centerY, 8, ['#2196F3', '#64B5F6', '#B3E5FC', '#E3F2FD']);
-      break;
-    }
-    case 'death': {
-      const c = cards[2];
-      c.die();
-      spawnParticles(c.centerX, c.centerY, 30, ['#FF9800', '#9E9E9E', '#424242', '#FAFAFA']);
-      triggerShake(6, 0.18);
-      break;
-    }
-    case 'victory': {
-      const cx = W / 2, cy = H / 2;
-      // 胜利金色粒子雨
-      for (let i = 0; i < 5; i++) {
-        setTimeout(() => {
-          spawnParticles(rand(100, W - 100), rand(50, H - 200), 15,
-            ['#FFD700', '#FFF176', '#FFECB3', '#FFFFFF'], {
-            speedMin: 50, speedMax: 200, upward: 100,
-            lifeMin: 0.8, lifeMax: 1.5,
-          });
-          triggerShake(3, 0.15);
-        }, i * 200);
+  function relayout() {
+    if (!cards.length) return;
+    var yE = H() * 0.05;
+    var yP = H() * 0.56;
+    var poses = [
+      [LW() * 0 + 8, yE], [LW() * 1 + 8, yE], [LW() * 2 + 8, yE],
+      [LW() * 0 + 8, yP], [LW() * 1 + 8, yP], [LW() * 2 + 8, yP],
+    ];
+    for (var i = 0; i < cards.length && poses.length; i++) {
+      if (!poses[i]) continue;
+      cards[i]._hx = poses[i][0]; cards[i]._hy = poses[i][1];
+      if (cards[i]._aph === 'idle' && cards[i]._dth === 'alive') {
+        cards[i].x = poses[i][0]; cards[i].y = poses[i][1];
       }
-      // 胜利文字
-      damageTexts.push({ x: cx, y: cy, age: 0, duration: 2.5,
-        text: '🏆 胜利！', color: '#FFD700', isCrit: false,
-        update(dt) { this.age += dt; this.y = cy - this.age * 15; },
-        draw() {
-          const t = Math.min(this.age / 0.5, 1);
-          const scale = t < 0.3 ? 1 + 0.4 * (1 - t / 0.3) : 1;
-          ctx.save();
-          ctx.globalAlpha = clamp(1 - (this.age / this.duration) * 0.7, 0, 1);
-          ctx.translate(this.x, this.y);
-          ctx.scale(scale, scale);
-          ctx.font = 'bold 36px sans-serif';
-          ctx.textAlign = 'center';
-          ctx.strokeStyle = 'rgba(0,0,0,0.7)';
-          ctx.lineWidth = 5;
-          ctx.strokeText(this.text, 0, 0);
-          ctx.fillStyle = this.color;
-          ctx.fillText(this.text, 0, 0);
-          ctx.restore();
-        },
-        get dead() { return this.age >= this.duration; }
-      });
-      break;
     }
   }
-}
 
-// 回合指示器呼吸动画
-let turnPulse = 0;
-function drawTurnIndicator() {
-  turnPulse += 0.016;
-  const scale = 1 + Math.sin(turnPulse) * 0.04;
-  ctx.save();
-  ctx.translate(W / 2, H * 0.455 + 14);
-  ctx.scale(scale, scale);
-  ctx.restore();
-}
+  function initCards() {
+    var yE = H() * 0.05;
+    var yP = H() * 0.56;
+    cards = [
+      new Card(LW()*0+8, yE, {name:'Guardian', rar:'sr',  hp:280, atk:95, side:-1, bDef:30}),
+      new Card(LW()*1+8, yE, {name:'Sentinel', rar:'r',   hp:180, atk:75, side:-1}),
+      new Card(LW()*2+8, yE, {name:'Priest',   rar:'ssr', hp:350, atk:60, side:-1}),
+      new Card(LW()*0+8, yP, {name:'Defender', rar:'r',   hp:220, atk:85, side:1}),
+      new Card(LW()*1+8, yP, {name:'Merchant', rar:'n',   hp:160, atk:110,side:1}),
+      new Card(LW()*2+8, yP, {name:'Charm',    rar:'sr',  hp:200, atk:45, side:1}),
+    ];
+    var now = performance.now() / 1000;
+    for (var i = 0; i < cards.length; i++) {
+      cards[i].sc = 0.2; cards[i]._dph = 'scaling';
+      cards[i]._dst = now - i * 0.14;
+    }
+  }
 
-// 启动时播放部署动画
-setTimeout(() => {
-  // 敌方卡牌部署
-  [0, 1, 2].forEach((i, idx) => {
-    setTimeout(() => {
-      const c = cards[i];
+  // ── Battle sequence ───────────────────────────────────────────────
+  var battleOn = false, battleT = 0, battleStep = 0;
+
+  var SEQ = [
+    { t: 0.5, fn: function() {
+      var a = cards[4], t = cards[1];
+      a.atkTo(t.getCX(), t.getCY());
+      setTimeout(function() {
+        t.hit(); t.hp = Math.max(0, t.hp - (a.atk + a.bAtk));
+        burst(t.getCX(), t.getCY(), 16, ['#1E88E5','#90CAF9','#fff'], {glow:true});
+        fxts.push(new FxText(t.getCX(), t.getCY() - 18, '-' + (a.atk + a.bAtk), {col:'#FF5252'}));
+        shake(5, 0.18); upHUD();
+      }, 170);
+    }},
+    { t: 1.5, fn: function() {
+      var a = cards[1], t = cards[4];
+      a.atkTo(t.getCX(), t.getCY());
+      setTimeout(function() {
+        t.hit();
+        var dmg = Math.max(0, a.atk - t.bDef);
+        t.hp = Math.max(0, t.hp - dmg);
+        burst(t.getCX(), t.getCY(), 11, ['#E53935','#FF8A65']);
+        fxts.push(new FxText(t.getCX(), t.getCY() - 18, '-' + dmg, {col:'#FF5252'}));
+        shake(4, 0.15); upHUD();
+      }, 170);
+    }},
+    { t: 2.4, fn: function() {
+      var a = cards[0], t = cards[3];
+      a.atkTo(t.getCX(), t.getCY());
+      setTimeout(function() {
+        t.hit(true);
+        var dmg = Math.round(a.atk * 1.5);
+        t.hp = Math.max(0, t.hp - dmg);
+        burst(t.getCX(), t.getCY(), 30, ['#FF1744','#FF6D00','#FFD740','#fff'], {szMn:4,szMx:12,glow:true});
+        fxts.push(new FxText(t.getCX(), t.getCY() - 22, 'CRIT -' + dmg, {col:'#FF1744', sc:1.5, dur:1.4}));
+        shake(15, 0.3); upHUD();
+      }, 170);
+    }},
+    { t: 3.5, fn: function() {
+      var c = cards[4];
+      c.hp = Math.min(c.maxHp, c.hp + 28);
+      burst(c.getCX(), c.getCY(), 18, ['#00C853','#69F0AE','#B9F6CA'], {smn:25,smx:90,grav:55});
+      fxts.push(new FxText(c.getCX(), c.getCY() - 28, '+28 HP', {col:'#00C853', fn:'bold 20px -apple-system,sans-serif', dur:1.4}));
+      shake(2, 0.1); upHUD();
+    }},
+    { t: 4.3, fn: function() {
+      var c = cards[3];
+      c.bDef += 40;
+      burst(c.getCX(), c.getCY(), 12, ['#1565C0','#42B5F5','#B3E5FC'], {smn:20,smx:80,grav:30});
+      fxts.push(new FxText(c.getCX(), c.getCY() - 28, '+40 DEF', {col:'#42A5F5', dur:1.3}));
+    }},
+    { t: 5.1, fn: function() {
+      var c = cards[2];
+      c.die();
+      burst(c.getCX(), c.getCY(), 38, ['#FB8C00','#9E9E9E','#424242','#FAFAFA'], {szMn:5,szMx:12,glow:true});
+      shake(8, 0.22); eHP = Math.max(0, eHP - 15); upHUD();
+    }},
+    { t: 6.5, fn: function() {
+      showResult(true);
+      for (var i = 0; i < 5; i++) {
+        setTimeout((function(j) {
+          return function() {
+            burst(rand(80, W()-80), rand(50, H()-180), 22, ['#FFD700','#FFF176','#FFECB3','#fff'], {smn:50,smx:300,grav:40,szMn:5,szMx:14,glow:true});
+            shake(4, 0.15);
+          };
+        })(i), j * 220);
+      }
+    }},
+  ];
+
+  // ── Demos ─────────────────────────────────────────────────────────
+  window.demo = function(type) {
+    battleOn = false; battleT = 0; battleStep = 0;
+    cards.forEach(function(c) { c.hp = c.maxHp; c.bDef = 0; c.bAtk = 0; });
+    cards[2].hp = 350; cards[2]._dth = 'alive'; cards[2].al = 1; cards[2].sc = 1; cards[2]._aph = 'idle';
+    cards[4].hp = 160; cards[3].bDef = 0;
+    pHP = 22; eHP = 25; upHUD();
+
+    if (type === 'deploy') {
+      var c = new Card(LW()*1+8, H()*0.32, {name:'NovaMage', rar:'sr', hp:200, atk:70, side:1});
+      cards.push(c);
       c.deploy();
-      spawnParticles(c.centerX, c.centerY, 12, [RARITY_COLORS[c.rarity], 'white']);
-    }, idx * 200);
-  });
-  // 玩家卡牌部署
-  [3, 4, 5].forEach((i, idx) => {
-    setTimeout(() => {
-      const c = cards[i];
-      c.deploy();
-      spawnParticles(c.centerX, c.centerY, 12, [RARITY_COLORS[c.rarity], 'white']);
-    }, 700 + idx * 200);
-  });
-}, 300);
+      burst(c.getCX(), c.getCY(), 22, ['#AB47BC','#CE93D8','#fff'], {szMn:4,szMx:10,glow:true});
+      fxts.push(new FxText(c.getCX(), c.getCY() - 38, 'DEPLOYED!', {col:'#CE93D8', fn:'bold 15px -apple-system,sans-serif', dur:1.5}));
+      setTimeout(function() { var idx = cards.indexOf(c); if (idx >= 0) cards.splice(idx, 1); }, 3600);
+    } else if (type === 'attack') {
+      var a = cards[4], t = cards[1];
+      a.atkTo(t.getCX(), t.getCY());
+      setTimeout(function() {
+        t.hit(); t.hp = Math.max(0, t.hp - (a.atk + a.bAtk));
+        burst(t.getCX(), t.getCY(), 16, ['#1E88E5','#90CAF9'], {glow:true});
+        fxts.push(new FxText(t.getCX(), t.getCY() - 18, '-' + (a.atk + a.bAtk), {col:'#FF5252'}));
+        shake(5, 0.18); upHUD();
+      }, 170);
+    } else if (type === 'crit') {
+      var a = cards[0], t = cards[3];
+      a.atkTo(t.getCX(), t.getCY());
+      setTimeout(function() {
+        t.hit(true);
+        var dmg = Math.round(a.atk * 1.5);
+        t.hp = Math.max(0, t.hp - dmg);
+        burst(t.getCX(), t.getCY(), 30, ['#FF1744','#FF6D00','#FFD740'], {szMn:5,szMx:12,glow:true});
+        fxts.push(new FxText(t.getCX(), t.getCY() - 22, 'CRIT -' + dmg, {col:'#FF1744', sc:1.6, dur:1.4}));
+        shake(15, 0.28); upHUD();
+      }, 170);
+    } else if (type === 'heal') {
+      var c = cards[4];
+      c.hp = Math.min(c.maxHp, c.hp + 28);
+      burst(c.getCX(), c.getCY(), 18, ['#00C853','#69F0AE','#B9F6CA'], {smn:25,smx:90,grav:55});
+      fxts.push(new FxText(c.getCX(), c.getCY() - 28, '+28 HP', {col:'#00C853', fn:'bold 20px -apple-system,sans-serif', dur:1.4}));
+      shake(2, 0.1); upHUD();
+    } else if (type === 'shield') {
+      var c = cards[3];
+      c.bDef += 40;
+      burst(c.getCX(), c.getCY(), 12, ['#1565C0','#42A5F5','#B3E5FC'], {smn:20,smx:80,grav:30});
+      fxts.push(new FxText(c.getCX(), c.getCY() - 28, '+40 DEF', {col:'#42A5F5', dur:1.3}));
+    } else if (type === 'death') {
+      var c = cards[2];
+      c.die();
+      burst(c.getCX(), c.getCY(), 40, ['#FB8C00','#9E9E9E','#424242','#FAFAFA'], {glow:true,szMn:5,szMx:12});
+      shake(8, 0.22); eHP = Math.max(0, eHP - 15); upHUD();
+    } else if (type === 'victory') {
+      showResult(true);
+      for (var i = 0; i < 5; i++) {
+        setTimeout((function(j) {
+          return function() {
+            burst(rand(80, W()-80), rand(50, H()-200), 22, ['#FFD700','#FFF176','#FFECB3','#fff'], {smn:50,smx:280,grav:40,szMn:5,szMx:14,glow:true});
+            shake(4, 0.15);
+          };
+        })(i), i * 220);
+      }
+    }
+  };
 
-requestAnimationFrame(draw);
+  window.runBattle = function() {
+    battleOn = true; battleT = 0; battleStep = 0;
+    cards.forEach(function(c) {
+      c.hp = c.maxHp; c.bDef = 0; c.bAtk = 0;
+      c._dth = 'alive'; c.al = 1; c.sc = 1; c._aph = 'idle';
+    });
+    cards[2].hp = 350; cards[2]._dth = 'alive';
+    cards[4].hp = 160; cards[3].bDef = 0;
+    pHP = 22; eHP = 25; upHUD();
+    hideResult();
+    battleT = -0.4;
+  };
+
+  // ── Result overlay ────────────────────────────────────────────────
+  function showResult(win) {
+    var ov = document.getElementById('overlay');
+    document.getElementById('rIco').textContent  = win ? '\u{1F3C6}' : '\u{1F480}';
+    var tit = document.getElementById('rTit');
+    tit.textContent = win ? 'VICTORY' : 'DEFEAT';
+    tit.style.color = win ? '#FFD700' : '#90A4AE';
+    document.getElementById('rSub').textContent = win ? 'Excellent! You dominated the battle!' : 'Try again. Learn from defeat!';
+    var btn = document.getElementById('rBtn');
+    btn.textContent = win ? 'Battle Again' : 'Try Again';
+    btn.className = 'res-btn ' + (win ? 'win' : 'lose');
+    ov.classList.add('on');
+  }
+  function hideResult() {
+    document.getElementById('overlay').classList.remove('on');
+  }
+  document.getElementById('rBtn').onclick = function() { hideResult(); window.runBattle(); };
+
+  // ── Main loop ─────────────────────────────────────────────────────
+  var lastT = 0;
+
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    var dt = Math.min((ts - lastT) / 1000, 0.05);
+    lastT = ts;
+    if (dt === 0) return;
+
+    // Battle sequence
+    if (battleOn) {
+      battleT += dt;
+      while (battleStep < SEQ.length && battleT >= SEQ[battleStep].t) {
+        SEQ[battleStep].fn();
+        battleStep++;
+      }
+      if (battleStep >= SEQ.length) battleOn = false;
+    }
+
+    // Tick
+    tickShk(dt);
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i]; s.y += s.v * dt; s.p += dt * 0.7;
+      if (s.y > H()) { s.y = 0; s.x = rand(0, W()); }
+    }
+    for (var i = parts.length - 1; i >= 0; i--) { parts[i].tick(dt); if (parts[i].dead) parts.splice(i, 1); }
+    for (var i = fxts.length - 1; i >= 0; i--) { fxts[i].tick(dt); if (fxts[i].dead) fxts.splice(i, 1); }
+    for (var i = 0; i < cards.length; i++) cards[i].tick(dt);
+
+    // Draw
+    var w = W(), h = H();
+    ctx.save();
+    ctx.translate(sk.ox, sk.oy);
+
+    // Background
+    var bg = ctx.createLinearGradient(0, 0, 0, h);
+    bg.addColorStop(0,   '#06060F');
+    bg.addColorStop(0.45, '#0D0D1C');
+    bg.addColorStop(0.55, '#0D0D1C');
+    bg.addColorStop(1,   '#06060F');
+    ctx.fillStyle = bg; ctx.fillRect(-20, -20, w + 40, h + 40);
+
+    // Stars
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
+      var a = 0.12 + 0.1 * Math.sin(s.p);
+      ctx.fillStyle = 'rgba(200,215,255,' + a + ')';
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.s, 0, PI * 2); ctx.fill();
+    }
+
+    // Lane dividers
+    ctx.strokeStyle = 'rgba(255,255,255,0.04)'; ctx.lineWidth = 1;
+    for (var i = 1; i < 3; i++) {
+      ctx.beginPath(); ctx.moveTo(i * LW(), h * 0.08); ctx.lineTo(i * LW(), h * 0.92); ctx.stroke();
+    }
+
+    // Battlefield divider
+    ctx.strokeStyle = 'rgba(108,99,255,0.18)'; ctx.lineWidth = 2; ctx.setLineDash([10, 8]);
+    ctx.beginPath(); ctx.moveTo(0, h * 0.48); ctx.lineTo(w, h * 0.48); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Lane background tints
+    function laneFill(startY, lw, c) {
+      ctx.fillStyle = c + '08';
+      ctx.fillRect(0, startY, lw, h * 0.43);
+    }
+    for (var i = 0; i < 3; i++) laneFill(h * 0.08 + i * LW(), LW(), '#EA4335');
+    for (var i = 0; i < 3; i++) laneFill(h * 0.51 + i * LW(), LW(), '#1A73E8');
+
+    // Lane borders
+    ctx.strokeStyle = 'rgba(255,255,255,0.06)'; ctx.lineWidth = 1;
+    for (var i = 0; i < 3; i++) {
+      ctx.strokeRect(0, h * 0.08 + i * LW(), LW(), h * 0.43);
+      ctx.strokeRect(0, h * 0.51 + i * LW(), LW(), h * 0.43);
+    }
+
+    // Mana crystal column
+    ctx.strokeStyle = 'rgba(108,99,255,0.15)'; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+    ctx.beginPath(); ctx.moveTo(w - 52, h * 0.08); ctx.lineTo(w - 52, h * 0.92); ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Mana crystals (right side)
+    var mx = w - 26, my = h * 0.08;
+    for (var i = 0; i < 10; i++) {
+      var on = i < 4;
+      ctx.beginPath(); ctx.arc(mx, my + i * 28, 9, 0, PI * 2);
+      ctx.fillStyle = on ? '#2196F3' : 'rgba(255,255,255,0.06)';
+      ctx.fill();
+      if (on) {
+        ctx.strokeStyle = '#90CAF9'; ctx.lineWidth = 1.5; ctx.stroke();
+        ctx.shadowBlur = 8; ctx.shadowColor = '#2196F3'; ctx.stroke(); ctx.shadowBlur = 0;
+      }
+    }
+    ctx.fillStyle = 'rgba(255,255,255,0.28)'; ctx.font = '9px -apple-system,sans-serif'; ctx.textAlign = 'right';
+    ctx.fillText('MANA', mx + 2, my - 12);
+
+    // Draw particles
+    for (var i = 0; i < parts.length; i++) parts[i].draw();
+    // Draw cards
+    for (var i = 0; i < cards.length; i++) cards[i].draw();
+    // Draw floating texts
+    for (var i = 0; i < fxts.length; i++) fxts[i].draw();
+
+    ctx.restore();
+  }
+
+  // ── Boot ──────────────────────────────────────────────────────────
+  resize();
+  initCards();
+  buildStars();
+  requestAnimationFrame(function(ts) { lastT = ts; frame(ts); });
+
+})();
 </script>
 </body>
 </html>
-
-// ─── 补充定义 ─────────────────────────────────────────────────────────────
-let deathCount = 0;
-const tmpCards = [];
-
-// 回合指示器（呼吸动画）
-function drawTurnIndicator() {
-  turnPulse += 0.016;
-  const scale = 1 + Math.sin(turnPulse) * 0.03;
-  ctx.save();
-  ctx.translate(W / 2, H * 0.455 + 14);
-  ctx.scale(scale, scale);
-  ctx.restore();
-}
-
-// 背景星空粒子
-const stars = Array.from({length: 60}, () => ({
-  x: rand(0, W), y: rand(0, H),
-  size: rand(0.5, 2),
-  speed: rand(5, 20),
-  twinkle: rand(0, Math.PI * 2),
-}));
-function drawStars() {
-  for (const s of stars) {
-    s.y += s.speed * 0.008;
-    s.twinkle += 0.02;
-    if (s.y > H) { s.y = 0; s.x = rand(0, W); }
-    const alpha = 0.3 + Math.sin(s.twinkle) * 0.2;
-    ctx.fillStyle = `rgba(255,255,255,${alpha})`;
-    ctx.beginPath();
-    ctx.arc(s.x, s.y, s.size, 0, Math.PI * 2);
-    ctx.fill();
-  }
-}
-
-// 替换主绘制循环，加入星空背景
-const _origDraw = draw;
-function draw(timestamp) {
-  requestAnimationFrame(draw);
-  const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
-  lastTime = timestamp;
-  if (dt === 0) return;
-
-  // 更新
-  if (shake.duration > 0) {
-    shake.elapsed += dt;
-    if (shake.elapsed >= shake.duration) {
-      shake.duration = 0; shake.intensity = 0;
-      shake.offsetX = 0; shake.offsetY = 0;
-    } else {
-      const p = shake.elapsed / shake.duration;
-      const cur = shake.intensity * (1 - p);
-      shake.offsetX = (Math.random() * 2 - 1) * cur;
-      shake.offsetY = (Math.random() * 2 - 1) * cur;
-    }
-  }
-  for (let i = particles.length - 1; i >= 0; i--) {
-    particles[i].update(dt);
-    if (particles[i].dead) particles.splice(i, 1);
-  }
-  for (let i = damageTexts.length - 1; i >= 0; i--) {
-    damageTexts[i].update(dt);
-    if (damageTexts[i].dead) damageTexts.splice(i, 1);
-  }
-  for (const c of cards) c.update(dt);
-
-  // 战斗自动演示
-  if (battleRunning) {
-    battleTimer += dt;
-    if (battleStep === 0 && battleTimer > 1.0) {
-      const attacker = cards[4], target = cards[1];
-      attacker.attack(target.centerX, target.centerY);
-      setTimeout(() => {
-        target.hit();
-        target.hp = Math.max(0, target.hp - attacker.atk);
-        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `-${attacker.atk}`));
-        spawnParticles(target.centerX, target.centerY, 12, ['#2196F3', '#90CAF9']);
-        triggerShake(5, 0.15);
-      }, 155);
-      battleStep = 1; battleTimer = 0;
-    } else if (battleStep === 1 && battleTimer > 0.8) {
-      const attacker = cards[1], target = cards[4];
-      attacker.attack(target.centerX, target.centerY);
-      setTimeout(() => {
-        target.hit();
-        target.hp = Math.max(0, target.hp - Math.max(0, attacker.atk - target.buffDef));
-        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `-${Math.max(0, attacker.atk - target.buffDef)}`));
-        spawnParticles(target.centerX, target.centerY, 10, ['#FF5722', '#FF8A65']);
-        triggerShake(4, 0.12);
-      }, 155);
-      battleStep = 2; battleTimer = 0;
-    } else if (battleStep === 2 && battleTimer > 1.0) {
-      const attacker = cards[0], target = cards[3];
-      attacker.attack(target.centerX, target.centerY);
-      setTimeout(() => {
-        target.hit(true);
-        const dmg = Math.round(attacker.atk * 1.5);
-        target.hp = Math.max(0, target.hp - dmg);
-        damageTexts.push(new DamageText(target.centerX, target.centerY - 20, `💥 -${dmg}`, '#FF1744', true));
-        spawnParticles(target.centerX, target.centerY, 24, ['#FF1744', '#FF6D00', '#FFEB3B']);
-        triggerShake(12, 0.25);
-      }, 155);
-      battleStep = 3; battleTimer = 0;
-    } else if (battleStep === 3 && battleTimer > 1.2) {
-      const healer = cards[4];
-      damageTexts.push(new DamageText(healer.centerX, healer.centerY - 30, '+25', '#69F0AE'));
-      spawnParticles(healer.centerX, healer.centerY, 14, ['#4CAF50', '#81C784', '#CCFF90']);
-      healer.hp = Math.min(healer.maxHp, healer.hp + 25);
-      battleStep = 4; battleTimer = 0;
-    } else if (battleStep === 4 && battleTimer > 0.8) {
-      const shielder = cards[3];
-      shielder.buffDef += 40;
-      spawnParticles(shielder.centerX, shielder.centerY, 8, ['#2196F3', '#64B5F6', '#B3E5FC']);
-      battleStep = 5; battleTimer = 0;
-    } else if (battleStep === 5 && battleTimer > 0.8) {
-      const dying = cards[2];
-      dying.die();
-      spawnParticles(dying.centerX, dying.centerY, 30, ['#FF9800', '#9E9E9E', '#424242', '#FAFAFA']);
-      triggerShake(6, 0.18);
-      deathCount++;
-      battleStep = 6; battleTimer = 0;
-    } else if (battleStep === 6 && battleTimer > 2.0) {
-      battleRunning = false; battleStep = 0; battleTimer = 0;
-      cards[2].hp = 350; cards[2]._deathPhase = 'alive'; cards[2].alpha = 1; cards[2].scale = 1;
-      cards[4].hp = 160; cards[4].attacked = false;
-      cards[3].buffDef = 0;
-      document.querySelectorAll('button').forEach(b => b.classList.remove('active'));
-    }
-  }
-
-  // ── 渲染 ──────────────────────────────────────────────────────────
-  ctx.save();
-  ctx.translate(shake.offsetX, shake.offsetY);
-
-  // 背景渐变
-  const bg = ctx.createLinearGradient(0, 0, 0, H);
-  bg.addColorStop(0, '#080814');
-  bg.addColorStop(0.45, '#1A1A2E');
-  bg.addColorStop(0.55, '#1A1A2E');
-  bg.addColorStop(1, '#080814');
-  ctx.fillStyle = bg;
-  ctx.fillRect(-20, -20, W + 40, H + 40);
-
-  // 星空背景
-  drawStars();
-
-  // 道路分隔
-  for (let i = 1; i < 3; i++) {
-    ctx.strokeStyle = 'rgba(255,255,255,0.05)';
-    ctx.lineWidth = 1;
-    ctx.beginPath(); ctx.moveTo(i * laneWidth(), H * 0.1); ctx.lineTo(i * laneWidth(), H * 0.9); ctx.stroke();
-  }
-
-  // 战斗分隔线
-  ctx.strokeStyle = 'rgba(108,99,255,0.25)';
-  ctx.lineWidth = 2; ctx.setLineDash([8, 6]);
-  ctx.beginPath(); ctx.moveTo(0, H * 0.45); ctx.lineTo(W, H * 0.45); ctx.stroke();
-  ctx.setLineDash([]);
-
-  // 道路
-  drawLane(H * 0.1, laneWidth(), '#EA4335', '敌方线路1');
-  drawLane(H * 0.1 + laneWidth(), laneWidth(), '#EA4335', '敌方线路2');
-  drawLane(H * 0.1 + laneWidth() * 2, laneWidth(), '#EA4335', '敌方线路3');
-  drawLane(H * 0.55, laneWidth(), '#1A73E8', '我方线路1');
-  drawLane(H * 0.55 + laneWidth(), laneWidth(), '#1A73E8', '我方线路2');
-  drawLane(H * 0.55 + laneWidth() * 2, laneWidth(), '#1A73E8', '我方线路3');
-
-  // 生命值
-  ctx.font = 'bold 13px sans-serif'; ctx.textAlign = 'left';
-  ctx.fillStyle = '#FF5252'; ctx.fillText('敌方 ❤️ 25/30', 16, H * 0.48);
-  ctx.fillStyle = '#4CAF50'; ctx.fillText('我方 ❤️ 22/30', 16, H * 0.53);
-
-  // 法力水晶
-  for (let i = 0; i < 10; i++) {
-    const filled = i < 4;
-    ctx.beginPath(); ctx.arc(W - 24, H * 0.42 + i * 16, 6, 0, Math.PI * 2);
-    ctx.fillStyle = filled ? '#2196F3' : '#263238';
-    ctx.fill();
-    if (filled) { ctx.strokeStyle = '#90CAF9'; ctx.lineWidth = 1; ctx.stroke(); }
-  }
-  ctx.font = '11px sans-serif'; ctx.textAlign = 'right';
-  ctx.fillStyle = '#2196F3'; ctx.fillText('4/10', W - 24, H * 0.42 - 8);
-
-  // 回合指示
-  turnPulse += 0.016;
-  const turnScale = 1 + Math.sin(turnPulse) * 0.04;
-  ctx.save(); ctx.translate(W / 2, H * 0.455 + 14); ctx.scale(turnScale, turnScale);
-  ctx.fillStyle = '#4CAF50';
-  ctx.beginPath(); ctx.roundRect(-55, -14, 110, 28, 14); ctx.fill();
-  ctx.font = 'bold 14px sans-serif'; ctx.fillStyle = 'white'; ctx.textAlign = 'center';
-  ctx.fillText('⚔️ 你的回合', 0, 5);
-  ctx.restore();
-
-  // 粒子
-  for (const p of particles) p.draw();
-  // 卡牌
-  for (const c of cards) c.draw();
-  // 伤害文字
-  for (const d of damageTexts) d.draw();
-
-  ctx.restore();
-}
-
-// 启动时播放部署动画
-setTimeout(() => {
-  [0, 1, 2].forEach((i, idx) => {
-    setTimeout(() => {
-      const c = cards[i];
-      c.deploy();
-      spawnParticles(c.centerX, c.centerY, 12, [RARITY_COLORS[c.rarity], '#FFFFFF']);
-    }, idx * 220);
-  });
-  [3, 4, 5].forEach((i, idx) => {
-    setTimeout(() => {
-      const c = cards[i];
-      c.deploy();
-      spawnParticles(c.centerX, c.centerY, 12, [RARITY_COLORS[c.rarity], '#FFFFFF']);
-    }, 700 + idx * 220);
-  });
-}, 300);
-
-requestAnimationFrame(draw);
