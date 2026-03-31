@@ -72,10 +72,16 @@ class _BattleScreenContent extends StatelessWidget {
                       ),
                     ),
                   ),
+                  // 战斗日志（右上角悬浮）
+                  Positioned(
+                    top: 120,
+                    right: 8,
+                    child: _CombatLogPanel(logs: battle.combatLog),
+                  ),
                   // 顶层: Flutter UI 层
                   Column(
                     children: [
-                      _buildTopBar(state),
+                      _buildTopBar(state, battle),
                       const SizedBox(height: 8),
                       // 敌方线路指示
                       _buildEnemyFieldIndicator(state),
@@ -98,36 +104,55 @@ class _BattleScreenContent extends StatelessWidget {
     );
   }
 
-  Widget _buildTopBar(BattleState state) {
+  Widget _buildTopBar(BattleState state, BattleProvider battle) {
     return Container(
       padding: const EdgeInsets.all(12),
       color: Colors.black26,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          Text(
-            '回合 ${state.turnCount}',
-            style: const TextStyle(color: Colors.white, fontSize: 16),
-          ),
-          Row(
+          // 回合数
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
             children: [
-              const Icon(Icons.smart_toy, color: Colors.red, size: 20),
-              const SizedBox(width: 8),
               Text(
-                '❤️ ${state.enemyHealth}',
-                style:
-                    const TextStyle(color: Colors.red, fontWeight: FontWeight.bold),
+                '回合 ${state.turnCount}',
+                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
               ),
+              if (!state.isPlayerTurn)
+                const Text(
+                  '敌方回合...',
+                  style: TextStyle(color: Colors.red, fontSize: 11),
+                ),
             ],
           ),
+          // 敌方：生命 + 意图
+          Row(
+            children: [
+              _EnemyIntentBadge(
+                icon: battle.enemyIntentIcon,
+                description: battle.getEnemyIntentDescription(),
+              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.smart_toy, color: Colors.red, size: 20),
+              const SizedBox(width: 4),
+              Text(
+                '${state.enemyHealth}',
+                style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 16),
+              ),
+              const Text(' ❤️', style: TextStyle(color: Colors.red, fontSize: 12)),
+            ],
+          ),
+          // 玩家生命
           Row(
             children: [
               Text(
-                '❤️ ${state.playerHealth}',
-                style: const TextStyle(
-                    color: Colors.green, fontWeight: FontWeight.bold),
+                '${state.playerHealth}',
+                style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 16),
               ),
-              const SizedBox(width: 8),
+              const Text(' ❤️', style: TextStyle(color: Colors.green, fontSize: 12)),
+              const SizedBox(width: 4),
               const Icon(Icons.person, color: Colors.green, size: 20),
             ],
           ),
@@ -191,15 +216,33 @@ class _BattleScreenContent extends StatelessWidget {
                   style: TextStyle(color: Colors.white54, fontSize: 12)),
               Row(
                 children: List.generate(10, (i) {
-                  return Container(
+                  final filled = i < state.playerMana;
+                  // 新充能的水晶有脉冲动画
+                  final isNew = i == state.playerMana - 1;
+                  return AnimatedContainer(
+                    duration: Duration(milliseconds: isNew ? 400 : 200),
                     width: 12,
                     height: 12,
                     margin: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color:
-                          i < state.playerMana ? Colors.blue : Colors.grey[800],
-                      border: Border.all(color: Colors.blue.withOpacity(0.5)),
+                      color: filled
+                          ? (isNew
+                              ? const Color(0xFF64B5F6)
+                              : Colors.blue)
+                          : Colors.grey[800],
+                      border: Border.all(
+                          color: filled
+                              ? Colors.blue.withOpacity(0.7)
+                              : Colors.white12),
+                      boxShadow: filled && isNew
+                          ? [
+                              BoxShadow(
+                                  color: Colors.blue.withOpacity(0.6),
+                                  blurRadius: 6,
+                                  spreadRadius: 1)
+                            ]
+                          : null,
                     ),
                   );
                 }),
@@ -210,17 +253,41 @@ class _BattleScreenContent extends StatelessWidget {
               ),
             ],
           ),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            decoration: BoxDecoration(
-              color: state.isPlayerTurn ? Colors.green : Colors.red,
-              borderRadius: BorderRadius.circular(20),
-            ),
-            child: Text(
-              state.isPlayerTurn ? '你的回合' : '敌方回合',
-              style:
-                  const TextStyle(color: Colors.white, fontWeight: FontWeight.bold),
-            ),
+          // 回合指示器（带呼吸动画）
+          TweenAnimationBuilder<double>(
+            tween: Tween(begin: 0.95, end: 1.05),
+            duration: const Duration(milliseconds: 800),
+            curve: Curves.easeInOut,
+            builder: (context, scale, child) {
+              return Transform.scale(
+                scale: state.isPlayerTurn ? scale : 1.0,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                  decoration: BoxDecoration(
+                    color: state.isPlayerTurn
+                        ? Colors.green.withOpacity(0.9)
+                        : Colors.red.withOpacity(0.9),
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: [
+                      BoxShadow(
+                        color: (state.isPlayerTurn ? Colors.green : Colors.red)
+                            .withOpacity(0.4),
+                        blurRadius: 12,
+                        spreadRadius: 1,
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    state.isPlayerTurn ? '⚔️ 你的回合' : '🤖 敌方回合',
+                    style: const TextStyle(
+                        color: Colors.white,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 14),
+                  ),
+                ),
+              );
+            },
           ),
           Column(
             children: [
@@ -330,17 +397,24 @@ class _BattleScreenContent extends StatelessWidget {
         itemBuilder: (context, index) {
           final card = state.playerHand[index];
           final isSelected = battle.selectedCard?.id == card.id;
+          final canPlay = card.stats.cost <= state.playerMana;
 
           return GestureDetector(
             onTap: () => battle.selectCard(isSelected ? null : card),
+            onLongPress: () => _showCardPreview(context, card),
             child: Container(
               margin: const EdgeInsets.only(right: 8),
               child: Opacity(
-                opacity: card.stats.cost <= state.playerMana ? 1.0 : 0.5,
-                child: CardWidget(
-                  card: card,
-                  isSelected: isSelected,
-                  scale: 0.6,
+                opacity: canPlay ? 1.0 : 0.5,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 150),
+                  transform: Matrix4.identity()
+                    ..translate(0.0, isSelected ? -6.0 : 0.0),
+                  child: CardWidget(
+                    card: card,
+                    isSelected: isSelected,
+                    scale: 0.6,
+                  ),
                 ),
               ),
             ),
@@ -398,60 +472,298 @@ class _BattleScreenContent extends StatelessWidget {
       userProvider.recordLoss();
     }
 
+    final isWin = result == BattleResult.playerWin;
+
     showDialog(
       context: context,
       barrierDismissible: false,
-      builder: (ctx) => AlertDialog(
-        backgroundColor: const Color(0xFF1A1A2E),
-        title: Text(
-          result == BattleResult.playerWin ? '🎉 胜利!' : '💀 失败',
-          style: TextStyle(
-            color: result == BattleResult.playerWin ? Colors.green : Colors.red,
-            fontSize: 24,
+      builder: (ctx) => _BattleResultDialog(result: result),
+    );
+  }
+}
+
+class _BattleResultDialog extends StatefulWidget {
+  final BattleResult result;
+  const _BattleResultDialog({required this.result});
+
+  @override
+  State<_BattleResultDialog> createState() => _BattleResultDialogState();
+}
+
+class _BattleResultDialogState extends State<_BattleResultDialog>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _scale;
+  late Animation<double> _opacity;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 600),
+      vsync: this,
+    );
+    _scale = CurvedAnimation(parent: _controller, curve: Curves.elasticOut);
+    _opacity = CurvedAnimation(parent: _controller, curve: Curves.easeIn);
+    _controller.forward();
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isWin = widget.result == BattleResult.playerWin;
+    final winColor = isWin ? Colors.green : Colors.red;
+    final winEmoji = isWin ? '🏆' : '💀';
+
+    return AnimatedBuilder(
+      animation: _controller,
+      builder: (context, child) {
+        return Opacity(
+          opacity: _opacity.value,
+          child: Transform.scale(
+            scale: _scale.value,
+            child: Dialog(
+              backgroundColor: Colors.transparent,
+              child: Container(
+                padding: const EdgeInsets.all(24),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF1A1A2E),
+                  borderRadius: BorderRadius.circular(20),
+                  border: Border.all(color: winColor.withOpacity(0.5), width: 2),
+                  boxShadow: [
+                    BoxShadow(
+                      color: winColor.withOpacity(0.3),
+                      blurRadius: 30,
+                      spreadRadius: 5,
+                    ),
+                  ],
+                ),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    // 大表情
+                    Text(
+                      winEmoji,
+                      style: const TextStyle(fontSize: 56),
+                    ),
+                    const SizedBox(height: 12),
+                    // 标题
+                    Text(
+                      isWin ? '🎉 胜利!' : '💀 失败',
+                      style: TextStyle(
+                        color: winColor,
+                        fontSize: 28,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      isWin ? '恭喜你获得了胜利!' : '再接再厉，下次一定!',
+                      style: const TextStyle(color: Colors.white70, fontSize: 14),
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: 20),
+                    Consumer<UserProvider>(
+                      builder: (ctx, user, _) => Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _StatChip(
+                            icon: Icons.emoji_events,
+                            iconColor: Colors.amber,
+                            label: '胜率',
+                            value: '${user.winRate}%',
+                          ),
+                          const SizedBox(width: 16),
+                          _StatChip(
+                            icon: Icons.check_circle,
+                            iconColor: Colors.green,
+                            label: '胜场',
+                            value: '${user.totalWins}',
+                          ),
+                          const SizedBox(width: 16),
+                          _StatChip(
+                            icon: Icons.cancel,
+                            iconColor: Colors.red,
+                            label: '负场',
+                            value: '${user.totalLosses}',
+                          ),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              Navigator.pop(context);
+                            },
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: Colors.white54,
+                              side: const BorderSide(color: Colors.white24),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            child: const Text('返回'),
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: ElevatedButton(
+                            onPressed: () {
+                              Navigator.pop(context);
+                              // 重新开始
+                            },
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: winColor.withOpacity(0.8),
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                            ),
+                            child: const Text('再战一局',
+                                style: TextStyle(color: Colors.white)),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+            ),
           ),
-          textAlign: TextAlign.center,
+        );
+      },
+    );
+  }
+}
+
+class _StatChip extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final String value;
+
+  const _StatChip({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, color: iconColor, size: 18),
+        const SizedBox(height: 2),
+        Text(label, style: const TextStyle(color: Colors.white38, fontSize: 10)),
+        Text(value, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)),
+      ],
+    );
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 敌方意图徽章
+// ════════════════════════════════════════════════════════════════════════════
+
+class _EnemyIntentBadge extends StatelessWidget {
+  final IconData icon;
+  final String description;
+
+  const _EnemyIntentBadge({required this.icon, required this.description});
+
+  @override
+  Widget build(BuildContext context) {
+    return Tooltip(
+      message: '敌方意图: $description',
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 3),
+        decoration: BoxDecoration(
+          color: Colors.red.withOpacity(0.2),
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: Colors.red.withOpacity(0.4)),
         ),
-        content: Column(
+        child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
+            Icon(icon, color: Colors.red, size: 14),
+            const SizedBox(width: 3),
             Text(
-              result == BattleResult.playerWin
-                  ? '恭喜你获得了胜利!'
-                  : '再接再厉!',
-              style: const TextStyle(color: Colors.white),
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 16),
-            Consumer<UserProvider>(
-              builder: (ctx, user, _) => Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  const Icon(Icons.emoji_events, color: Colors.amber, size: 20),
-                  const SizedBox(width: 6),
-                  Text(
-                    '胜率 ${user.winRate}%',
-                    style: const TextStyle(color: Colors.white70),
-                  ),
-                  const SizedBox(width: 16),
-                  Text(
-                    '${user.totalWins}胜 ${user.totalLosses}负',
-                    style: const TextStyle(color: Colors.white54),
-                  ),
-                ],
-              ),
+              description,
+              style: const TextStyle(color: Colors.red, fontSize: 9),
             ),
           ],
         ),
-        actions: [
-          TextButton(
-            onPressed: () {
-              Navigator.pop(ctx);
-              Navigator.pop(context);
-            },
-            child: const Text('返回', style: TextStyle(color: Colors.white)),
-          ),
-        ],
       ),
     );
   }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 战斗日志面板
+// ════════════════════════════════════════════════════════════════════════════
+
+class _CombatLogPanel extends StatelessWidget {
+  final List<String> logs;
+
+  const _CombatLogPanel({required this.logs});
+
+  @override
+  Widget build(BuildContext context) {
+    if (logs.isEmpty) return const SizedBox.shrink();
+
+    return Container(
+      height: 80,
+      margin: const EdgeInsets.symmetric(horizontal: 8),
+      padding: const EdgeInsets.all(6),
+      decoration: BoxDecoration(
+        color: Colors.black.withOpacity(0.5),
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: Colors.white12),
+      ),
+      child: ListView.builder(
+        reverse: true,
+        itemCount: logs.length,
+        itemBuilder: (context, i) {
+          final reversedIndex = logs.length - 1 - i;
+          return Padding(
+            padding: const EdgeInsets.symmetric(vertical: 1),
+            child: Text(
+              logs[reversedIndex],
+              style: TextStyle(
+                color: Colors.white.withOpacity(0.7),
+                fontSize: 10,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          );
+        },
+      ),
+    );
+  }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 卡牌长按预览弹窗
+// ════════════════════════════════════════════════════════════════════════════
+
+void _showCardPreview(BuildContext context, GameCard card) {
+  showDialog(
+    context: context,
+    barrierColor: Colors.black54,
+    builder: (ctx) => GestureDetector(
+      onTap: () => Navigator.pop(ctx),
+      child: Center(
+        child: CardWidget(
+          card: card,
+          scale: 1.0,
+        ),
+      ),
+    ),
+  );
 }
