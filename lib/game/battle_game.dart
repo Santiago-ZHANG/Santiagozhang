@@ -113,6 +113,12 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
       case 'damage':
         _playDamageNumber(event);
         break;
+      case 'heal':
+        _playHealEffect(event);
+        break;
+      case 'shield':
+        _playShieldEffect(event);
+        break;
     }
   }
 
@@ -205,6 +211,29 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
 
     triggerShake(intensity: 20, duration: 0.5);
     _addParticleEffect(targetPos, particleColor, _makeHitParticles(particleColor));
+  }
+
+  void _playHealEffect(BattleEvent event) {
+    // 治疗效果：在对应生命值条上方显示绿色向上粒子
+    final healthBar = event.isPlayerAttacking
+        ? _playerHealthBar
+        : _enemyHealthBar;
+    if (healthBar != null) {
+      // 用普通的漂浮粒子代替
+      final pos = healthBar.position + Vector2(healthBar.size.x / 2, 0);
+      game?.add(_HealParticleComponent(position: pos, healAmount: event.damage ?? 5));
+    }
+  }
+
+  void _playShieldEffect(BattleEvent event) {
+    // 护盾效果：在对应生命值条上方显示蓝色向上粒子
+    final healthBar = event.isPlayerAttacking
+        ? _playerHealthBar
+        : _enemyHealthBar;
+    if (healthBar != null) {
+      final pos = healthBar.position + Vector2(healthBar.size.x / 2, 0);
+      game?.add(_ShieldParticleComponent(position: pos));
+    }
   }
 
   void _playDeathEffect(BattleEvent event) {
@@ -1220,4 +1249,136 @@ class LineComponent extends PositionComponent {
       ..color = color
       ..strokeWidth = strokeWidth);
   }
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 治疗飘浮特效组件
+// ════════════════════════════════════════════════════════════════════════════
+
+class _HealParticleComponent extends PositionComponent {
+  final int healAmount;
+  double _elapsed = 0;
+  final double duration = 1.2;
+  final List<_HealParticle> _particles = [];
+
+  _HealParticleComponent({
+    required Vector2 position,
+    required this.healAmount,
+  }) : super(position: position, size: Vector2.zero()) {
+    final random = Random();
+    for (int i = 0; i < 10; i++) {
+      _particles.add(_HealParticle(
+        x: (random.nextDouble() - 0.5) * 40,
+        speed: 60 + random.nextDouble() * 40,
+        size: 5 + random.nextDouble() * 4,
+      ));
+    }
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _elapsed += dt;
+    if (_elapsed >= duration) {
+      removeFromParent();
+    }
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final progress = _elapsed / duration;
+    final opacity = (1 - progress).clamp(0.0, 1.0);
+
+    if (progress < 0.6) {
+      final textScale = 1.0 + (1 - progress / 0.3) * 0.5;
+      final tp = TextPainter(
+        text: TextSpan(
+          text: '+$healAmount',
+          style: TextStyle(
+            fontSize: 18 * textScale,
+            fontWeight: FontWeight.bold,
+            color: Colors.green.withAlpha((opacity * 255).round()),
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, Offset(-tp.width / 2, -30 - progress * 25));
+    }
+
+    for (final p in _particles) {
+      final yOff = -p.speed * progress;
+      final xOff = p.x * sin(progress * pi * 2);
+      canvas.drawCircle(
+        Offset(xOff, yOff),
+        p.size * (1 - progress * 0.5),
+        Paint()
+          ..color = Colors.lightGreenAccent.withAlpha((opacity * 200).round())
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+      );
+    }
+  }
+}
+
+class _HealParticle {
+  final double x;
+  final double speed;
+  final double size;
+  _HealParticle({required this.x, required this.speed, required this.size});
+}
+
+// ════════════════════════════════════════════════════════════════════════════
+// 护盾获得特效组件
+// ════════════════════════════════════════════════════════════════════════════
+
+class _ShieldParticleComponent extends PositionComponent {
+  double _elapsed = 0;
+  final double duration = 1.0;
+  final List<_ShieldParticle> _particles = [];
+
+  _ShieldParticleComponent({required Vector2 position})
+      : super(position: position, size: Vector2.zero()) {
+    final random = Random();
+    for (int i = 0; i < 8; i++) {
+      _particles.add(_ShieldParticle(
+        angle: random.nextDouble() * pi * 2,
+        speed: 30 + random.nextDouble() * 30,
+        size: 4 + random.nextDouble() * 4,
+      ));
+    }
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _elapsed += dt;
+    if (_elapsed >= duration) {
+      removeFromParent();
+    }
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final progress = _elapsed / duration;
+    final opacity = (1 - progress).clamp(0.0, 1.0);
+
+    for (final p in _particles) {
+      final dist = p.speed * progress;
+      final x = cos(p.angle) * dist;
+      final y = sin(p.angle) * dist - 20 * progress;
+      canvas.drawCircle(
+        Offset(x, y),
+        p.size * (1 - progress * 0.5),
+        Paint()
+          ..color = Colors.cyanAccent.withAlpha((opacity * 200).round())
+          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+      );
+    }
+  }
+}
+
+class _ShieldParticle {
+  final double angle;
+  final double speed;
+  final double size;
+  _ShieldParticle({required this.angle, required this.speed, required this.size});
 }

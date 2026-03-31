@@ -227,6 +227,11 @@ class BattleSystem {
         } else {
           enemyHealth = (enemyHealth + healAmount).clamp(0, 30);
         }
+        eventQueue.add(BattleEvent(
+          type: 'heal',
+          isPlayerAttacking: isPlayer,
+          damage: healAmount,
+        ));
         break;
       case 'shield':
         if (isPlayer) {
@@ -234,6 +239,11 @@ class BattleSystem {
         } else {
           enemyShield += 10;
         }
+        eventQueue.add(BattleEvent(
+          type: 'shield',
+          isPlayerAttacking: isPlayer,
+          damage: 10,
+        ));
         break;
       case 'damage':
         final targetField = isPlayer ? enemyField : playerField;
