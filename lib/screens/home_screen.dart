@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 import '../core/daily_challenge.dart';
 import '../core/daily_challenge_manager.dart';
 import '../core/achievement_system.dart';
+import '../core/guide_system.dart';
 import '../models/card.dart';
 import '../providers/card_collection.dart';
 import '../providers/user_provider.dart';
@@ -106,8 +107,30 @@ class _NavItem {
 }
 
 /// 首页内容
-class _HomeContent extends StatelessWidget {
+class _HomeContent extends StatefulWidget {
   const _HomeContent();
+
+  @override
+  State<_HomeContent> createState() => _HomeContentState();
+}
+
+class _HomeContentState extends State<_HomeContent> {
+  bool _guideShown = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (!_guideShown && !GuideManager.isCompleted) {
+      _guideShown = true;
+      // 首次进入时显示引导
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        final collection = Provider.of<CardCollection>(context, listen: false);
+        if (collection.cards.isEmpty) {
+          GuideManager.showGuideDialog(context);
+        }
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
