@@ -39,6 +39,7 @@ class BattleProvider extends ChangeNotifier {
   void startBattle(List<GameCard> playerCards) {
     _battle = BattleSystem();
     _battle!.initBattle(playerCards);
+    _battle!.setLogCallback(addLog);
     _state = _battle!.getState();
     _isPlayerTurn = true;
     _selectedLane = null;

@@ -8,7 +8,14 @@ class EnemyAI {
   final BattleSystem battle;
   final Random _random = Random();
 
-  EnemyAI(this.battle);
+  /// 日志回调，由 BattleProvider 传入
+  final void Function(String message)? onLog;
+
+  EnemyAI(this.battle, {this.onLog});
+
+  void _log(String message) {
+    onLog?.call('🤖 $message');
+  }
 
   /// 执行完整AI回合
   void takeTurn() {
@@ -19,13 +26,17 @@ class EnemyAI {
     final strategy = _chooseStrategy(situation);
 
     // 3. 按策略出牌
-    _executeStrategy(strategy, situation);
+    final cardsPlayed = _executeStrategy(strategy, situation);
+    if (cardsPlayed > 0) {
+      _log('出牌 $cardsPlayed 张');
+    }
 
     // 4. 触发战斗阶段
     battle.combatPhase();
 
     // 5. 结束回合
     battle.endTurn();
+    _log('结束回合');
   }
 
   /// 分析当前局势
@@ -103,11 +114,12 @@ class EnemyAI {
   }
 
   /// 执行策略
-  void _executeStrategy(_Strategy strategy, _Situation situation) {
+  int _executeStrategy(_Strategy strategy, _Situation situation) {
     // 按费用从高到低出牌（高费先出，避免卡手）
     final sortedHand = List<GameCard>.from(battle.enemyHand)
       ..sort((a, b) => b.stats.cost.compareTo(a.stats.cost));
 
+    int count = 0;
     for (final card in sortedHand) {
       if (card.stats.cost > battle.enemyMana) continue;
 
@@ -115,8 +127,11 @@ class EnemyAI {
       final targetLane = _chooseLaneForCard(card, strategy, situation);
       if (targetLane != null) {
         battle.playCard(card, targetLane, isPlayer: false);
+        _log('打出「${card.name}」至线路${targetLane + 1}');
+        count++;
       }
     }
+    return count;
   }
 
   /// 为单张卡选择最优线路

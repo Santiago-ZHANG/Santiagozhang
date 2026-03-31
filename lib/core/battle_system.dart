@@ -110,6 +110,9 @@ class BattleSystem {
   /// 动画事件队列 — Flame 层每帧消费
   final List<BattleEvent> eventQueue = [];
 
+  /// 日志回调 — 由 BattleProvider 注入
+  void Function(String)? _logCallback;
+
   BattleSystem()
       : playerField = [[], [], []],
         enemyField = [[], [], []];
@@ -645,6 +648,11 @@ class BattleSystem {
     return events;
   }
 
+  /// 设置日志回调（由 BattleProvider 调用）
+  void setLogCallback(void Function(String)? fn) {
+    _logCallback = fn;
+  }
+
   void endTurn() {
     isPlayerTurn = !isPlayerTurn;
 
@@ -672,7 +680,7 @@ class BattleSystem {
   }
 
   void _enemyAI() {
-    final ai = EnemyAI(this);
+    final ai = EnemyAI(this, onLog: _logCallback);
     ai.takeTurn();
   }
 
