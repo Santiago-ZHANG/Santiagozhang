@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:provider/provider.dart';
+import 'core/achievement_system.dart';
 import 'screens/home_screen.dart';
 
 /// 应用主题配置
@@ -125,11 +127,14 @@ class CardRealmApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      title: '卡灵战境',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.darkTheme,
-      home: const HomeScreen(),
+    return ChangeNotifierProvider(
+      create: (_) => AchievementManager(),
+      child: MaterialApp(
+        title: '卡灵战境',
+        debugShowCheckedModeBanner: false,
+        theme: AppTheme.darkTheme,
+        home: const HomeScreen(),
+      ),
     );
   }
 }

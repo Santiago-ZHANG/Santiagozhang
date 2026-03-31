@@ -6,6 +6,7 @@ import 'package:camera/camera.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../core/ai_card_generator.dart';
+import '../core/achievement_system.dart';
 import '../models/card.dart';
 import '../providers/card_collection.dart';
 import '../providers/user_provider.dart';
@@ -177,6 +178,9 @@ class _ScannerScreenState extends State<ScannerScreen>
     // 保存到收藏
     collection.addCard(card);
 
+    // 触发收集成就
+    _checkCollectionAchievements(card, context);
+
     // 显示卡牌预览弹窗
     if (mounted) {
       _showCardPreviewDialog(context, card);
@@ -188,6 +192,26 @@ class _ScannerScreenState extends State<ScannerScreen>
       _scanProgress = 0.0;
       _detectedFeatures = null;
     });
+  }
+
+  void _checkCollectionAchievements(GameCard card, BuildContext context) {
+    try {
+      final manager = Provider.of<AchievementManager>(context, listen: false);
+      // 收集数量成就（基于当前收藏总数）
+      manager.increment('collect_10', amount: 1);
+      manager.increment('collect_50', amount: 1);
+      manager.increment('collect_100', amount: 1);
+      // 扫描次数
+      manager.increment('scan_50');
+      // 稀有度成就
+      if (card.rarity == CardRarity.ssr) {
+        manager.increment('first_ssr');
+      } else if (card.rarity == CardRarity.ur) {
+        manager.increment('first_ur');
+      }
+    } catch (_) {
+      // AchievementManager not available - ignore
+    }
   }
 
   void _showCardPreviewDialog(BuildContext context, GameCard card) {

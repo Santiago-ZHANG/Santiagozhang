@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:flame/game.dart';
 import '../core/battle_system.dart';
+import '../core/achievement_system.dart';
 import '../models/card.dart';
 import '../providers/battle_provider.dart';
 import '../providers/user_provider.dart';
@@ -504,6 +505,37 @@ class _BattleScreenContent extends StatelessWidget {
       barrierDismissible: false,
       builder: (ctx) => _BattleResultDialog(result: result, onRestart: onRestart),
     );
+
+    // 触发成就检查
+    _checkBattleAchievements(result, context);
+  }
+
+  void _checkBattleAchievements(BattleResult result, BuildContext context) {
+    try {
+      final achievementManager =
+          Provider.of<AchievementManager>(context, listen: false);
+      final battleProvider =
+          Provider.of<BattleProvider>(context, listen: false);
+
+      // 首胜
+      achievementManager.increment('first_win');
+      // 第一场对战
+      achievementManager.increment('first_battle');
+
+      if (result == BattleResult.playerWin) {
+        // 胜利次数
+        achievementManager.increment('win_10');
+        achievementManager.increment('win_50');
+        achievementManager.increment('win_100');
+        // 完美胜利（满血获胜）
+        final state = battleProvider.state;
+        if (state != null && state.playerHealth == 30) {
+          achievementManager.increment('perfect_victory');
+        }
+      }
+    } catch (_) {
+      // AchievementManager not available - ignore
+    }
   }
 }
 
