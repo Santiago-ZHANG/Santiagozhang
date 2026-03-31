@@ -201,6 +201,46 @@ class GameCard {
     }
   }
 
+  static int getMaxHp(CardRarity rarity) {
+    switch (rarity) {
+      case CardRarity.n: return 300;
+      case CardRarity.r: return 500;
+      case CardRarity.sr: return 800;
+      case CardRarity.ssr: return 1200;
+      case CardRarity.ur: return 1800;
+    }
+  }
+
+  static int getMaxAttack(CardRarity rarity) {
+    switch (rarity) {
+      case CardRarity.n: return 100;
+      case CardRarity.r: return 180;
+      case CardRarity.sr: return 280;
+      case CardRarity.ssr: return 450;
+      case CardRarity.ur: return 650;
+    }
+  }
+
+  static int getMaxDefense(CardRarity rarity) {
+    switch (rarity) {
+      case CardRarity.n: return 80;
+      case CardRarity.r: return 140;
+      case CardRarity.sr: return 220;
+      case CardRarity.ssr: return 360;
+      case CardRarity.ur: return 520;
+    }
+  }
+
+  static int getMaxSpeed(CardRarity rarity) {
+    switch (rarity) {
+      case CardRarity.n: return 80;
+      case CardRarity.r: return 140;
+      case CardRarity.sr: return 220;
+      case CardRarity.ssr: return 360;
+      case CardRarity.ur: return 520;
+    }
+  }
+
   /// 稀有度对应的固定属性占比
   static double getFixedRatio(CardRarity rarity) {
     switch (rarity) {

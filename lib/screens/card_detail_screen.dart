@@ -123,6 +123,12 @@ class CardDetailScreen extends StatelessWidget {
             const SizedBox(height: 12),
             _buildStatsGrid(),
 
+            // Visual stat bars
+            const SizedBox(height: 20),
+            _buildSectionTitle('强度评估'),
+            const SizedBox(height: 12),
+            _buildStatBars(color),
+
             // Keywords
             if (card.keywords.isNotEmpty) ...[
               const SizedBox(height: 20),
@@ -314,6 +320,171 @@ class CardDetailScreen extends StatelessWidget {
               ),
               textAlign: TextAlign.right,
             ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildStatBars(Color rarityColor) {
+    // 以该稀有度上限为100%基准
+    final maxHp = GameCard.getMaxHp(card.rarity);
+    final maxAtk = GameCard.getMaxAttack(card.rarity);
+    final maxDef = GameCard.getMaxDefense(card.rarity);
+    final maxSpd = GameCard.getMaxSpeed(card.rarity);
+
+    return Container(
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.05),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: rarityColor.withOpacity(0.3)),
+      ),
+      child: Column(
+        children: [
+          _buildRarityStatBar('❤️ 生命', card.stats.hp, maxHp, Colors.red, rarityColor),
+          const SizedBox(height: 10),
+          _buildRarityStatBar('⚔️ 攻击', card.stats.attack, maxAtk, Colors.orange, rarityColor),
+          const SizedBox(height: 10),
+          _buildRarityStatBar('🛡 防御', card.stats.defense, maxDef, Colors.blue, rarityColor),
+          const SizedBox(height: 10),
+          _buildRarityStatBar('⚡ 速度', card.stats.speed, maxSpd, Colors.yellow, rarityColor),
+          if (card.stats.effect > 0) ...[
+            const SizedBox(height: 10),
+            _buildRarityStatBar('✨ 效果', card.stats.effect, 50, Colors.purple, rarityColor),
+          ],
+          const SizedBox(height: 12),
+          // 总评
+          _buildPowerRating(rarityColor),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildRarityStatBar(
+    String label,
+    int value,
+    int maxValue,
+    Color barColor,
+    Color rarityColor,
+  ) {
+    final percentage = (value / maxValue).clamp(0.0, 1.0);
+    final grade = _getGrade(percentage);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(label, style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 12)),
+            Row(
+              children: [
+                Text(
+                  '$value / $maxValue',
+                  style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 11),
+                ),
+                const SizedBox(width: 8),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 1),
+                  decoration: BoxDecoration(
+                    color: grade['color'] as Color,
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                  child: Text(
+                    grade['label'] as String,
+                    style: const TextStyle(color: Colors.white, fontSize: 9, fontWeight: FontWeight.bold),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+        const SizedBox(height: 4),
+        Stack(
+          children: [
+            Container(
+              height: 8,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            FractionallySizedBox(
+              widthFactor: percentage,
+              child: Container(
+                height: 8,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(colors: [barColor.withOpacity(0.7), barColor]),
+                  borderRadius: BorderRadius.circular(4),
+                  boxShadow: percentage > 0.7
+                      ? [BoxShadow(color: barColor.withOpacity(0.5), blurRadius: 4)]
+                      : null,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Map<String, dynamic> _getGrade(double percentage) {
+    if (percentage >= 0.9) return {'label': 'SSS', 'color': const Color(0xFFFFD700)};
+    if (percentage >= 0.8) return {'label': 'SS', 'color': const Color(0xFFFF9800)};
+    if (percentage >= 0.7) return {'label': 'S', 'color': const Color(0xFFFF5722)};
+    if (percentage >= 0.5) return {'label': 'A', 'color': const Color(0xFF4CAF50)};
+    if (percentage >= 0.3) return {'label': 'B', 'color': const Color(0xFF2196F3)};
+    return {'label': 'C', 'color': Colors.grey};
+  }
+
+  Widget _buildPowerRating(Color rarityColor) {
+    final total = card.stats.totalPoints;
+    final maxTotal = GameCard.getMaxPoints(card.rarity);
+    final ratio = (total / maxTotal).clamp(0.0, 1.0);
+    final grade = _getGrade(ratio);
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: (grade['color'] as Color).withOpacity(0.15),
+        borderRadius: BorderRadius.circular(10),
+        border: Border.all(color: (grade['color'] as Color).withOpacity(0.4)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Row(
+            children: [
+              Icon(Icons.trending_up, color: grade['color'] as Color, size: 20),
+              const SizedBox(width: 8),
+              const Text('总评',
+                  style: TextStyle(color: Colors.white70, fontSize: 13)),
+            ],
+          ),
+          Row(
+            children: [
+              Text(
+                '$total / $maxTotal',
+                style: const TextStyle(color: Colors.white60, fontSize: 12),
+              ),
+              const SizedBox(width: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                decoration: BoxDecoration(
+                  color: grade['color'],
+                  borderRadius: BorderRadius.circular(6),
+                ),
+                child: Text(
+                  '评级 ${grade['label']}',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontWeight: FontWeight.bold,
+                    fontSize: 12,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
