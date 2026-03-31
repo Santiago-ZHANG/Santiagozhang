@@ -142,24 +142,53 @@ class _StoryDialogState extends State<StoryDialog>
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    // 说话者名字
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 4,
-                      ),
-                      decoration: BoxDecoration(
-                        color: current.speakerColor.withOpacity(0.3),
-                        borderRadius: BorderRadius.circular(8),
-                      ),
-                      child: Text(
-                        current.speakerName,
-                        style: TextStyle(
-                          color: current.speakerColor,
-                          fontWeight: FontWeight.bold,
-                          fontSize: 14,
+                    // 说话者名字 + 头像圆
+                    Row(
+                      children: [
+                        // 角色头像圆
+                        Container(
+                          width: 36, height: 36,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: current.speakerColor.withOpacity(0.3),
+                            border: Border.all(color: current.speakerColor, width: 2),
+                            boxShadow: [
+                              BoxShadow(color: current.speakerColor.withOpacity(0.4), blurRadius: 8),
+                            ],
+                          ),
+                          child: Center(
+                            child: Text(
+                              current.speakerName.isNotEmpty
+                                  ? current.speakerName[0].toUpperCase()
+                                  : '?',
+                              style: TextStyle(
+                                color: current.speakerColor,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                          ),
                         ),
-                      ),
+                        const SizedBox(width: 10),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 10,
+                            vertical: 4,
+                          ),
+                          decoration: BoxDecoration(
+                            color: current.speakerColor.withOpacity(0.25),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Text(
+                            current.speakerName,
+                            style: TextStyle(
+                              color: current.speakerColor,
+                              fontWeight: FontWeight.bold,
+                              fontSize: 14,
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 12),
                     // 对话文字

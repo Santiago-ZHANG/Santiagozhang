@@ -174,44 +174,74 @@ class _HomeContentState extends State<_HomeContent> {
 
   Widget _buildHeader(UserProvider userProvider) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
-          const Column(
+          // Logo区：渐变色标题
+          Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                '卡灵战境',
-                style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold,
+              ShaderMask(
+                shaderCallback: (bounds) => const LinearGradient(
+                  colors: [Color(0xFF6C63FF), Color(0xFFAB47BC), Color(0xFFFF6D00)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ).createShader(bounds),
+                child: const Text(
+                  '卡灵战境',
+                  style: TextStyle(
+                    color: Colors.white,
+                    fontSize: 26,
+                    fontWeight: FontWeight.w900,
+                    letterSpacing: 1,
+                  ),
                 ),
               ),
-              Text(
-                'CardRealm',
-                style: TextStyle(color: Colors.white54, fontSize: 14),
+              const SizedBox(height: 2),
+              Row(
+                children: [
+                  Container(
+                    width: 6, height: 6, decoration: const BoxDecoration(
+                      shape: BoxShape.circle, color: Colors.green),
+                  ),
+                  const SizedBox(width: 6),
+                  const Text(
+                    'CardRealm  ·  AI Card Battle',
+                    style: TextStyle(color: Colors.white38, fontSize: 11, letterSpacing: 0.5),
+                  ),
+                ],
               ),
             ],
           ),
+          // 制作次数徽章
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
             decoration: BoxDecoration(
-              color: Colors.purple.withOpacity(0.3),
+              gradient: const LinearGradient(
+                colors: [Color(0xFF6C63FF), Color(0xFF9C27B0)],
+                begin: Alignment.topLeft, end: Alignment.bottomRight,
+              ),
               borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: Colors.purple),
+              border: Border.all(color: Colors.white24),
+              boxShadow: [
+                BoxShadow(color: const Color(0xFF6C63FF).withOpacity(0.4), blurRadius: 10, spreadRadius: 1),
+              ],
             ),
             child: Row(
               children: [
-                const Icon(Icons.auto_awesome, color: Colors.purple, size: 18),
-                const SizedBox(width: 8),
+                const Icon(Icons.auto_awesome, color: Colors.white, size: 16),
+                const SizedBox(width: 7),
                 Text(
-                  '${userProvider.freeCardCredits} 次',
+                  '${userProvider.freeCardCredits}',
                   style: const TextStyle(
-                    color: Colors.white,
-                    fontWeight: FontWeight.bold,
+                    color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15,
                   ),
+                ),
+                const Text(
+                  ' 次',
+                  style: TextStyle(color: Colors.white70, fontSize: 12),
+                ),
                 ),
               ],
             ),
@@ -333,45 +363,12 @@ class _HomeContentState extends State<_HomeContent> {
 
   Widget _buildFeatureGrid(BuildContext context) {
     final features = [
-      {
-        'icon': Icons.people,
-        'title': '对战',
-        'color': Colors.red,
-        'action': () => _startBattle(context)
-      },
-      {
-        'icon': Icons.auto_stories,
-        'title': '故事模式',
-        'color': const Color(0xFF4169E1),
-        'action': () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const StoryScreen()),
-            )
-      },
-      {
-        'icon': Icons.style,
-        'title': '卡组',
-        'color': Colors.orange,
-        'action': () {}
-      },
-      {
-        'icon': Icons.museum,
-        'title': '文物扫描',
-        'color': const Color(0xFFD4AF37),
-        'action': () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const RelicScannerScreen()),
-            )
-      },
-      {
-        'icon': Icons.shopping_bag,
-        'title': '商店',
-        'color': Colors.green,
-        'action': () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => const ShopScreen()),
-            )
-      },
+      {'icon': Icons.bolt,         'title': '对战', 'subtitle': 'PVP Battle',       'color': const Color(0xFFFF5252), 'action': () => _startBattle(context)},
+      {'icon': Icons.auto_stories, 'title': '故事', 'subtitle': 'Story Mode',      'color': const Color(0xFF4169E1), 'action': () => Navigator.push(context, MaterialPageRoute(builder: (_) => const StoryScreen()))},
+      {'icon': Icons.style,        'title': '卡组', 'subtitle': 'Deck Builder',   'color': const Color(0xFFFF9800), 'action': () => {}},
+      {'icon': Icons.museum,       'title': '文物', 'subtitle': 'Relic Scan',     'color': const Color(0xFFD4AF37), 'action': () => Navigator.push(context, MaterialPageRoute(builder: (_) => const RelicScannerScreen()))},
+      {'icon': Icons.shopping_bag, 'title': '商店', 'subtitle': 'Shop',           'color': const Color(0xFF00C853), 'action': () => Navigator.push(context, MaterialPageRoute(builder: (_) => const ShopScreen()))},
+      {'icon': Icons.emoji_events, 'title': '成就', 'subtitle': 'Achievements',  'color': const Color(0xFF9C27B0), 'action': () => Navigator.push(context, MaterialPageRoute(builder: (_) => const AchievementScreen()))},
     ];
 
     return GridView.builder(
@@ -386,30 +383,38 @@ class _HomeContentState extends State<_HomeContent> {
       itemCount: features.length,
       itemBuilder: (context, index) {
         final feature = features[index];
+        final fc = feature['color'] as Color;
         return GestureDetector(
           onTap: feature['action'] as VoidCallback,
           child: Container(
             decoration: BoxDecoration(
-              color: (feature['color'] as Color).withOpacity(0.15),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: (feature['color'] as Color).withOpacity(0.3),
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [fc.withOpacity(0.25), fc.withOpacity(0.08)],
               ),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: fc.withOpacity(0.35), width: 1.5),
+              boxShadow: [
+                BoxShadow(color: fc.withOpacity(0.15), blurRadius: 8, spreadRadius: 0),
+              ],
             ),
-            child: Row(
+            child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Icon(feature['icon'] as IconData,
-                    color: feature['color'] as Color, size: 28),
-                const SizedBox(width: 12),
+                Icon(feature['icon'] as IconData, color: fc, size: 30),
+                const SizedBox(height: 7),
                 Text(
                   feature['title'] as String,
                   style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 18,
-                    fontWeight: FontWeight.bold,
+                    color: Colors.white, fontSize: 15, fontWeight: FontWeight.bold,
                   ),
                 ),
+                if (feature.containsKey('subtitle'))
+                  Text(
+                    feature['subtitle'] as String,
+                    style: TextStyle(color: fc.withOpacity(0.7), fontSize: 10),
+                  ),
               ],
             ),
           ),
