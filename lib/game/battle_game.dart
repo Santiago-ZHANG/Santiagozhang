@@ -163,6 +163,18 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     // 突进动画（非阻塞）
     attacker.animateAttackTo(targetSlotPos);
 
+    // 添加攻击光线轨迹（攻击线和光效）
+    final isCrit = event.extra['isCrit'] == true;
+    final beamColor = event.isPlayerAttacking
+        ? (isCrit ? const Color(0xFFFF1744) : const Color(0xFF2196F3))
+        : (isCrit ? const Color(0xFFFF1744) : const Color(0xFFFF5722));
+    add(AttackBeam(
+      start: attacker.absoluteCenter,
+      end: targetSlotPos,
+      color: beamColor,
+      isCrit: isCrit,
+    ));
+
     // 延迟后在目标位置播放命中特效
     await Future.delayed(const Duration(milliseconds: 150));
 
@@ -485,6 +497,82 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
 }
 
 // ---------------------------------------------------------------------------
+// 攻击光线轨迹
+// ---------------------------------------------------------------------------
+
+/// 攻击光线轨迹组件 - 攻击时在攻击者和目标之间绘制一条发光轨迹
+class AttackBeam extends PositionComponent {
+  final Vector2 start;
+  final Vector2 end;
+  final Color color;
+  final bool isCrit;
+  double _elapsed = 0;
+  final double duration;
+
+  AttackBeam({
+    required this.start,
+    required this.end,
+    required this.color,
+    this.isCrit = false,
+    this.duration = 0.25,
+  }) : super(position: start, size: Vector2(2000, 60));
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _elapsed += dt;
+    if (_elapsed >= duration) {
+      removeFromParent();
+    }
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final t = (_elapsed / duration).clamp(0.0, 1.0);
+    // 光线从起点向终点扩展
+    final currentEnd = Vector2(
+      lerp(start.x, end.x, t),
+      lerp(start.y, end.y, t),
+    );
+
+    // 外发光
+    final outerPaint = Paint()
+      ..color = color.withAlpha(((1 - t) * 100).round())
+      ..strokeWidth = isCrit ? 18 : 12
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
+    canvas.drawLine(start, currentEnd, outerPaint);
+
+    // 中间亮线
+    final midPaint = Paint()
+      ..color = color.withAlpha(((1 - t) * 200).round())
+      ..strokeWidth = isCrit ? 6 : 4
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(start, currentEnd, midPaint);
+
+    // 核心白线
+    final corePaint = Paint()
+      ..color = Colors.white.withAlpha(((1 - t) * 180).round())
+      ..strokeWidth = isCrit ? 2.5 : 1.5
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    canvas.drawLine(start, currentEnd, corePaint);
+
+    // 暴击时的附加十字闪光
+    if (isCrit && t > 0.3 && t < 0.8) {
+      final alpha = ((1 - (t - 0.3) / 0.5) * 150).round();
+      final cp = Paint()
+        ..color = Colors.yellow.withAlpha(alpha)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+      canvas.drawCircle(currentEnd, 20, cp);
+    }
+  }
+
+  static double lerp(double a, double b, double t) => a + (b - a) * t;
+}
+
 // 卡牌精灵组件
 // ---------------------------------------------------------------------------
 
@@ -836,12 +924,12 @@ class CardSprite extends PositionComponent with TapCallbacks {
   /// 显示伤害数字
   void showDamageNumber(int damage, {bool isCrit = false}) {
     if (damage <= 0) return;
-    // 根据伤害类型选择颜色
+    // 根据伤害类型选择颜色和前缀
     Color dmgColor;
     String prefix;
     if (isCrit) {
       dmgColor = const Color(0xFFFF1744);
-      prefix = '💥 ';
+      prefix = 'CRIT '; // 用文字替代emoji，避免Canvas渲染问题
     } else if (battleCard.buffAttack > 0 || battleCard.buffHp > 0) {
       dmgColor = const Color(0xFF69F0AE);
       prefix = '';

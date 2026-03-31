@@ -167,7 +167,7 @@ class _BattleScreenContent extends StatelessWidget {
                 '${state.enemyHealth}',
                 style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 16),
               ),
-              const Text(' ❤️', style: TextStyle(color: Colors.red, fontSize: 12)),
+              const Icon(Icons.favorite, color: Colors.red, size: 14),
             ],
           ),
           // 玩家生命
@@ -177,7 +177,7 @@ class _BattleScreenContent extends StatelessWidget {
                 '${state.playerHealth}',
                 style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 16),
               ),
-              const Text(' ❤️', style: TextStyle(color: Colors.green, fontSize: 12)),
+              const Icon(Icons.favorite, color: Colors.green, size: 14),
               const SizedBox(width: 4),
               const Icon(Icons.person, color: Colors.green, size: 20),
             ],
@@ -305,7 +305,7 @@ class _BattleScreenContent extends StatelessWidget {
                     ],
                   ),
                   child: Text(
-                    state.isPlayerTurn ? '⚔️ 你的回合' : '🤖 敌方回合',
+                    state.isPlayerTurn ? 'BATTLE' : 'ENEMY TURN',
                     style: const TextStyle(
                         color: Colors.white,
                         fontWeight: FontWeight.bold,

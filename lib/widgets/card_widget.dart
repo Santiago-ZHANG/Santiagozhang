@@ -1,31 +1,97 @@
 import 'package:flutter/material.dart';
 import '../models/card.dart';
 
-/// 元素颜色映射
+/// 元素颜色映射（火/水/木/土/雷/光/暗）
 Color getElementColor(String element) {
   switch (element.toLowerCase()) {
-    case 'fire': return const Color(0xFFFF4500);
-    case 'water': return const Color(0xFF1E90FF);
-    case 'wood': return const Color(0xFF32CD32);
-    case 'earth': return const Color(0xFF8B4513);
+    case 'fire':    return const Color(0xFFFF4500);
+    case 'water':   return const Color(0xFF1E90FF);
+    case 'wood':    return const Color(0xFF32CD32);
+    case 'earth':   return const Color(0xFF8B4513);
     case 'thunder': return const Color(0xFFFFD700);
-    case 'light': return const Color(0xFFFFD700);
-    case 'dark': return const Color(0xFF4B0082);
-    default: return Colors.grey;
+    case 'light':   return const Color(0xFFFFF176);
+    case 'dark':    return const Color(0xFF7B1FA2);
+    default:        return Colors.grey;
   }
 }
 
 /// 元素图标
 IconData getElementIcon(String element) {
   switch (element.toLowerCase()) {
-    case 'fire': return Icons.local_fire_department;
-    case 'water': return Icons.water_drop;
-    case 'wood': return Icons.eco;
-    case 'earth': return Icons.terrain;
+    case 'fire':    return Icons.local_fire_department;
+    case 'water':   return Icons.water_drop;
+    case 'wood':    return Icons.eco;
+    case 'earth':   return Icons.terrain;
     case 'thunder': return Icons.flash_on;
-    case 'light': return Icons.wb_sunny;
-    case 'dark': return Icons.dark_mode;
-    default: return Icons.help_outline;
+    case 'light':   return Icons.wb_sunny;
+    case 'dark':    return Icons.dark_mode;
+    default:        return Icons.help_outline;
+  }
+}
+
+/// 关键词能力定义（类炉石风格）
+class KeywordAbility {
+  final String name;
+  final String abbr;
+  final IconData icon;
+  final Color color;
+  const KeywordAbility(this.name, this.abbr, this.icon, this.color);
+}
+
+const List<KeywordAbility> KEYWORD_ABILITIES = [
+  KeywordAbility('突袭', 'RU', Icons.directions_run, Color(0xFFFF6B35)),
+  KeywordAbility('嘲讽', 'TA', Icons.shield, Color(0xFF4FC3F7)),
+  KeywordAbility('剧毒', 'PO', Icons.warning_amber, Color(0xFF9C27B0)),
+  KeywordAbility('圣盾', 'DS', Icons.blur_on, Color(0xFFFFD700)),
+  KeywordAbility('吸血', 'LC', Icons.bloodtype, Color(0xFFB71C1C)),
+  KeywordAbility('冲锋', 'CH', Icons.rocket_launch, Color(0xFFFF5252)),
+  KeywordAbility('冻结', 'FZ', Icons.severe_cold, Color(0xFF00BCD4)),
+  KeywordAbility('隐匿', 'SL', Icons.visibility_off, Color(0xFF607D8B)),
+];
+
+/// 根据关键词文本获取对应能力定义
+KeywordAbility? getKeywordAbility(String keyword) {
+  for (var kw in KEYWORD_ABILITIES) {
+    if (keyword.contains(kw.name) || keyword.contains(kw.abbr)) return kw;
+  }
+  return null;
+}
+
+/// 获取关键词列表（从卡牌技能描述中解析）
+List<String> getCardKeywords(GameCard card) {
+  if (card.skills == null) return [];
+  final keywords = <String>[];
+  for (var skill in card.skills!) {
+    final desc = skill.description.toLowerCase();
+    for (var kw in KEYWORD_ABILITIES) {
+      if (desc.contains(kw.name.toLowerCase())) {
+        keywords.add(kw.abbr);
+      }
+    }
+  }
+  return keywords;
+}
+
+/// 稀有度对应颜色（带渐变）
+Color getRarityPrimaryColor(String rarity) {
+  switch (rarity.toLowerCase()) {
+    case 'n':   return const Color(0xFF9E9E9E);
+    case 'r':   return const Color(0xFF1E88E5);
+    case 'sr':  return const Color(0xFF8E24AA);
+    case 'ssr': return const Color(0xFFE65100);
+    case 'ur':  return const Color(0xFFFFD600);
+    default:    return const Color(0xFF9E9E9E);
+  }
+}
+
+Color getRaritySecondaryColor(String rarity) {
+  switch (rarity.toLowerCase()) {
+    case 'n':   return const Color(0xFF757575);
+    case 'r':   return const Color(0xFF64B5F6);
+    case 'sr':  return const Color(0xFFCE93D8);
+    case 'ssr': return const Color(0xFFFFCA28);
+    case 'ur':  return const Color(0xFFFFF176);
+    default:    return const Color(0xFF757575);
   }
 }
 
@@ -70,6 +136,9 @@ class CardWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final elemColor = getElementColor(_getCardElement());
+    final rarColor  = _getRarityColor(card.rarity);
+
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -78,18 +147,42 @@ class CardWidget extends StatelessWidget {
         transformAlignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(isSmall ? 8 : 12),
+          // 稀有度渐变边框
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: isSelected
+                ? [Colors.yellow.shade300, Colors.yellow.shade700]
+                : [
+                    rarColor.withOpacity(0.8),
+                    rarColor.withOpacity(0.4),
+                    rarColor,
+                  ],
+          ),
           border: Border.all(
-            color: isSelected
-                ? Colors.yellow
-                : _getRarityColor(card.rarity),
-            width: isSelected ? 3 : 2,
+            color: isSelected ? Colors.yellow : rarColor,
+            width: isSelected ? 2.5 : 1.5,
           ),
           boxShadow: [
+            // 元素氛围光
             BoxShadow(
-              color: _getRarityColor(card.rarity).withOpacity(0.4),
-              blurRadius: isSelected ? 16 : 8,
-              spreadRadius: isSelected ? 3 : 1,
+              color: elemColor.withOpacity(hasAttacked ? 0.1 : 0.3),
+              blurRadius: isSelected ? 20 : 12,
+              spreadRadius: isSelected ? 4 : 2,
             ),
+            // 稀有度光晕
+            BoxShadow(
+              color: rarColor.withOpacity(hasAttacked ? 0.15 : 0.35),
+              blurRadius: isSelected ? 16 : 8,
+              spreadRadius: isSelected ? 2 : 1,
+            ),
+            // 攻击就绪：绿色脉冲光（用边框暗示）
+            if (!hasAttacked)
+              BoxShadow(
+                color: Colors.green.withOpacity(0.35),
+                blurRadius: 10,
+                spreadRadius: 1,
+              ),
           ],
         ),
         child: Stack(
@@ -103,12 +196,14 @@ class CardWidget extends StatelessWidget {
                   width: isSmall ? 100 : 160,
                   height: isSmall ? 140 : 260,
                   decoration: BoxDecoration(
+                    // 背景融入元素色调
                     gradient: LinearGradient(
-                      begin: Alignment.topCenter,
-                      end: Alignment.bottomCenter,
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
                       colors: [
-                        _getRarityColor(card.rarity).withOpacity(0.15),
-                        const Color(0xFF0D0D1A),
+                        elemColor.withOpacity(0.18),
+                        rarColor.withOpacity(0.08),
+                        const Color(0xFF080812),
                       ],
                     ),
                   ),
@@ -285,20 +380,48 @@ class CardWidget extends StatelessWidget {
         decoration: BoxDecoration(
           color: Colors.grey[900],
           borderRadius: BorderRadius.circular(6),
+          // 稀有度内边框 + 元素外发光
           border: Border.all(
-            color: _getRarityColor(card.rarity).withOpacity(0.3),
-            width: 1,
+            color: _getRarityColor(card.rarity).withOpacity(0.5),
+            width: 1.5,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: getElementColor(_getCardElement()).withOpacity(0.35),
+              blurRadius: 8,
+              spreadRadius: 1,
+            ),
+          ],
         ),
         child: ClipRRect(
           borderRadius: BorderRadius.circular(5),
-          child: card.imageUrl.isNotEmpty
-              ? Image.asset(
-                  card.imageUrl,
-                  fit: BoxFit.cover,
-                  errorBuilder: (_, __, ___) => _buildPlaceholder(),
-                )
-              : _buildPlaceholder(),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              if (card.imageUrl.isNotEmpty)
+                Image.asset(card.imageUrl, fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => _buildPlaceholder())
+              else
+                _buildPlaceholder(),
+              // 底部分级渐变（增强卡面层次感）
+              Positioned(
+                bottom: 0, left: 0, right: 0,
+                child: Container(
+                  height: 20,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      colors: [
+                        Colors.transparent,
+                        Colors.black.withOpacity(0.7),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -336,9 +459,9 @@ class CardWidget extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceAround,
           children: [
-            _buildStatMini('❤️', card.stats.hp, Colors.red),
-            _buildStatMini('⚔️', card.stats.attack, Colors.orange),
-            _buildStatMini('🛡️', card.stats.defense, Colors.blue),
+            _buildStatMini(Icons.favorite, card.stats.hp, Colors.red),
+            _buildStatMini(Icons.flash_on, card.stats.attack, Colors.orange),
+            _buildStatMini(Icons.shield, card.stats.defense, Colors.blue),
           ],
         ),
       );
@@ -355,18 +478,18 @@ class CardWidget extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildStat('❤️', card.stats.hp, Colors.red),
-              _buildStat('⚔️', card.stats.attack, Colors.orange),
-              _buildStat('🛡️', card.stats.defense, Colors.blue),
+              _buildStat(Icons.favorite, card.stats.hp, Colors.red),
+              _buildStat(Icons.flash_on, card.stats.attack, Colors.orange),
+              _buildStat(Icons.shield, card.stats.defense, Colors.blue),
             ],
           ),
           const SizedBox(height: 2),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceAround,
             children: [
-              _buildStat('⚡', card.stats.speed, Colors.yellow),
+              _buildStat(Icons.speed, card.stats.speed, Colors.yellow),
               if (card.stats.effect > 0)
-                _buildStat('✨', card.stats.effect, Colors.purple)
+                _buildStat(Icons.auto_awesome, card.stats.effect, Colors.purple)
               else
                 const SizedBox(width: 30),
             ],
@@ -376,11 +499,11 @@ class CardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildStat(String icon, int value, Color color) {
+  Widget _buildStat(IconData icon, int value, Color color) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(icon, style: const TextStyle(fontSize: 10)),
+        Icon(icon, color: color, size: 12),
         const SizedBox(width: 2),
         Text(
           '$value',
@@ -395,11 +518,11 @@ class CardWidget extends StatelessWidget {
     );
   }
 
-  Widget _buildStatMini(String icon, int value, Color color) {
+  Widget _buildStatMini(IconData icon, int value, Color color) {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text(icon, style: const TextStyle(fontSize: 8)),
+        Icon(icon, color: color, size: 9),
         const SizedBox(width: 1),
         Text(
           '$value',
@@ -469,11 +592,11 @@ class CardWidget extends StatelessWidget {
 
   Color _getRarityColor(CardRarity rarity) {
     switch (rarity) {
-      case CardRarity.n: return Colors.grey;
-      case CardRarity.r: return Colors.green;
-      case CardRarity.sr: return Colors.blue;
-      case CardRarity.ssr: return Colors.purple;
-      case CardRarity.ur: return Colors.orange;
+      case CardRarity.n:  return const Color(0xFF9E9E9E);
+      case CardRarity.r:  return const Color(0xFF1E88E5);
+      case CardRarity.sr: return const Color(0xFF8E24AA);
+      case CardRarity.ssr:return const Color(0xFFE65100);
+      case CardRarity.ur: return const Color(0xFFFFD600);
     }
   }
 

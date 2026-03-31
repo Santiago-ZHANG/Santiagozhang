@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card Realm · 游戏模拟操作</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  background: #07070F;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+               "Microsoft YaHei", sans-serif;
+  color: #E0E0E0;
+  overflow: hidden;
+  user-select: none;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* 顶部导航栏 */
+#navbar {
+  position: fixed; top: 0; left: 0; right: 0;
+  background: linear-gradient(to bottom, rgba(7,7,15,0.98) 0%, transparent 100%);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 10px 20px;
+  z-index: 100;
+}
+
+#logo {
+  font-size: 18px; font-weight: 900; letter-spacing: 2px;
+  color: #6C63FF;
+  text-shadow: 0 0 10px rgba(108,99,255,0.5);
+}
+
+#nav-buttons {
+  display: flex; gap: 15px;
+}
+
+.nav-btn {
+  padding: 8px 16px;
+  border: 1px solid rgba(108,99,255,0.3);
+  border-radius: 20px;
+  background: rgba(108,99,255,0.1);
+  color: #E0E0E0;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.nav-btn:hover {
+  background: rgba(108,99,255,0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(108,99,255,0.3);
+}
+
+.nav-btn.active {
+  background: linear-gradient(135deg, #6C63FF, #9C27B0);
+  border-color: #6C63FF;
+}
+
+/* 主内容区域 */
+#main-content {
+  flex: 1;
+  display: flex;
+  margin-top: 60px;
+  padding: 20px;
+  overflow: hidden;
+}
+
+/* 侧边栏 */
+#sidebar {
+  width: 200px;
+  background: rgba(13,13,28,0.8);
+  border-radius: 12px;
+  padding: 15px;
+  margin-right: 20px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.sidebar-section {
+  margin-bottom: 20px;
+}
+
+.sidebar-title {
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+}
+
+.sidebar-item {
+  padding: 8px 12px;
+  margin-bottom: 5px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  font-size: 13px;
+}
+
+.sidebar-item:hover {
+  background: rgba(108,99,255,0.1);
+}
+
+.sidebar-item.active {
+  background: rgba(108,99,255,0.2);
+  border-left: 3px solid #6C63FF;
+}
+
+/* 主游戏区域 */
+#game-area {
+  flex: 1;
+  background: rgba(13,13,28,0.8);
+  border-radius: 12px;
+  padding: 20px;
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,0.05);
+  overflow-y: auto;
+}
+
+/* 页面标题 */
+.page-title {
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: 2px;
+  color: #FFFFFF;
+  margin-bottom: 20px;
+  text-shadow: 0 0 10px rgba(108,99,255,0.3);
+}
+
+.page-subtitle {
+  font-size: 14px;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 25px;
+}
+
+/* 卡片网格 */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+/* 卡片样式 */
+.card {
+  background: linear-gradient(135deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02));
+  border-radius: 8px;
+  padding: 10px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 20px rgba(108,99,255,0.3);
+  border-color: #6C63FF;
+}
+
+.card-image {
+  width: 80px;
+  height: 108px;
+  margin: 0 auto 10px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #6C63FF, #9C27B0);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 32px;
+  color: white;
+  text-shadow: 0 0 10px rgba(255,255,255,0.5);
+}
+
+.card-name {
+  font-size: 12px;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: #FFFFFF;
+}
+
+.card-rarity {
+  font-size: 10px;
+  color: rgba(255,255,255,0.6);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+/* 按钮样式 */
+.btn {
+  padding: 10px 20px;
+  border-radius: 25px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-right: 10px;
+  margin-bottom: 10px;
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, #6C63FF, #9C27B0);
+  color: white;
+}
+
+.btn-secondary {
+  background: rgba(255,255,255,0.1);
+  color: #E0E0E0;
+  border: 1px solid rgba(255,255,255,0.2);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 12px rgba(108,99,255,0.3);
+}
+
+/* 状态面板 */
+.status-panel {
+  background: rgba(13,13,28,0.8);
+  border-radius: 8px;
+  padding: 15px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(255,255,255,0.05);
+}
+
+.status-item {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 13px;
+}
+
+.status-label {
+  color: rgba(255,255,255,0.6);
+}
+
+.status-value {
+  color: #FFFFFF;
+  font-weight: 600;
+}
+
+/* 战斗区域 */
+.battle-area {
+  display: flex;
+  flex-direction: column;
+  height: 400px;
+  border-radius: 8px;
+  overflow: hidden;
+  margin-bottom: 20px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+.battle-field {
+  flex: 1;
+  background: linear-gradient(135deg, rgba(7,7,15,0.9), rgba(13,13,28,0.9));
+  position: relative;
+  overflow: hidden;
+}
+
+.battle-controls {
+  background: rgba(13,13,28,0.9);
+  padding: 15px;
+  border-top: 1px solid rgba(255,255,255,0.05);
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* 商店区域 */
+.shop-section {
+  margin-bottom: 30px;
+}
+
+.shop-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 15px;
+  color: #FFFFFF;
+}
+
+.shop-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 15px;
+}
+
+.shop-item {
+  background: rgba(13,13,28,0.8);
+  border-radius: 8px;
+  padding: 15px;
+  border: 1px solid rgba(255,255,255,0.05);
+  transition: all 0.2s ease;
+}
+
+.shop-item:hover {
+  border-color: #6C63FF;
+  box-shadow: 0 4px 12px rgba(108,99,255,0.2);
+}
+
+.shop-item-name {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: #FFFFFF;
+}
+
+.shop-item-price {
+  font-size: 12px;
+  color: #6C63FF;
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+.shop-item-desc {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 15px;
+}
+
+/* 故事模式 */
+.story-chapters {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.story-chapter {
+  background: rgba(13,13,28,0.8);
+  border-radius: 8px;
+  padding: 15px;
+  border: 1px solid rgba(255,255,255,0.05);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.story-chapter:hover {
+  border-color: #6C63FF;
+  box-shadow: 0 4px 12px rgba(108,99,255,0.2);
+}
+
+.story-chapter-info {
+  flex: 1;
+}
+
+.story-chapter-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: #FFFFFF;
+}
+
+.story-chapter-desc {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+}
+
+.story-chapter-status {
+  font-size: 12px;
+  color: #6C63FF;
+  font-weight: 600;
+}
+
+/* 成就区域 */
+.achievements {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 15px;
+  margin-bottom: 20px;
+}
+
+.achievement {
+  background: rgba(13,13,28,0.8);
+  border-radius: 8px;
+  padding: 15px;
+  border: 1px solid rgba(255,255,255,0.05);
+  transition: all 0.2s ease;
+}
+
+.achievement:hover {
+  border-color: #6C63FF;
+  box-shadow: 0 4px 12px rgba(108,99,255,0.2);
+}
+
+.achievement-icon {
+  font-size: 24px;
+  margin-bottom: 10px;
+  color: #6C63FF;
+}
+
+.achievement-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 5px;
+  color: #FFFFFF;
+}
+
+.achievement-desc {
+  font-size: 12px;
+  color: rgba(255,255,255,0.6);
+  margin-bottom: 10px;
+}
+
+.achievement-progress {
+  font-size: 12px;
+  color: #6C63FF;
+  font-weight: 600;
+}
+
+/* 页面切换 */
+.page {
+  display: none;
+}
+
+.page.active {
+  display: block;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+  #main-content {
+    flex-direction: column;
+  }
+  
+  #sidebar {
+    width: 100%;
+    margin-right: 0;
+    margin-bottom: 20px;
+  }
+  
+  .card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  }
+}
+</style>
+</head>
+<body>
+
+<!-- 顶部导航栏 -->
+<div id="navbar">
+  <div id="logo">Card Realm</div>
+  <div id="nav-buttons">
+    <button class="nav-btn active" onclick="showPage('home')">首页</button>
+    <button class="nav-btn" onclick="showPage('battle')">战斗</button>
+    <button class="nav-btn" onclick="showPage('collection')">卡牌</button>
+    <button class="nav-btn" onclick="showPage('deck')">卡组</button>
+    <button class="nav-btn" onclick="showPage('shop')">商店</button>
+    <button class="nav-btn" onclick="showPage('story')">故事</button>
+    <button class="nav-btn" onclick="showPage('achievements')">成就</button>
+  </div>
+</div>
+
+<!-- 主内容区域 -->
+<div id="main-content">
+  <!-- 侧边栏 -->
+  <div id="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-title">玩家信息</div>
+      <div class="sidebar-item">等级: 10</div>
+      <div class="sidebar-item">经验: 1250/2000</div>
+      <div class="sidebar-item">金币: 5,000</div>
+      <div class="sidebar-item">钻石: 100</div>
+    </div>
+    
+    <div class="sidebar-section">
+      <div class="sidebar-title">快捷功能</div>
+      <div class="sidebar-item" onclick="showPage('collection')">卡牌收藏</div>
+      <div class="sidebar-item" onclick="showPage('deck')">卡组管理</div>
+      <div class="sidebar-item" onclick="showPage('shop')">购买卡牌</div>
+      <div class="sidebar-item" onclick="showPage('story')">故事模式</div>
+    </div>
+  </div>
+  
+  <!-- 主游戏区域 -->
+  <div id="game-area">
+    <!-- 首页 -->
+    <div id="home" class="page active">
+      <h1 class="page-title">欢迎来到 Card Realm</h1>
+      <p class="page-subtitle">收集卡牌，构建卡组，与其他玩家战斗，探索精彩故事</p>
+      
+      <div class="status-panel">
+        <div class="status-item">
+          <span class="status-label">总卡牌数:</span>
+          <span class="status-value">120/200</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">已解锁成就:</span>
+          <span class="status-value">15/50</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">总战斗场次:</span>
+          <span class="status-value">125</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">胜率:</span>
+          <span class="status-value">68%</span>
+        </div>
+      </div>
+      
+      <h2 class="page-title">推荐活动</h2>
+      <div class="card-grid">
+        <div class="card" onclick="showPage('battle')">
+          <div class="card-image">⚔️</div>
+          <div class="card-name">竞技场</div>
+          <div class="card-rarity">PVP</div>
+        </div>
+        <div class="card" onclick="showPage('story')">
+          <div class="card-image">📖</div>
+          <div class="card-name">故事模式</div>
+          <div class="card-rarity">PVE</div>
+        </div>
+        <div class="card" onclick="showPage('shop')">
+          <div class="card-image">🛒</div>
+          <div class="card-name">卡牌商店</div>
+          <div class="card-rarity">SHOP</div>
+        </div>
+        <div class="card" onclick="showPage('collection')">
+          <div class="card-image">📚</div>
+          <div class="card-name">卡牌收藏</div>
+          <div class="card-rarity">COLLECTION</div>
+        </div>
+      </div>
+      
+      <button class="btn btn-primary" onclick="startQuickBattle()">快速战斗</button>
+      <button class="btn btn-secondary" onclick="showPage('deck')">管理卡组</button>
+    </div>
+    
+    <!-- 战斗页面 -->
+    <div id="battle" class="page">
+      <h1 class="page-title">战斗模式</h1>
+      <p class="page-subtitle">选择战斗模式，挑战不同的对手</p>
+      
+      <div class="battle-area">
+        <div class="battle-field">
+          <div style="padding: 20px;">
+            <h3 style="margin-bottom: 15px;">战斗预览</h3>
+            <p style="margin-bottom: 10px;">选择下方按钮开始不同类型的战斗</p>
+          </div>
+        </div>
+        <div class="battle-controls">
+          <button class="btn btn-primary" onclick="startPVPBattle()">PVP 竞技场</button>
+          <button class="btn btn-secondary" onclick="startPVEBattle()">PVE 挑战</button>
+          <button class="btn btn-secondary" onclick="startStoryBattle()">故事战斗</button>
+        </div>
+      </div>
+      
+      <div class="status-panel">
+        <div class="status-item">
+          <span class="status-label">当前连胜:</span>
+          <span class="status-value">5场</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">最高连胜:</span>
+          <span class="status-value">12场</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">本周排名:</span>
+          <span class="status-value">156名</span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 卡牌收藏页面 -->
+    <div id="collection" class="page">
+      <h1 class="page-title">卡牌收藏</h1>
+      <p class="page-subtitle">查看和管理你的卡牌收藏</p>
+      
+      <div style="margin-bottom: 20px;">
+        <button class="btn btn-secondary" onclick="filterCards('all')">全部</button>
+        <button class="btn btn-secondary" onclick="filterCards('n')">普通 (N)</button>
+        <button class="btn btn-secondary" onclick="filterCards('r')">稀有 (R)</button>
+        <button class="btn btn-secondary" onclick="filterCards('sr')">超稀有 (SR)</button>
+        <button class="btn btn-secondary" onclick="filterCards('ssr')">超级超稀有 (SSR)</button>
+        <button class="btn btn-secondary" onclick="filterCards('ur')">究极稀有 (UR)</button>
+      </div>
+      
+      <div class="card-grid" id="card-collection">
+        <!-- 卡牌将通过JavaScript动态生成 -->
+      </div>
+    </div>
+    
+    <!-- 卡组管理页面 -->
+    <div id="deck" class="page">
+      <h1 class="page-title">卡组管理</h1>
+      <p class="page-subtitle">构建和管理你的战斗卡组</p>
+      
+      <div style="margin-bottom: 20px;">
+        <button class="btn btn-primary" onclick="createNewDeck()">创建新卡组</button>
+        <button class="btn btn-secondary" onclick="importDeck()">导入卡组</button>
+        <button class="btn btn-secondary" onclick="exportDeck()">导出卡组</button>
+      </div>
+      
+      <div class="status-panel">
+        <div class="status-item">
+          <span class="status-label">当前卡组:</span>
+          <span class="status-value">炎龙卡组</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">卡牌数量:</span>
+          <span class="status-value">30/30</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">平均费用:</span>
+          <span class="status-value">3.2</span>
+        </div>
+        <div class="status-item">
+          <span class="status-label">卡组胜率:</span>
+          <span class="status-value">72%</span>
+        </div>
+      </div>
+      
+      <div class="card-grid">
+        <!-- 卡组卡牌将通过JavaScript动态生成 -->
+      </div>
+    </div>
+    
+    <!-- 商店页面 -->
+    <div id="shop" class="page">
+      <h1 class="page-title">卡牌商店</h1>
+      <p class="page-subtitle">购买卡牌包和其他游戏物品</p>
+      
+      <div class="shop-section">
+        <h2 class="shop-title">卡牌包</h2>
+        <div class="shop-items">
+          <div class="shop-item">
+            <div class="shop-item-name">新手卡牌包</div>
+            <div class="shop-item-price">100 金币</div>
+            <div class="shop-item-desc">包含5张卡牌，至少1张稀有卡牌</div>
+            <button class="btn btn-primary" onclick="buyPack('beginner')">购买</button>
+          </div>
+          <div class="shop-item">
+            <div class="shop-item-name">高级卡牌包</div>
+            <div class="shop-item-price">500 金币</div>
+            <div class="shop-item-desc">包含5张卡牌，至少1张超稀有卡牌</div>
+            <button class="btn btn-primary" onclick="buyPack('advanced')">购买</button>
+          </div>
+          <div class="shop-item">
+            <div class="shop-item-name">传奇卡牌包</div>
+            <div class="shop-item-price">100 钻石</div>
+            <div class="shop-item-desc">包含5张卡牌，至少1张超级超稀有卡牌</div>
+            <button class="btn btn-primary" onclick="buyPack('legendary')">购买</button>
+          </div>
+        </div>
+      </div>
+      
+      <div class="shop-section">
+        <h2 class="shop-title">特殊物品</h2>
+        <div class="shop-items">
+          <div class="shop-item">
+            <div class="shop-item-name">金币礼包</div>
+            <div class="shop-item-price">50 钻石</div>
+            <div class="shop-item-desc">获得5,000金币</div>
+            <button class="btn btn-primary" onclick="buyItem('gold_pack')">购买</button>
+          </div>
+          <div class="shop-item">
+            <div class="shop-item-name">经验加成</div>
+            <div class="shop-item-price">30 钻石</div>
+            <div class="shop-item-desc">24小时内经验获取+50%</div>
+            <button class="btn btn-primary" onclick="buyItem('exp_boost')">购买</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 故事模式页面 -->
+    <div id="story" class="page">
+      <h1 class="page-title">故事模式</h1>
+      <p class="page-subtitle">探索Card Realm的世界观和剧情</p>
+      
+      <div class="story-chapters">
+        <div class="story-chapter" onclick="startChapter('chapter1')">
+          <div class="story-chapter-info">
+            <div class="story-chapter-title">第一章：起源</div>
+            <div class="story-chapter-desc">了解Card Realm的起源和基本规则</div>
+          </div>
+          <div class="story-chapter-status">已完成</div>
+        </div>
+        <div class="story-chapter" onclick="startChapter('chapter2')">
+          <div class="story-chapter-info">
+            <div class="story-chapter-title">第二章：元素觉醒</div>
+            <div class="story-chapter-desc">探索元素力量的奥秘</div>
+          </div>
+          <div class="story-chapter-status">已完成</div>
+        </div>
+        <div class="story-chapter" onclick="startChapter('chapter3')">
+          <div class="story-chapter-info">
+            <div class="story-chapter-title">第三章：龙之传说</div>
+            <div class="story-chapter-desc">与传说中的龙族相遇</div>
+          </div>
+          <div class="story-chapter-status">进行中</div>
+        </div>
+        <div class="story-chapter" onclick="startChapter('chapter4')">
+          <div class="story-chapter-info">
+            <div class="story-chapter-title">第四章：黑暗降临</div>
+            <div class="story-chapter-desc">面对来自黑暗的威胁</div>
+          </div>
+          <div class="story-chapter-status">未解锁</div>
+        </div>
+      </div>
+    </div>
+    
+    <!-- 成就页面 -->
+    <div id="achievements" class="page">
+      <h1 class="page-title">成就系统</h1>
+      <p class="page-subtitle">完成各种挑战，获得丰厚奖励</p>
+      
+      <div class="achievements">
+        <div class="achievement">
+          <div class="achievement-icon">🏆</div>
+          <div class="achievement-title">初出茅庐</div>
+          <div class="achievement-desc">完成第一场战斗</div>
+          <div class="achievement-progress">已完成</div>
+        </div>
+        <div class="achievement">
+          <div class="achievement-icon">⚔️</div>
+          <div class="achievement-title">战斗大师</div>
+          <div class="achievement-desc">赢得50场战斗</div>
+          <div class="achievement-progress">12/50</div>
+        </div>
+        <div class="achievement">
+          <div class="achievement-icon">📚</div>
+          <div class="achievement-title">收藏家</div>
+          <div class="achievement-desc">收集50张不同的卡牌</div>
+          <div class="achievement-progress">45/50</div>
+        </div>
+        <div class="achievement">
+          <div class="achievement-icon">🌟</div>
+          <div class="achievement-title">稀有猎人</div>
+          <div class="achievement-desc">获得10张超稀有卡牌</div>
+          <div class="achievement-progress">7/10</div>
+        </div>
+        <div class="achievement">
+          <div class="achievement-icon">📖</div>
+          <div class="achievement-title">故事爱好者</div>
+          <div class="achievement-desc">完成所有故事章节</div>
+          <div class="achievement-progress">2/4</div>
+        </div>
+        <div class="achievement">
+          <div class="achievement-icon">🏅</div>
+          <div class="achievement-title">竞技场王者</div>
+          <div class="achievement-desc">在竞技场达到钻石段位</div>
+          <div class="achievement-progress">未完成</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// 页面切换功能
+function showPage(pageId) {
+  // 隐藏所有页面
+  const pages = document.querySelectorAll('.page');
+  pages.forEach(page => page.classList.remove('active'));
+  
+  // 显示选中页面
+  document.getElementById(pageId).classList.add('active');
+  
+  // 更新导航按钮状态
+  const navButtons = document.querySelectorAll('.nav-btn');
+  navButtons.forEach(btn => btn.classList.remove('active'));
+  event.target.classList.add('active');
+  
+  // 如果是卡牌收藏页面，加载卡牌
+  if (pageId === 'collection') {
+    loadCards();
+  }
+}
+
+// 加载卡牌收藏
+function loadCards() {
+  const cardCollection = document.getElementById('card-collection');
+  cardCollection.innerHTML = '';
+  
+  // 模拟卡牌数据
+  const cards = [
+    { name: '焰龙·赤帝', rarity: 'ur', icon: '🐉' },
+    { name: '水龙·渊皇', rarity: 'ssr', icon: '🌊' },
+    { name: '霜凤·冰羽', rarity: 'sr', icon: '❄️' },
+    { name: '风刃·幻影', rarity: 'sr', icon: '💨' },
+    { name: '妖狐·九尾', rarity: 'sr', icon: '🦊' },
+    { name: '雷狼·裂空', rarity: 'r', icon: '⚡' },
+    { name: '竹隐·禅师', rarity: 'r', icon: '🎋' },
+    { name: '岩卫·镇山', rarity: 'n', icon: '🪨' },
+    { name: '幽冥咒', rarity: 'sr', icon: '💀' },
+    { name: '赤霄剑', rarity: 'ssr', icon: '⚔️' },
+    { name: '天机阁', rarity: 'ur', icon: '🏛️' },
+    { name: '龙祭召唤·古龙', rarity: 'sr', icon: '📜' },
+    { name: '金蝉脱壳', rarity: 'r', icon: '🐛' },
+  ];
+  
+  cards.forEach(card => {
+    const cardElement = document.createElement('div');
+    cardElement.className = 'card';
+    cardElement.innerHTML = `
+      <div class="card-image">${card.icon}</div>
+      <div class="card-name">${card.name}</div>
+      <div class="card-rarity">${card.rarity.toUpperCase()}</div>
+    `;
+    cardCollection.appendChild(cardElement);
+  });
+}
+
+// 过滤卡牌
+function filterCards(rarity) {
+  // 这里可以实现卡牌过滤逻辑
+  console.log('Filtering cards by rarity:', rarity);
+}
+
+// 快速战斗
+function startQuickBattle() {
+  alert('快速战斗开始！');
+  // 这里可以实现快速战斗逻辑
+}
+
+// PVP战斗
+function startPVPBattle() {
+  alert('PVP竞技场战斗开始！');
+  // 这里可以实现PVP战斗逻辑
+}
+
+// PVE战斗
+function startPVEEBattle() {
+  alert('PVE挑战开始！');
+  // 这里可以实现PVE战斗逻辑
+}
+
+// 故事战斗
+function startStoryBattle() {
+  alert('故事战斗开始！');
+  // 这里可以实现故事战斗逻辑
+}
+
+// 创建新卡组
+function createNewDeck() {
+  alert('创建新卡组！');
+  // 这里可以实现创建新卡组逻辑
+}
+
+// 导入卡组
+function importDeck() {
+  alert('导入卡组！');
+  // 这里可以实现导入卡组逻辑
+}
+
+// 导出卡组
+function exportDeck() {
+  alert('导出卡组！');
+  // 这里可以实现导出卡组逻辑
+}
+
+// 购买卡牌包
+function buyPack(type) {
+  alert(`购买${type}卡牌包！`);
+  // 这里可以实现购买卡牌包逻辑
+}
+
+// 购买物品
+function buyItem(type) {
+  alert(`购买${type}物品！`);
+  // 这里可以实现购买物品逻辑
+}
+
+// 开始故事章节
+function startChapter(chapter) {
+  alert(`开始${chapter}章节！`);
+  // 这里可以实现开始故事章节逻辑
+}
+
+// 初始化
+window.onload = function() {
+  // 加载卡牌收藏
+  loadCards();
+};
+</script>
+
+</body>
+</html>
