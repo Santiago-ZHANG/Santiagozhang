@@ -1,0 +1,1447 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡灵战境 · 全功能游戏模拟</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0d0d1a;
+  --bg2: #16213e;
+  --primary: #6C63FF;
+  --cyan: #00D9FF;
+  --accent: #00FF41;
+  --r-N: #888;
+  --r-R: #4CAF50;
+  --r-SR: #2196F3;
+  --r-SSR: #9C27B0;
+  --r-UR: #FF9800;
+  --text: #e0e0e0;
+  --text-dim: #888;
+  --gold: #FFD700;
+}
+body {
+  background: var(--bg);
+  font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: var(--text);
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* ═══════════════════════════════════════════════
+   TOP NAVBAR
+═══════════════════════════════════════════════ */
+#navbar {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  background: linear-gradient(to bottom, rgba(13,13,26,0.99) 0%, rgba(13,13,26,0.8) 100%);
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 0 24px; height: 56px;
+  backdrop-filter: blur(20px);
+  border-bottom: 1px solid rgba(108,99,255,0.15);
+}
+#logo {
+  font-size: 20px; font-weight: 900; letter-spacing: 3px;
+  background: linear-gradient(135deg, var(--primary), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+#nav-links { display: flex; gap: 4px; }
+.nav-link {
+  padding: 6px 14px; border-radius: 20px;
+  background: transparent; border: none;
+  color: var(--text-dim); font-size: 13px; font-weight: 500;
+  cursor: pointer; transition: all 0.2s;
+}
+.nav-link:hover { background: rgba(108,99,255,0.15); color: var(--text); }
+.nav-link.active {
+  background: rgba(108,99,255,0.2);
+  color: var(--primary);
+  border: 1px solid rgba(108,99,255,0.3);
+}
+#top-right {
+  display: flex; align-items: center; gap: 16px;
+}
+.resource {
+  display: flex; align-items: center; gap: 6px;
+  background: rgba(255,255,255,0.05);
+  padding: 5px 12px; border-radius: 20px;
+  font-size: 13px; font-weight: 600;
+}
+.resource-icon { font-size: 14px; }
+
+/* ═══════════════════════════════════════════════
+   MAIN CONTENT
+═══════════════════════════════════════════════ */
+#content {
+  padding: 70px 20px 20px;
+  max-width: 1200px; margin: 0 auto;
+}
+
+/* ═══════════════════════════════════════════════
+   PANELS
+═══════════════════════════════════════════════ */
+.panel { display: none; }
+.panel.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.panel-title {
+  font-size: 22px; font-weight: 900; letter-spacing: 2px;
+  margin-bottom: 6px; color: #fff;
+}
+.panel-sub {
+  font-size: 13px; color: var(--text-dim); margin-bottom: 24px;
+}
+.panel-header {
+  display: flex; align-items: flex-end; justify-content: space-between;
+  margin-bottom: 20px;
+}
+
+/* tab bar */
+.tab-bar { display: flex; gap: 4px; margin-bottom: 20px; flex-wrap: wrap; }
+.tab {
+  padding: 7px 16px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.08);
+  background: rgba(255,255,255,0.03); color: var(--text-dim);
+  font-size: 12px; cursor: pointer; transition: all 0.2s;
+}
+.tab:hover { background: rgba(108,99,255,0.1); color: var(--text); }
+.tab.active { background: rgba(108,99,255,0.2); border-color: rgba(108,99,255,0.4); color: var(--primary); }
+
+/* ═══════════════════════════════════════════════
+   HOME SCREEN
+═══════════════════════════════════════════════ */
+.home-hero {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f1629 100%);
+  border-radius: 16px; padding: 32px;
+  margin-bottom: 20px;
+  border: 1px solid rgba(108,99,255,0.2);
+  position: relative; overflow: hidden;
+}
+.home-hero::before {
+  content: ''; position: absolute; top: -100px; right: -100px;
+  width: 400px; height: 400px;
+  background: radial-gradient(ellipse, rgba(108,99,255,0.15) 0%, transparent 70%);
+  pointer-events: none;
+}
+.home-logo {
+  font-size: 36px; font-weight: 900; letter-spacing: 4px;
+  background: linear-gradient(135deg, var(--primary), var(--cyan));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 8px;
+}
+.home-tagline {
+  color: var(--accent); font-size: 13px; letter-spacing: 2px;
+  font-family: monospace; margin-bottom: 20px;
+}
+.home-stats {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 24px;
+}
+.home-stat {
+  background: rgba(0,0,0,0.3); border-radius: 10px;
+  padding: 14px; text-align: center;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.home-stat .val {
+  font-size: 22px; font-weight: 900;
+  font-family: 'Courier New', monospace;
+  color: var(--primary);
+}
+.home-stat .lbl { font-size: 11px; color: var(--text-dim); margin-top: 2px; }
+.home-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.btn {
+  padding: 12px 28px; border-radius: 30px; border: none;
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  transition: all 0.2s; letter-spacing: 1px;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--primary), #9C27B0);
+  color: #fff; box-shadow: 0 4px 20px rgba(108,99,255,0.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 24px rgba(108,99,255,0.5); }
+.btn-secondary {
+  background: rgba(108,99,255,0.15);
+  border: 1px solid rgba(108,99,255,0.3);
+  color: var(--primary);
+}
+.btn-secondary:hover { background: rgba(108,99,255,0.25); }
+.btn-accent {
+  background: linear-gradient(135deg, #00c853, #00e676);
+  color: #000; font-weight: 900;
+}
+.btn-sm { padding: 8px 18px; font-size: 12px; }
+
+.home-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 16px;
+}
+@media(max-width:700px) { .home-grid { grid-template-columns: 1fr; } .home-stats { grid-template-columns: repeat(2,1fr); } }
+
+.home-card {
+  background: rgba(22,33,62,0.6);
+  border-radius: 12px; padding: 20px;
+  border: 1px solid rgba(255,255,255,0.06);
+  cursor: pointer; transition: all 0.2s;
+}
+.home-card:hover { border-color: rgba(108,99,255,0.4); transform: translateY(-2px); }
+.home-card h3 { font-size: 15px; margin-bottom: 6px; color: #fff; }
+.home-card p { font-size: 12px; color: var(--text-dim); }
+.home-card .card-icon { font-size: 28px; margin-bottom: 10px; }
+
+/* ═══════════════════════════════════════════════
+   CARD DISPLAY
+═══════════════════════════════════════════════ */
+.game-card {
+  width: 110px; height: 156px;
+  border-radius: 10px; position: relative; cursor: pointer;
+  background: linear-gradient(145deg, #1a1a2e, #252545);
+  border: 2px solid var(--r-N);
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; padding: 8px 6px;
+  transition: all 0.2s; overflow: hidden;
+  box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+}
+.game-card::before {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(to bottom, rgba(255,255,255,0.06) 0%, transparent 40%);
+  pointer-events: none;
+}
+.game-card:hover { transform: translateY(-6px) scale(1.05); z-index: 10; }
+.game-card.r-N { border-color: var(--r-N); }
+.game-card.r-R { border-color: var(--r-R); box-shadow: 0 0 12px rgba(76,175,80,0.3); }
+.game-card.r-SR { border-color: var(--r-SR); box-shadow: 0 0 16px rgba(33,150,243,0.3); }
+.game-card.r-SSR { border-color: var(--r-SSR); box-shadow: 0 0 20px rgba(156,39,176,0.4); }
+.game-card.r-UR { border-color: var(--r-UR); box-shadow: 0 0 24px rgba(255,152,0,0.4); }
+.game-card .rarity-tag {
+  position: absolute; top: 4px; right: 4px;
+  font-size: 9px; font-weight: 900; padding: 1px 5px;
+  border-radius: 3px; letter-spacing: 1px;
+}
+.rarity-tag.r-N { background: rgba(136,136,136,0.3); color: var(--r-N); }
+.rarity-tag.r-R { background: rgba(76,175,80,0.3); color: var(--r-R); }
+.rarity-tag.r-SR { background: rgba(33,150,243,0.3); color: var(--r-SR); }
+.rarity-tag.r-SSR { background: rgba(156,39,176,0.3); color: var(--r-SSR); }
+.rarity-tag.r-UR { background: rgba(255,152,0,0.3); color: var(--r-UR); }
+.game-card .card-art {
+  font-size: 36px; margin-bottom: 6px; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.5));
+}
+.game-card .card-name {
+  font-size: 10px; font-weight: 700; text-align: center;
+  color: #fff; letter-spacing: 0.5px;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap; width: 100%;
+}
+.game-card .card-type {
+  font-size: 9px; color: var(--text-dim); margin-top: 2px;
+}
+.game-card .card-stats {
+  display: flex; gap: 8px; margin-top: 4px;
+}
+.game-card .stat {
+  font-size: 10px; font-weight: 700; font-family: monospace;
+}
+.stat-atk { color: #FF6B6B; }
+.stat-hp { color: #4CAF50; }
+.stat-spd { color: var(--cyan); }
+
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: 14px;
+}
+
+/* ═══════════════════════════════════════════════
+   CARD DETAIL MODAL
+═══════════════════════════════════════════════ */
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+  display: none; align-items: center; justify-content: center;
+  z-index: 300; backdrop-filter: blur(6px);
+}
+.modal-overlay.show { display: flex; }
+.modal {
+  background: linear-gradient(145deg, #1a1a2e, #16213e);
+  border-radius: 16px; padding: 28px;
+  border: 1px solid rgba(108,99,255,0.3);
+  max-width: 400px; width: 90%; max-height: 80vh; overflow-y: auto;
+  position: relative;
+}
+.modal-close {
+  position: absolute; top: 12px; right: 14px;
+  background: none; border: none; color: var(--text-dim);
+  font-size: 22px; cursor: pointer;
+}
+.modal-close:hover { color: #fff; }
+.modal-rarity { font-size: 11px; font-weight: 900; letter-spacing: 2px; margin-bottom: 4px; }
+.modal-rarity.r-N { color: var(--r-N); }
+.modal-rarity.r-R { color: var(--r-R); }
+.modal-rarity.r-SR { color: var(--r-SR); }
+.modal-rarity.r-SSR { color: var(--r-SSR); }
+.modal-rarity.r-UR { color: var(--r-UR); }
+.modal-name { font-size: 20px; font-weight: 900; color: #fff; margin-bottom: 4px; }
+.modal-title-text { font-size: 12px; color: var(--text-dim); margin-bottom: 20px; }
+.modal-art { font-size: 64px; text-align: center; margin-bottom: 16px; }
+.modal-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.modal-stat {
+  background: rgba(0,0,0,0.3); border-radius: 8px; padding: 10px; text-align: center;
+  border: 1px solid rgba(255,255,255,0.06);
+}
+.modal-stat .ms-val { font-size: 20px; font-weight: 900; font-family: monospace; }
+.modal-stat .ms-lbl { font-size: 10px; color: var(--text-dim); margin-top: 2px; }
+.modal-desc { font-size: 13px; color: var(--text-dim); line-height: 1.7; margin-bottom: 16px; }
+.modal-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.modal-tag {
+  background: rgba(108,99,255,0.15); border: 1px solid rgba(108,99,255,0.3);
+  color: var(--primary); font-size: 11px; padding: 3px 10px;
+  border-radius: 20px;
+}
+.modal-grade {
+  display: flex; align-items: center; gap: 12px; margin-top: 16px; padding-top: 16px;
+  border-top: 1px solid rgba(255,255,255,0.06);
+}
+.grade-label { font-size: 12px; color: var(--text-dim); }
+.grade-bar { flex: 1; height: 8px; background: rgba(255,255,255,0.08); border-radius: 4px; overflow: hidden; }
+.grade-fill { height: 100%; border-radius: 4px; }
+.grade-val { font-size: 18px; font-weight: 900; font-family: monospace; }
+
+/* ═══════════════════════════════════════════════
+   DECK MANAGER
+═══════════════════════════════════════════════ */
+.deck-area {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 20px;
+}
+@media(max-width:700px) { .deck-area { grid-template-columns: 1fr; } }
+.deck-section { }
+.deck-section h3 { font-size: 14px; color: var(--cyan); margin-bottom: 12px; letter-spacing: 1px; }
+.deck-slots {
+  background: rgba(0,0,0,0.3); border-radius: 12px;
+  padding: 16px; min-height: 200px;
+  border: 1px solid rgba(255,255,255,0.06);
+  display: flex; flex-wrap: wrap; gap: 10px; align-content: flex-start;
+}
+.deck-slot {
+  width: 90px; height: 128px; border-radius: 8px;
+  border: 2px dashed rgba(255,255,255,0.15);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; color: rgba(255,255,255,0.1);
+  cursor: pointer; transition: all 0.2s;
+}
+.deck-slot:hover { border-color: var(--primary); background: rgba(108,99,255,0.1); }
+.deck-slot.filled { border: 2px solid; background: transparent; }
+.deck-slot.filled:hover { transform: scale(1.05); }
+.deck-slot.r-N { border-color: var(--r-N); }
+.deck-slot.r-R { border-color: var(--r-R); }
+.deck-slot.r-SR { border-color: var(--r-SR); }
+.deck-slot.r-SR { border-color: var(--r-SR); }
+.deck-slot.r-SSR { border-color: var(--r-SSR); }
+.deck-slot.r-UR { border-color: var(--r-UR); }
+
+/* ═══════════════════════════════════════════════
+   BATTLE SYSTEM
+═══════════════════════════════════════════════ */
+.battle-arena {
+  background: radial-gradient(ellipse at center, #1a1a3e 0%, #0d0d1a 70%);
+  border-radius: 16px; padding: 24px;
+  border: 1px solid rgba(108,99,255,0.2);
+  min-height: 400px;
+}
+.battle-top {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 20px;
+}
+.battle-player {
+  display: flex; align-items: center; gap: 10px;
+}
+.battle-player .avatar {
+  width: 44px; height: 44px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--primary), var(--cyan));
+  display: flex; align-items: center; justify-content: center; font-size: 20px;
+}
+.battle-player .player-info {}
+.battle-player .player-name { font-size: 14px; font-weight: 700; }
+.battle-player .player-hp {
+  font-size: 12px; color: var(--text-dim);
+}
+.battle-hp-bar {
+  width: 120px; height: 10px; background: rgba(255,255,255,0.1);
+  border-radius: 5px; overflow: hidden; margin-top: 4px;
+}
+.battle-hp-fill {
+  height: 100%; background: linear-gradient(90deg, #FF6B6B, #4CAF50);
+  border-radius: 5px; transition: width 0.5s ease;
+}
+.battle-vs {
+  font-size: 18px; font-weight: 900; color: var(--primary);
+  letter-spacing: 2px;
+}
+.battle-mana {
+  display: flex; align-items: center; gap: 8px;
+  background: rgba(108,99,255,0.1); padding: 6px 14px;
+  border-radius: 20px; border: 1px solid rgba(108,99,255,0.2);
+  font-size: 13px; font-weight: 700; color: var(--cyan);
+}
+.lanes {
+  display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-bottom: 20px;
+}
+.lane {
+  background: rgba(255,255,255,0.03); border-radius: 10px;
+  padding: 10px; min-height: 120px;
+  border: 1px solid rgba(255,255,255,0.05);
+  position: relative;
+}
+.lane-label {
+  font-size: 10px; font-weight: 700; color: var(--text-dim);
+  text-align: center; margin-bottom: 8px; letter-spacing: 1px;
+}
+.lane-cards {
+  display: flex; justify-content: center; gap: 4px; flex-wrap: wrap;
+}
+.lane-card {
+  font-size: 24px; padding: 4px 8px; border-radius: 6px;
+  background: rgba(0,0,0,0.4); cursor: pointer;
+  transition: all 0.2s; border: 1px solid rgba(255,255,255,0.1);
+}
+.lane-card:hover { transform: scale(1.1); border-color: var(--primary); }
+.lane-card.dead { opacity: 0.3; filter: grayscale(1); }
+.lane-ctrl {
+  display: flex; gap: 6px; margin-top: 8px; justify-content: center;
+}
+.battle-log {
+  background: rgba(0,0,0,0.3); border-radius: 8px; padding: 12px;
+  max-height: 120px; overflow-y: auto;
+  border: 1px solid rgba(255,255,255,0.05);
+  margin-bottom: 16px;
+  font-size: 12px; color: var(--text-dim);
+}
+.log-entry { padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.03); }
+.log-entry:last-child { border-bottom: none; }
+.log-atk { color: #FF6B6B; }
+.log-heal { color: #4CAF50; }
+.log-shield { color: var(--cyan); }
+.battle-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.phase-indicator {
+  text-align: center; font-size: 13px; font-weight: 700;
+  color: var(--cyan); margin-bottom: 12px;
+  padding: 6px 16px; background: rgba(0,217,255,0.1);
+  border-radius: 20px; border: 1px solid rgba(0,217,255,0.2);
+  letter-spacing: 1px;
+}
+
+/* ═══════════════════════════════════════════════
+   SHOP
+═══════════════════════════════════════════════ */
+.shop-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px;
+}
+.shop-item {
+  background: linear-gradient(145deg, #1a1a2e, #16213e);
+  border-radius: 14px; padding: 22px;
+  border: 1px solid rgba(255,255,255,0.08);
+  transition: all 0.2s; cursor: pointer;
+}
+.shop-item:hover {
+  border-color: var(--primary);
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px rgba(108,99,255,0.2);
+}
+.shop-item.popular {
+  border-color: rgba(255,152,0,0.4);
+  background: linear-gradient(145deg, #1a1a2e, #2a1a0a);
+}
+.shop-item.popular::before {
+  content: '⭐ 人气之选'; display: block;
+  font-size: 10px; font-weight: 700; color: var(--gold);
+  letter-spacing: 1px; margin-bottom: 10px;
+}
+.shop-item .item-icon { font-size: 36px; margin-bottom: 10px; }
+.shop-item .item-name { font-size: 15px; font-weight: 700; margin-bottom: 4px; color: #fff; }
+.shop-item .item-desc { font-size: 12px; color: var(--text-dim); margin-bottom: 12px; line-height: 1.5; }
+.shop-item .item-price {
+  font-size: 18px; font-weight: 900; color: var(--gold);
+  font-family: monospace; margin-bottom: 10px;
+}
+.shop-item .item-bonus { font-size: 11px; color: var(--r-SR); }
+.shop-item .btn { width: 100%; text-align: center; }
+
+/* ═══════════════════════════════════════════════
+   STORY MODE
+═══════════════════════════════════════════════ */
+.chapters-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+@media(max-width:700px) { .chapters-grid { grid-template-columns: 1fr; } }
+.chapter-card {
+  background: linear-gradient(145deg, #1a1a2e, #16213e);
+  border-radius: 14px; padding: 22px;
+  border: 1px solid rgba(255,255,255,0.08);
+  cursor: pointer; transition: all 0.2s;
+}
+.chapter-card:hover { border-color: var(--primary); transform: translateY(-2px); }
+.chapter-card.locked { opacity: 0.5; cursor: not-allowed; }
+.chapter-card .ch-num {
+  font-size: 11px; font-weight: 700; color: var(--primary);
+  letter-spacing: 2px; margin-bottom: 4px;
+}
+.chapter-card .ch-title { font-size: 17px; font-weight: 900; color: #fff; margin-bottom: 4px; }
+.chapter-card .ch-sub { font-size: 12px; color: var(--text-dim); margin-bottom: 10px; }
+.chapter-card .ch-desc { font-size: 12px; color: var(--text-dim); line-height: 1.6; margin-bottom: 12px; }
+.chapter-card .ch-progress {
+  display: flex; align-items: center; gap: 8px;
+}
+.ch-progress-bar {
+  flex: 1; height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden;
+}
+.ch-progress-fill { height: 100%; background: linear-gradient(90deg, var(--primary), var(--cyan)); border-radius: 3px; }
+.ch-progress-text { font-size: 11px; color: var(--text-dim); }
+.chapter-card .ch-rewards { font-size: 11px; color: var(--gold); }
+
+/* story stage */
+#story-reader { display: none; }
+#story-reader.show { display: block; }
+.story-bg {
+  background: linear-gradient(to bottom, #0a0a1a, #1a1a2e);
+  border-radius: 14px; padding: 28px; min-height: 300px;
+  border: 1px solid rgba(108,99,255,0.2);
+  position: relative;
+}
+.story-ch-name {
+  font-size: 12px; color: var(--primary); letter-spacing: 2px; margin-bottom: 8px;
+}
+.story-stage-title { font-size: 20px; font-weight: 900; color: #fff; margin-bottom: 16px; }
+.story-text {
+  font-size: 14px; line-height: 2; color: var(--text);
+  white-space: pre-wrap; margin-bottom: 24px;
+}
+.story-dialog {
+  background: rgba(108,99,255,0.1); border-radius: 12px;
+  padding: 16px; border-left: 3px solid var(--primary);
+  margin-bottom: 16px;
+}
+.story-dialog .speaker { font-size: 12px; font-weight: 700; color: var(--primary); margin-bottom: 4px; }
+.story-dialog .words { font-size: 13px; color: var(--text); }
+.story-enemies { margin-bottom: 16px; }
+.story-enemies h4 { font-size: 13px; color: #FF6B6B; margin-bottom: 8px; }
+.enemy-row {
+  display: flex; align-items: center; gap: 10px;
+  background: rgba(255,107,107,0.1); padding: 8px 12px;
+  border-radius: 8px; margin-bottom: 6px;
+}
+.enemy-row .e-icon { font-size: 20px; }
+.enemy-row .e-name { font-size: 13px; font-weight: 700; color: #fff; }
+.enemy-row .e-rarity { font-size: 11px; color: var(--text-dim); }
+.enemy-row .e-stats { font-size: 11px; margin-left: auto; font-family: monospace; }
+.story-actions { display: flex; gap: 10px; }
+
+/* ═══════════════════════════════════════════════
+   ACHIEVEMENTS
+═══════════════════════════════════════════════ */
+.ach-cats { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.ach-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media(max-width:700px) { .ach-grid { grid-template-columns: 1fr; } }
+.ach-card {
+  background: rgba(22,33,62,0.5); border-radius: 10px;
+  padding: 16px; border: 1px solid rgba(255,255,255,0.06);
+  display: flex; gap: 14px; align-items: flex-start;
+  transition: all 0.2s;
+}
+.ach-card.unlocked { border-color: rgba(255,215,0,0.3); background: rgba(255,215,0,0.05); }
+.ach-card.locked { opacity: 0.5; }
+.ach-icon { font-size: 28px; flex-shrink: 0; }
+.ach-info h4 { font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 2px; }
+.ach-info p { font-size: 11px; color: var(--text-dim); line-height: 1.5; }
+.ach-progress {
+  margin-top: 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.ach-bar { flex: 1; height: 4px; background: rgba(255,255,255,0.08); border-radius: 2px; overflow: hidden; }
+.ach-bar-fill { height: 100%; background: var(--primary); border-radius: 2px; transition: width 0.5s; }
+.ach-pct { font-size: 10px; color: var(--text-dim); font-family: monospace; }
+.ach-reward { font-size: 10px; color: var(--gold); margin-top: 4px; }
+
+/* ═══════════════════════════════════════════════
+   TOAST
+═══════════════════════════════════════════════ */
+#toast {
+  position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%) translateY(100px);
+  background: linear-gradient(135deg, #6C63FF, #9C27B0);
+  color: #fff; padding: 12px 28px; border-radius: 30px;
+  font-size: 14px; font-weight: 700; z-index: 500;
+  transition: transform 0.3s ease; box-shadow: 0 6px 24px rgba(108,99,255,0.5);
+  letter-spacing: 0.5px;
+}
+#toast.show { transform: translateX(-50%) translateY(0); }
+#toast.gold { background: linear-gradient(135deg, #FF8E53, var(--gold)); }
+
+/* ═══════════════════════════════════════════════
+   UTILITY
+═══════════════════════════════════════════════ */
+.divider { height: 1px; background: rgba(255,255,255,0.06); margin: 20px 0; }
+.badge {
+  display: inline-block; padding: 2px 8px; border-radius: 4px;
+  font-size: 10px; font-weight: 700; letter-spacing: 1px;
+}
+.badge-battle { background: rgba(255,107,107,0.2); color: #FF6B6B; }
+.badge-collect { background: rgba(76,175,80,0.2); color: #4CAF50; }
+.badge-story { background: rgba(33,150,243,0.2); color: #2196F3; }
+.badge-special { background: rgba(255,152,0,0.2); color: var(--gold); }
+</style>
+</head>
+<body>
+
+<!-- NAVBAR -->
+<nav id="navbar">
+  <div id="logo">⚔️ 卡灵战境</div>
+  <div id="nav-links">
+    <button class="nav-link active" data-panel="home">首页</button>
+    <button class="nav-link" data-panel="collection">收藏</button>
+    <button class="nav-link" data-panel="deck">卡组</button>
+    <button class="nav-link" data-panel="battle">对战</button>
+    <button class="nav-link" data-panel="shop">商店</button>
+    <button class="nav-link" data-panel="story">故事</button>
+    <button class="nav-link" data-panel="achievements">成就</button>
+  </div>
+  <div id="top-right">
+    <div class="resource"><span class="resource-icon">💰</span><span id="coins">2,480</span></div>
+    <div class="resource"><span class="resource-icon">⚡</span><span id="mana">10</span></div>
+  </div>
+</nav>
+
+<!-- CONTENT -->
+<div id="content">
+
+  <!-- ═══ HOME ═══ -->
+  <div id="panel-home" class="panel active">
+    <div class="home-hero">
+      <div class="home-logo">卡灵战境</div>
+      <div class="home-tagline">// DRAGON BALL SCANNER SYSTEM //</div>
+      <div class="home-stats">
+        <div class="      </div>
+      <div class="home-actions">
+        <button class="btn btn-primary" onclick="switchPanel('scanner')">🔍 龙珠扫描</button>
+        <button class="btn btn-accent" onclick="switchPanel('battle')">⚔️ 开始对战</button>
+        <button class="btn btn-secondary" onclick="switchPanel('story')">📖 故事模式</button>
+      </div>
+    </div>
+    <div class="home-grid">
+      <div class="home-card" onclick="switchPanel('deck')">
+        <div class="card-icon">🃏</div>
+        <h3>卡组管理</h3>
+        <p>构建你的最强卡组，配置阵容应对不同对手</p>
+      </div>
+      <div class="home-card" onclick="switchPanel('collection')">
+        <div class="card-icon">🏆</div>
+        <h3>我的收藏</h3>
+        <p>查看全部 <span id="home-card-count">12</span> 张卡牌</p>
+      </div>
+      <div class="home-card" onclick="switchPanel('shop')">
+        <div class="card-icon">🛒</div>
+        <h3>商店</h3>
+        <p>次数包 · 月卡 · 战令 多种选择</p>
+      </div>
+      <div class="home-card" onclick="switchPanel('achievements')">
+        <div class="card-icon">🎖️</div>
+        <h3>成就系统</h3>
+        <p>24个成就待解锁，已完成 <span id="home-ach">5</span> 个</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SCANNER ═══ -->
+  <div id="panel-scanner" class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">🔍 龙珠扫描仪</div>
+        <div class="panel-sub">扫描现实物品，AI生成专属卡牌</div>
+      </div>
+    </div>
+    <div style="background:linear-gradient(145deg,#0a1a0a,#0d2a0d);border-radius:14px;padding:40px;text-align:center;border:1px solid #00FF4144;">
+      <div style="font-size:80px;margin-bottom:20px;">🔍</div>
+      <div style="font-size:16px;font-weight:900;color:#00FF41;letter-spacing:3px;margin-bottom:8px;">DRAGON BALL SCANNER</div>
+      <div style="font-size:13px;color:#00FF4188;font-family:monospace;margin-bottom:24px;">战斗力检测中...</div>
+      <div style="font-size:48px;font-weight:900;color:#00FF41;font-family:monospace;margin-bottom:24px;" id="scan-power">???</div>
+      <button class="btn btn-accent" onclick="simulateScan()" style="margin-bottom:12px;">开始扫描</button>
+      <button class="btn btn-secondary" onclick="switchPanel('home')">返回主页</button>
+    </div>
+  </div>
+
+  <!-- ═══ COLLECTION ═══ -->
+  <div id="panel-collection" class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">🃏 卡牌收藏</div>
+        <div class="panel-sub">共 <span id="col-total">12</span> 张卡牌</div>
+      </div>
+      <div class="tab-bar" id="col-filter">
+        <button class="tab active" data-filter="all">全部</button>
+        <button class="tab" data-filter="unit">单位</button>
+        <button class="tab" data-filter="spell">法术</button>
+        <button class="tab" data-filter="equip">装备</button>
+      </div>
+    </div>
+    <div class="card-grid" id="collection-grid"></div>
+  </div>
+
+  <!-- ═══ DECK ═══ -->
+  <div id="panel-deck" class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">🃏 卡组构建</div>
+        <div class="panel-sub">当前卡组 <span id="deck-count">0</span>/10</div>
+      </div>
+      <button class="btn btn-secondary btn-sm" onclick="randomDeck()">🎲 随机填充</button>
+    </div>
+    <div class="deck-area">
+      <div class="deck-section">
+        <h3>⚔️ 我方卡组</h3>
+        <div class="deck-slots" id="player-deck"></div>
+      </div>
+      <div class="deck-section">
+        <h3>📋 从收藏选择</h3>
+        <div class="card-grid" id="deck-picker"></div>
+      </div>
+    </div>
+    <div class="divider"></div>
+    <div style="text-align:center;">
+      <button class="btn btn-accent" onclick="startBattle()" style="padding:14px 40px;font-size:16px;">⚔️ 出征！</button>
+    </div>
+  </div>
+
+  <!-- ═══ BATTLE ═══ -->
+  <div id="panel-battle" class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">⚔️ 对战模拟</div>
+        <div class="panel-sub" id="battle-subtitle">选择卡组开始战斗</div>
+      </div>
+    </div>
+    <div id="battle-ready" style="text-align:center;padding:60px 0;">
+      <div style="font-size:60px;margin-bottom:16px;">⚔️</div>
+      <p style="color:var(--text-dim);margin-bottom:20px;">先在「卡组」中构建你的阵容</p>
+      <button class="btn btn-primary" onclick="switchPanel('deck')">前往卡组</button>
+    </div>
+    <div id="battle-active" style="display:none;">
+      <div class="phase-indicator" id="phase-ind">⏳ 部署阶段</div>
+      <div class="battle-arena">
+        <div class="battle-top">
+          <div class="battle-player">
+            <div class="avatar">🧙</div>
+            <div class="player-info">
+              <div class="player-name">你</div>
+              <div class="player-hp">HP: <span id="player-hp">1000</span></div>
+              <div class="battle-hp-bar"><div class="battle-hp-fill" id="player-hp-bar" style="width:100%"></div></div>
+            </div>
+          </div>
+          <div class="battle-mana">🔮 法力 <span id="mana-count">1</span>/10</div>
+          <div class="battle-vs">VS</div>
+          <div class="battle-player" style="flex-direction:row-reverse;">
+            <div class="avatar" style="background:linear-gradient(135deg,#FF6B6B,#FF8E53);">🤖</div>
+            <div class="player-info" style="text-align:right;">
+              <div class="player-name">AI对手</div>
+              <div class="player-hp">HP: <span id="enemy-hp">1000</span></div>
+              <div class="battle-hp-bar"><div class="battle-hp-fill" id="enemy-hp-bar" style="width:100%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="lanes" id="battle-lanes">
+          <div class="lane" id="lane-0"><div class="lane-label">左路</div><div class="lane-cards" id="lane-0-cards"></div></div>
+          <div class="lane" id="lane-1"><div class="lane-label">中路</div><div class="lane-cards" id="lane-1-cards"></div></div>
+          <div class="lane" id="lane-2"><div class="lane-label">右路</div><div class="lane-cards" id="lane-2-cards"></div></div>
+        </div>
+        <div class="battle-log" id="battle-log"></div>
+        <div class="battle-actions" id="battle-actions">
+          <button class="btn btn-primary" onclick="battleDeploy()">部署单位</button>
+          <button class="btn btn-secondary" onclick="battleNextPhase()">进入战斗</button>
+        </div>
+      </div>
+    </div>
+    <div id="battle-result" style="display:none;text-align:center;padding:60px 0;">
+      <div style="font-size:80px;margin-bottom:16px;" id="result-icon">🏆</div>
+      <div style="font-size:28px;font-weight:900;margin-bottom:8px;" id="result-text">胜利！</div>
+      <p style="color:var(--text-dim);margin-bottom:20px;" id="result-desc"></p>
+      <button class="btn btn-primary" onclick="resetBattle()">再来一局</button>
+    </div>
+  </div>
+
+  <!-- ═══ SHOP ═══ -->
+  <div id="panel-shop" class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">🛒 商店</div>
+        <div class="panel-sub">选择适合你的氪金方案</div>
+      </div>
+    </div>
+    <div class="shop-grid">
+      <div class="shop-item">
+        <div class="item-icon">📦</div>
+        <div class="item-name">制作次数小包</div>
+        <div class="item-desc">含20次卡牌制作次数，适合尝鲜体验</div>
+        <div class="item-price">¥6</div>
+        <div class="item-bonus">+ 首次购买赠5次</div>
+        <button class="btn btn-secondary btn-sm" onclick="buyItem('小包')">购买</button>
+      </div>
+      <div class="shop-item">
+        <div class="item-icon">📦</div>
+        <div class="item-name">制作次数中包</div>
+        <div class="item-desc">120次制作 + 稀有卡框特效</div>
+        <div class="item-price">¥30</div>
+        <div class="item-bonus">+ 专属卡框「幻紫」</div>
+        <button class="btn btn-secondary btn-sm" onclick="buyItem('中包')">购买</button>
+      </div>
+      <div class="shop-item popular">
+        <div class="item-icon">💎</div>
+        <div class="item-name">制作次数大包</div>
+        <div class="item-desc">300次制作 + 技能槽解锁道具</div>
+        <div class="item-price">¥68</div>
+        <div class="item-bonus">+ 技能槽+1</div>
+        <button class="btn btn-primary btn-sm" onclick="buyItem('大包')">立即购买</button>
+      </div>
+      <div class="shop-item">
+        <div class="item-icon">👑</div>
+        <div class="item-name">月卡「龙珠战士」</div>
+        <div class="item-desc">每日10次制作 + 专属卡框 + 称号</div>
+        <div class="item-price">¥25/月</div>
+        <div class="item-bonus">每日重置，性价比最高</div>
+        <button class="btn btn-secondary btn-sm" onclick="buyItem('月卡')">开通月卡</button>
+      </div>
+      <div class="shop-item">
+        <div class="item-icon">🎖️</div>
+        <div class="item-name">战令「乱世英豪」</div>
+        <div class="item-desc">4周专属奖励，包含2张SSR保底卡</div>
+        <div class="item-price">¥45/期</div>
+        <div class="item-bonus">+ 限定头像框</div>
+        <button class="btn btn-secondary btn-sm" onclick="buyItem('战令')">购买战令</button>
+      </div>
+      <div class="shop-item" style="background:linear-gradient(145deg,#1a1a2e,#0a2a1a);">
+        <div class="item-icon">🎁</div>
+        <div class="item-name">零氪保障</div>
+        <div class="item-desc">新用户50次免费 · 每日任务5-10次 · 每周任务30-50次</div>
+        <div class="item-price" style="color:var(--r-SR);">免费</div>
+        <div class="item-bonus">无需付费，畅玩到底！</div>
+        <button class="btn btn-accent btn-sm" onclick="switchPanel('scanner')">去制作卡牌</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ STORY ═══ -->
+  <div id="panel-story" class="panel">
+    <div id="story-list">
+      <div class="panel-header">
+        <div>
+          <div class="panel-title">📖 故事模式</div>
+          <div class="panel-sub">6章节 · 穿越历史长河</div>
+        </div>
+      </div>
+      <div class="chapters-grid" id="chapters-grid"></div>
+    </div>
+    <div id="story-reader">
+      <button class="btn btn-secondary btn-sm" onclick="closeStory()" style="margin-bottom:16px;">← 返回章节</button>
+      <div class="story-bg">
+        <div class="story-ch-name" id="s-ch-name"></div>
+        <div class="story-stage-title" id="s-stage-title"></div>
+        <div class="story-text" id="s-text"></div>
+        <div class="story-dialog" id="s-dialog" style="display:none;">
+          <div class="speaker" id="s-speaker"></div>
+          <div class="words" id="s-words"></div>
+        </div>
+        <div class="story-enemies" id="s-enemies"></div>
+        <div class="story-actions" id="s-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ ACHIEVEMENTS ═══ -->
+  <div id="panel-achievements" class="panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-title">🎖️ 成就系统</div>
+        <div class="panel-sub">已解锁 <span id="ach-done">5</span>/24</div>
+      </div>
+    </div>
+    <div class="ach-cats">
+      <button class="tab active" data-ach-cat="all">全部</button>
+      <button class="tab" data-ach-cat="battle">⚔️ 战斗</button>
+      <button class="tab" data-ach-cat="collection">🃏 收集</button>
+      <button class="tab" data-ach-cat="story">📖 故事</button>
+      <button class="tab" data-ach-cat="special">⭐ 特殊</button>
+    </div>
+    <div class="ach-grid" id="ach-grid"></div>
+  </div>
+
+</div><!-- end content -->
+
+<!-- CARD MODAL -->
+<div class="modal-overlay" id="card-modal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">×</button>
+    <div class="modal-rarity" id="m-rarity">SSR</div>
+    <div class="modal-name" id="m-name">刘备</div>
+    <div class="modal-title-text" id="m-title">桃园之主</div>
+    <div class="modal-art" id="m-art">👑</div>
+    <div class="modal-stats">
+      <div class="modal-stat"><div class="ms-val stat-atk" id="m-atk">320</div><div class="ms-lbl">攻击力</div></div>
+      <div class="modal-stat"><div class="ms-val stat-hp" id="m-hp">850</div><div class="ms-lbl">生命值</div></div>
+      <div class="modal-stat"><div class="ms-val stat-spd" id="m-spd">78</div><div class="ms-lbl">速度</div></div>
+    </div>
+    <div class="modal-tags" id="m-tags"></div>
+    <div class="modal-grade">
+      <span class="grade-label">强度评级</span>
+      <div class="grade-bar"><div class="grade-fill" id="m-grade-bar" style="width:87%"></div></div>
+      <span class="grade-val" id="m-grade-val" style="color:var(--r-SR)">S</span>
+    </div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+// ═══════════════════════════════════════════════
+// GAME DATA
+// ═══════════════════════════════════════════════
+const CARDS = [
+  { id:1, name:'刘备', art:'👑', rarity:'UR', type:'unit', hp:850, atk:320, spd:78, tags:['领导','仁德','龙袍'], desc:'蜀汉开国皇帝，与关羽、张飞桃园结义，共赴国难。' },
+  { id:2, name:'关羽', art:'🐉', rarity:'UR', type:'unit', hp:780, atk:380, spd:65, tags:['武圣','青龙','忠义'], desc:'手持青龙偃月刀，骑赤兔马，千里单骑，威震华夏。' },
+  { id:3, name:'张飞', art:'⚡', rarity:'SR', type:'unit', hp:920, atk:410, spd:55, tags:['猛将','蛇矛','豪勇'], desc:'声如巨雷，性如烈火，长坂坡一声怒吼退曹兵。' },
+  { id:4, name:'曹操', art:'🗡️', rarity:'UR', type:'unit', hp:800, atk:360, spd:82, tags:['枭雄','霸主','剑影'], desc:'魏武帝，挟天子以令诸侯，天下三分有其一。' },
+  { id:5, name:'诸葛亮', art:'🌀', rarity:'UR', type:'unit', hp:620, atk:290, spd:90, tags:['卧龙','智者','羽扇'], desc:'蜀汉丞相，足智多谋，草船借箭，空城计名垂千古。' },
+  { id:6, name:'宋江', art:'📜', rarity:'SR', type:'unit', hp:700, atk:280, spd:75, tags:['及时雨','梁山','聚义'], desc:'梁山泊首领，仗义疏财，一百单八将之首。' },
+  { id:7, name:'武松', art:'🐅', rarity:'R', type:'unit', hp:780, atk:350, spd:72, tags:['打虎','豪杰','醉拳'], desc:'景阳冈徒手打虎，为兄报仇，血溅鸳鸯楼。' },
+  { id:8, name:'林冲', art:'❄️', rarity:'SR', type:'unit', hp:720, atk:310, spd:68, tags:['豹子头','枪兵','风雪山神'], desc:'东京八十万禁军枪棒教头，雪夜上梁山。' },
+  { id:9, name:'火焰法术', art:'🔥', rarity:'SR', type:'spell', hp:0, atk:450, spd:99, tags:['法术','AOE','燃烧'], desc:'对所有敌方单位造成大量火焰伤害。' },
+  { id:10, name:'玄武护盾', art:'🛡️', rarity:'R', type:'spell', hp:400, atk:0, spd:50, tags:['护盾','治疗','防御'], desc:'为所有友方单位提供护盾和生命恢复。' },
+  { id:11, name:'青龙偃月刀', art:'⚔️', rarity:'SSR', type:'equip', hp:150, atk:200, spd:30, tags:['武器','关羽专属','暴击+'], desc:'关羽的绝世神兵，一刀劈下，山河变色。' },
+  { id:12, name:'赤兔马', art:'🐎', rarity:'SSR', type:'equip', hp:100, atk:80, spd:150, tags:['坐骑','速度+','关羽专属'], desc:'日行千里，夜走八百，天下第一神驹。' },
+];
+
+const CHAPTERS = [
+  { id:'ch1', num:'第一章 · 相遇', title:'桃园豪义', sub:'刘备、关羽、张飞', desc:'东汉末年，黄巾起义。三位英雄在幽州相遇，志同道合，结为异姓兄弟，共同对抗黄巾贼乱。', reward:'R卡×2 · N卡×5', progress:60, locked:false, bg:'🌸' },
+  { id:'ch2', num:'第二章 · 智取', title:'黄泥冈', sub:'晁盖、吴用、公孙胜', desc:'黄泥冈上，七星聚义，智取生辰纲，劫富济贫。', reward:'R卡×3 · N卡×5', progress:0, locked:false, bg:'🌙' },
+  { id:'ch3', num:'第三章 · 决战', title:'赤壁风云', sub:'曹操、周瑜、诸葛亮', desc:'孙刘联军，火烧赤壁，以少胜多，三国鼎立由此开始。', reward:'SR卡×2 · R卡×3', progress:0, locked:false, bg:'🔥' },
+  { id:'ch4', num:'第四章 · 聚义', title:'梁山好汉', sub:'宋江、武松、林冲', desc:'逼上梁山，一百单八将齐聚水泊，替天行道。', reward:'R卡×4 · N卡×8', progress:0, locked:true, bg:'⛰️' },
+  { id:'ch5', num:'第五章 · 百将', title:'乱世争雄', sub:'各路诸侯', desc:'群雄逐鹿，百将争锋，谁主沉浮？', reward:'SR卡×1 · R卡×5', progress:0, locked:true, bg:'⚔️' },
+  { id:'ch6', num:'第六章 · 明珠', title:'巅峰对决', sub:'终极BOSS', desc:'所有故事线的最终决战，决定天下归属。', reward:'SSR卡×1 · SR卡×2', progress:0, locked:true, bg:'💎' },
+];
+
+const ACHIEVEMENTS = [
+  { id:'first_battle', name:'初出茅庐', desc:'完成第一场对战', cat:'battle', progress:100, total:1, unlocked:true, icon:'⚔️', reward:'💰+100' },
+  { id:'win10', name:'连胜新星', desc:'累计胜利10场', cat:'battle', progress:7, total:10, unlocked:false, icon:'🔥', reward:'💰+500' },
+  { id:'collect100', name:'卡牌收藏家', desc:'收集100张不同卡牌', cat:'collection', progress:12, total:100, unlocked:false, icon:'🃏', reward:'💰+2000' },
+  { id:'first_card', name:'首次制卡', desc:'使用龙珠扫描仪制作第一张卡牌', cat:'special', progress:1, total:1, unlocked:true, icon:'🔍', reward:'💰+50' },
+  { id:'ch1_clear', name:'桃园结义', desc:'通关第一章', cat:'story', progress:60, total:100, unlocked:false, icon:'🌸', reward:'R卡×1' },
+  { id:'win5', name:'小试牛刀', desc:'累计胜利5场', cat:'battle', progress:5, total:5, unlocked:true, icon:'🎖️', reward:'💰+200' },
+  { id:'collect20', name:'收藏新秀', desc:'收集20张不同卡牌', cat:'collection', progress:12, total:20, unlocked:false, icon:'🏆', reward:'💰+300' },
+  { id:'ch2_clear', name:'智取黄泥', desc:'通关第二章', cat:'story', progress:0, total:100, unlocked:false, icon:'🌙', reward:'R卡×2' },
+  { id:'win3_row', name:'三连胜', desc:'一次对战中取得三连胜', cat:'battle', progress:0, total:3, unlocked:false, icon:'⚡', reward:'💰+150' },
+  { id:'ssr_get', name:'天降异象', desc:'获得第一张SSR卡牌', cat:'collection', progress:0, total:1, unlocked:false, icon:'⭐', reward:'💰+1000' },
+];
+
+// ═══════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════
+let state = {
+  coins: 2480,
+  mana: 10,
+  collection: [...CARDS],
+  playerDeck: [],
+  enemyDeck: [],
+  currentPanel: 'home',
+  battlePhase: 'idle', // idle, deploy, battle, end
+  playerHP: 1000,
+  enemyHP: 1000,
+  turn: 1,
+};
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+document.querySelectorAll('.nav-link').forEach(btn => {
+  btn.addEventListener('click', () => {
+    switchPanel(btn.dataset.panel);
+  });
+});
+
+function switchPanel(name) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-link').forEach(b => b.classList.remove('active'));
+  document.getElementById('panel-' + name).classList.add('active');
+  document.querySelector(`.nav-link[data-panel="${name}"]`)?.classList.add('active');
+  state.currentPanel = name;
+  if (name === 'collection') renderCollection();
+  if (name === 'deck') renderDeck();
+  if (name === 'story') renderChapters();
+  if (name === 'achievements') renderAchievements();
+}
+
+// ═══════════════════════════════════════════════
+// COLLECTION
+// ═══════════════════════════════════════════════
+function renderCollection(filter = 'all') {
+  const grid = document.getElementById('collection-grid');
+  const cards = filter === 'all' ? state.collection : state.collection.filter(c => c.type === filter);
+  grid.innerHTML = cards.map(c => `
+    <div class="game-card r-${c.rarity}" onclick="showCard(${c.id})">
+      <span class="rarity-tag r-${c.rarity}">${c.rarity}</span>
+      <div class="card-art">${c.art}</div>
+      <div class="card-name">${c.name}</div>
+      <div class="card-type">${typeLabel(c.type)}</div>
+      <div class="card-stats">
+        <span class="stat stat-atk">${c.atk||'-'}</span>
+        <span class="stat stat-hp">${c.hp||'-'}</span>
+        <span class="stat stat-spd">${c.spd||'-'}</span>
+      </div>
+    </div>
+  `).join('');
+  document.getElementById('col-total').textContent = cards.length;
+  document.getElementById('home-card-count').textContent = state.collection.length;
+}
+
+document.getElementById('col-filter').addEventListener('click', e => {
+  if (e.target.classList.contains('tab')) {
+    document.querySelectorAll('#col-filter .tab').forEach(t => t.classList.remove('active'));
+    e.target.classList.add('active');
+    renderCollection(e.target.dataset.filter);
+  }
+});
+
+// ═══════════════════════════════════════════════
+// CARD MODAL
+// ═══════════════════════════════════════════════
+function showCard(id) {
+  const c = state.collection.find(x => x.id === id);
+  if (!c) return;
+  document.getElementById('m-rarity').textContent = c.rarity;
+  document.getElementById('m-rarity').className = `modal-rarity r-${c.rarity}`;
+  document.getElementById('m-name').textContent = c.name;
+  document.getElementById('m-title').textContent = c.art + ' ' + c.type;
+  document.getElementById('m-art').textContent = c.art;
+  document.getElementById('m-atk').textContent = c.atk || '-';
+  document.getElementById('m-hp').textContent = c.hp || '-';
+  document.getElementById('m-spd').textContent = c.spd || '-';
+  document.getElementById('m-tags').innerHTML = c.tags.map(t => `<span class="modal-tag">${t}</span>`).join('');
+  document.getElementById('m-desc')?.remove();
+  const descP = document.createElement('p');
+  descP.className = 'modal-desc';
+  descP.id = 'm-desc';
+  descP.textContent = c.desc;
+  document.getElementById('m-tags').after(descP);
+  const grade = calcGrade(c);
+  const gradePct = Math.min(100, (grade.score / 3000) * 100);
+  document.getElementById('m-grade-bar').style.width = gradePct + '%';
+  document.getElementById('m-grade-bar').style.background = `linear-gradient(90deg, ${grade.color}, ${grade.color}88)`;
+  document.getElementById('m-grade-val').textContent = grade.label;
+  document.getElementById('m-grade-val').style.color = grade.color;
+  document.getElementById('card-modal').classList.add('show');
+}
+
+function closeModal() {
+  document.getElementById('card-modal').classList.remove('show');
+}
+
+function calcGrade(c) {
+  const score = (c.atk || 0) + (c.hp || 0) + (c.spd || 0) * 5;
+  if (score >= 2500) return { label:'SSS', color:'#FF9800' };
+  if (score >= 2000) return { label:'SS', color:'#9C27B0' };
+  if (score >= 1500) return { label:'S', color:'#2196F3' };
+  if (score >= 1000) return { label:'A', color:'#4CAF50' };
+  if (score >= 600) return { label:'B', color:'#888' };
+  return { label:'C', color:'#555' };
+}
+
+function typeLabel(t) {
+  return { unit:'单位', spell:'法术', equip:'装备' }[t] || t;
+}
+
+// ═══════════════════════════════════════════════
+// DECK
+// ═══════════════════════════════════════════════
+function renderDeck() {
+  const deckEl = document.getElementById('player-deck');
+  const pickerEl = document.getElementById('deck-picker');
+  deckEl.innerHTML = '';
+  for (let i = 0; i < 10; i++) {
+    const c = state.playerDeck[i];
+    if (c) {
+      deckEl.innerHTML += `<div class="deck-slot filled r-${c.rarity}" onclick="removeFromDeck(${i})" title="${c.name}">${c.art}</div>`;
+    } else {
+      deckEl.innerHTML += `<div class="deck-slot" title="空位"></div>`;
+    }
+  }
+  document.getElementById('deck-count').textContent = state.playerDeck.length;
+  pickerEl.innerHTML = state.collection.map(c => `
+    <div class="game-card r-${c.rarity}" onclick="addToDeck(${c.id})" style="cursor:pointer;" title="${c.name}">
+      <span class="rarity-tag r-${c.rarity}">${c.rarity}</span>
+      <div class="card-art">${c.art}</div>
+      <div class="card-name">${c.name}</div>
+      <div class="card-type">${typeLabel(c.type)}</div>
+    </div>
+  `).join('');
+}
+
+function addToDeck(id) {
+  if (state.playerDeck.length >= 10) { toast('卡组已满（10张）'); return; }
+  const c = state.collection.find(x => x.id === id);
+  if (!c || state.playerDeck.find(x => x.id === id)) { toast('已在卡组中'); return; }
+  state.playerDeck.push(c);
+  renderDeck();
+}
+
+function removeFromDeck(i) {
+  state.playerDeck.splice(i, 1);
+  renderDeck();
+}
+
+function randomDeck() {
+  const shuffled = [...state.collection].sort(() => Math.random() - 0.5);
+  state.playerDeck = shuffled.slice(0, Math.min(5, state.collection.length));
+  renderDeck();
+  toast('🎲 随机卡组已填充！');
+}
+
+// ═══════════════════════════════════════════════
+// BATTLE
+// ═══════════════════════════════════════════════
+function startBattle() {
+  if (state.playerDeck.length === 0) { toast('请先构建卡组！'); return; }
+  // Build enemy deck from remaining cards
+  const pool = state.collection.filter(c => !state.playerDeck.find(p => p.id === c.id));
+  state.enemyDeck = pool.sort(() => Math.random() - 0.5).slice(0, 5);
+  state.playerHP = 1000; state.enemyHP = 1000;
+  state.battlePhase = 'deploy'; state.turn = 1;
+  document.getElementById('battle-ready').style.display = 'none';
+  document.getElementById('battle-active').style.display = 'block';
+  document.getElementById('battle-result').style.display = 'none';
+  document.getElementById('battle-subtitle').textContent = '对战进行中...';
+  renderBattleLanes();
+  addLog('⚔️ 战斗开始！部署你的单位！', '');
+  addLog(`你的法力：${state.mana}`, '');
+}
+
+function renderBattleLanes() {
+  for (let i = 0; i < 3; i++) {
+    const laneCards = document.getElementById(`lane-${i}-cards`);
+    const unit = state.playerDeck[i];
+    const enemy = state.enemyDeck[i];
+    laneCards.innerHTML = `
+      <div class="lane-card" onclick="selectLane(${i})" title="点击部署">${unit ? unit.art : '⚪'}</div>
+      <div style="color:#888;font-size:11px;">—</div>
+      <div class="lane-card" style="background:rgba(255,107,107,0.2);border-color:#FF6B6B44;">${enemy ? enemy.art : '⚪'}</div>
+    `;
+  }
+  updateHP();
+  updateMana();
+}
+
+function updateHP() {
+  document.getElementById('player-hp').textContent = state.playerHP;
+  document.getElementById('player-hp-bar').style.width = Math.max(0, (state.playerHP / 1000) * 100) + '%';
+  document.getElementById('enemy-hp').textContent = state.enemyHP;
+  document.getElementById('enemy-hp-bar').style.width = Math.max(0, (state.enemyHP / 1000) * 100) + '%';
+}
+
+function updateMana() {
+  document.getElementById('mana-count').textContent = state.mana;
+  document.getElementById('mana').textContent = state.mana;
+}
+
+function battleDeploy() {
+  const laneIdx = Math.floor(Math.random() * 3);
+  const card = state.playerDeck[laneIdx % state.playerDeck.length];
+  if (!card) { toast('该槽位没有卡牌'); return; }
+  state.mana = Math.min(10, state.mana + 1);
+  addLog(`部署 ${card.name} 到 ${['左路','中路','右路[laneIdx]}`, '');
+  document.getElementById('phase-ind').textContent = `⚔️ 第${state.turn}回合 · 战斗阶段`;
+  // Simulate combat
+  const damage = card.atk + Math.floor(Math.random() * 50) - 25;
+  const enemyCard = state.enemyDeck[laneIdx % state.enemyDeck.length];
+  if (enemyCard) {
+    const eDmg = enemyCard.atk + Math.floor(Math.random() * 40) - 20;
+    const myDmg = Math.max(0, damage - Math.floor(enemyCard.atk * 0.3));
+    const eRealDmg = Math.max(0, eDmg - Math.floor(card.atk * 0.2));
+    state.enemyHP = Math.max(0, state.enemyHP - myDmg);
+    state.playerHP = Math.max(0, state.playerHP - eRealDmg);
+    addLog(`${card.name} 攻击 ${enemyCard.name}，造成 ${myDmg} 伤害`, 'atk');
+    addLog(`${enemyCard.name} 反击，造成 ${eRealDmg} 伤害`, 'atk');
+    if (Math.random() > 0.7) {
+      const shield = 50 + Math.floor(Math.random() * 50);
+      state.playerHP = Math.min(1000, state.playerHP + shield);
+      addLog(`触发治疗效果，回复 ${shield} HP`, 'heal');
+    }
+  } else {
+    const dmg = Math.floor(damage * 1.5);
+    state.enemyHP = Math.max(0, state.enemyHP - dmg);
+    addLog(`${card.name} 直接攻击对方水晶，造成 ${dmg} 伤害！`, 'atk');
+  }
+  updateHP();
+  state.turn++;
+  if (state.enemyHP <= 0 || state.playerHP <= 0) {
+    endBattle();
+  } else {
+    setTimeout(() => {
+      document.getElementById('phase-ind').textContent = `⏳ 第${state.turn}回合 · 部署阶段`;
+      addLog(`=== 第${state.turn}回合 ===`, '');
+    }, 800);
+  }
+}
+
+function battleNextPhase() {
+  // AI attacks
+  const aiLane = Math.floor(Math.random() * 3);
+  const aiCard = state.enemyDeck[aiLane % state.enemyDeck.length];
+  const myCard = state.playerDeck[aiLane % state.playerDeck.length];
+  if (aiCard) {
+    const atk = aiCard.atk + Math.floor(Math.random() * 40) - 15;
+    const dmg = myCard ? Math.max(0, atk - Math.floor(myCard.atk * 0.3)) : atk;
+    state.playerHP = Math.max(0, state.playerHP - dmg);
+    addLog(`敌方 ${aiCard.name} 攻击 ${['左路','中路','右路'][aiLane]}，造成 ${dmg} 伤害`, 'atk');
+    updateHP();
+    if (state.playerHP <= 0) { endBattle(); return; }
+  }
+  state.mana = Math.min(10, state.mana + 1);
+  updateMana();
+  document.getElementById('phase-ind').textContent = `⏳ 第${state.turn}回合 · 部署阶段`;
+  addLog(`你的法力水晶：+1（当前 ${state.mana}/10）`, 'shield');
+}
+
+function endBattle() {
+  state.battlePhase = 'end';
+  const won = state.enemyHP <= 0;
+  document.getElementById('battle-active').style.display = 'none';
+  document.getElementById('battle-result').style.display = 'block';
+  document.getElementById('result-icon').textContent = won ? '🏆' : '💀';
+  document.getElementById('result-text').textContent = won ? '胜利！' : '失败...';
+  const coinsWon = won ? Math.floor(200 + Math.random() * 300) : 50;
+  state.coins += coinsWon;
+  document.getElementById('coins').textContent = state.coins.toLocaleString();
+  document.getElementById('result-desc').textContent = won
+    ? `恭喜！获得 💰 ${coinsWon} 金币`
+    : `辛苦了，获得 💰 ${coinsWon} 金币作为安慰`;
+  if (won) toast(`🏆 胜利！+${coinsWon}金币`);
+}
+
+function resetBattle() {
+  state.battlePhase = 'idle';
+  document.getElementById('battle-log').innerHTML = '';
+  document.getElementById('battle-ready').style.display = 'block';
+  document.getElementById('battle-active').style.display = 'none';
+  document.getElementById('battle-result').style.display = 'none';
+  document.getElementById('battle-subtitle').textContent = '选择卡组开始战斗';
+  document.getElementById('phase-ind').textContent = '⏳ 等待部署';
+}
+
+function addLog(text, type) {
+  const log = document.getElementById('battle-log');
+  const cls = {atk:'log-atk', heal:'log-heal', shield:'log-shield'}[type] || '';
+  log.innerHTML = `<div class="log-entry ${cls}">${text}</div>` + log.innerHTML;
+  if (log.children.length > 30) log.lastChild.remove();
+}
+
+// ═══════════════════════════════════════════════
+// SHOP
+// ═══════════════════════════════════════════════
+function buyItem(name) {
+  const prices = { '小包':6, '中包':30, '大包':68, '月卡':25, '战令':45 };
+  const price = prices[name];
+  if (!price) return;
+  if (confirm(`确认购买「${name}」（¥${price}）？\n\n（演示模式，无需真实支付）`)) {
+    state.coins += name === '小包' ? 20 : name === '中包' ? 120 : name === '大包' ? 300 : 0;
+    document.getElementById('coins').textContent = state.coins.toLocaleString();
+    toast(`✅ 「${name}」购买成功！`);
+  }
+}
+
+// ═══════════════════════════════════════════════
+// STORY
+// ═══════════════════════════════════════════════
+function renderChapters() {
+  const grid = document.getElementById('chapters-grid');
+  grid.innerHTML = CHAPTERS.map(ch => `
+    <div class="chapter-card ${ch.locked ? 'locked' : ''}" onclick="${ch.locked ? '' : `openChapter('${ch.id}')`}">
+      <div class="ch-num">${ch.bg} ${ch.num}</div>
+      <div class="ch-title">${ch.title}</div>
+      <div class="ch-sub">${ch.sub}</div>
+      <div class="ch-desc">${ch.desc}</div>
+      <div class="ch-progress">
+        <div class="ch-progress-bar"><div class="ch-progress-fill" style="width:${ch.progress}%"></div></div>
+        <span class="ch-progress-text">${ch.progress}%</span>
+      </div>
+      <div class="ch-rewards">🎁 ${ch.reward}</div>
+    </div>
+  `).join('');
+}
+
+function openChapter(id) {
+  const ch = CHAPTERS.find(c => c.id === id);
+  if (!ch) return;
+  document.getElementById('story-list').style.display = 'none';
+  document.getElementById('story-reader').classList.add('show');
+  document.getElementById('s-ch-name').textContent = ch.num;
+  document.getElementById('s-stage-title').textContent = ch.title;
+  const texts = {
+    ch1: `幽州城外，雾气弥漫。\n\n刘备挑着草鞋叫卖，关羽推着小车卖枣，张飞在肉铺前豪饮。\n\n忽然，山林中传来一声虎啸！\n\n一头吊睛白额猛虎窜出，伤及无辜百姓。三位英雄挺身而出，决定联手除害！`,
+    ch2: `黄泥冈上，七星聚义。\n\n晁盖、吴用、公孙胜等人商议劫取生辰纲。\n\n“此等不义之财，取之何愧！”吴用摇着扇子说道。`,
+    ch3: `长江之上，火光冲天。\n\n曹操百万大军陈列北岸，孙刘联军只有区区五万。\n\n周瑜站在船头，沉声道：“万事俱备，只欠东风。”\n\n诸葛亮微微一笑：“三天后，借你东风。”`,
+    ch4: `梁山水泊，旗帜招展。\n\n宋江坐于忠义堂上，一百单八将齐聚。\n\n“替天行道！”众人齐声高呼。`,
+    ch5: `乱世争雄，群雄逐鹿。\n\n各路诸侯虎视眈眈，天下大势，分分合合。`,
+    ch6: `最后一战，决定天下归属。\n\n所有的故事线在这里交汇，所有的英雄在这里相聚。`,
+  };
+  document.getElementById('s-text').textContent = texts[id] || '故事内容加载中...';
+  const enemies = {
+    ch1: [{name:'猛虎', rarity:'N', hp:80, atk:15, art:'🐯'}],
+    ch2: [{name:'杨志', rarity:'R', hp:300, atk:80, art:'🗡️'}],
+    ch3: [{name:'曹操大军', rarity:'SR', hp:600, atk:120, art:'🏴'}],
+    ch4: [{name:'高俅', rarity:'SR', hp:500, atk:100, art:'👤'}],
+    ch5: [{name:'吕布', rarity:'SSR', hp:800, atk:200, art:'🐉'}],
+    ch6: [{name:'最终BOSS', rarity:'UR', hp:1500, atk:300, art:'💀'}],
+  };
+  const eData = enemies[id] || [];
+  document.getElementById('s-enemies').innerHTML = eData.length ? `
+    <h4>⚔️ 敌方单位</h4>${eData.map(e => `
+      <div class="enemy-row">
+        <span class="e-icon">${e.art}</span>
+        <span class="e-name">${e.name}</span>
+        <span class="e-rarity" style="color:var(--r-${e.rarity})">${e.rarity}</span>
+        <span class="e-stats">HP:${e.hp} ATK:${e.atk}</span>
+      </div>
+    `).join('')}` : '';
+  document.getElementById('s-actions').innerHTML = `
+    <button class="btn btn-primary" onclick="switchPanel('battle')">⚔️ 开始挑战</button>
+    <button class="btn btn-secondary btn-sm" onclick="closeStory()">返回</button>
+  `;
+}
+
+function closeStory() {
+  document.getElementById('story-list').style.display = 'block';
+  document.getElementById('story-reader').classList.remove('show');
+}
+
+// ═══════════════════════════════════════════════
+// ACHIEVEMENTS
+// ═══════════════════════════════════════════════
+function renderAchievements(cat = 'all') {
+  const grid = document.getElementById('ach-grid');
+  const cats = { all: null, battle: 'battle', collection: 'collection', story: 'story', special: 'special' };
+  const filtered = cat === 'all' ? ACHIEVEMENTS : ACHIEVEMENTS.filter(a => a.cat === cats[cat]);
+  const badgeClass = { battle: 'badge-battle', collection: 'badge-collect', story: 'badge-story', special: 'badge-special' };
+  grid.innerHTML = filtered.map(a => `
+    <div class="ach-card ${a.unlocked ? 'unlocked' : 'locked'}">
+      <div class="ach-icon">${a.unlocked ? a.icon : '🔒'}</div>
+      <div class="ach-info">
+        <h4>${a.name}</h4>
+        <p>${a.desc}</p>
+        <div class="ach-progress">
+          <div class="ach-bar"><div class="ach-bar-fill" style="width:${(a.progress/a.total)*100}%"></div></div>
+          <span class="ach-pct">${a.progress}/${a.total}</span>
+        </div>
+        <div class="ach-reward">🎁 ${a.reward}</div>
+      </div>
+    </div>
+  `).join('');
+  const done = ACHIEVEMENTS.filter(a => a.unlocked).length;
+  document.getElementById('ach-done').textContent = done;
+  document.getElementById('home-ach').textContent = done;
+}
+
+document.querySelectorAll('[data-ach-cat]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('[data-ach-cat]').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderAchievements(btn.dataset.achCat);
+  });
+});
+
+// ═══════════════════════════════════════════════
+// SCANNER SIMULATION
+// ═══════════════════════════════════════════════
+let scanInterval;
+const SCAN_SUBJECTS = [
+  {name:'青铜鼎', art:'🏺', cat:'古董', years:3000, type:'env'},
+  {name:'唐代仕女图', art:'👩‍🎨', cat:'艺术品', years:1300, type:'spell'},
+  {name:'青龙偃月刀', art:'⚔️', cat:'物品', years:1800, type:'equip'},
+  {name:'武松', art:'🐅', cat:'人物', years:0, type:'unit'},
+  {name:'茅台酒', art:'🍶', cat:'食物', years:100, type:'spell'},
+  {name:'长城', art:'🏯', cat:'场景', years:2000, type:'env'},
+  {name:'越王勾践剑', art:'🐉', cat:'古董', years:2500, type:'equip'},
+  {name:'熊猫', art:'🐼', cat:'动物', years:0, type:'unit'},
+  {name:'诸葛亮', art:'🌀', cat:'人物', years:1800, type:'unit'},
+  {name:'清明上河图', art:'🏙️', cat:'艺术品', years:900, type:'env'},
+  {name:'麒麟', art:'🦌', cat:'动物', years:0, type:'unit'},
+  {name:'金丝猴', art:'🐵', cat:'动物', years:0, type:'unit'},
+  {name:'人参', art:'🌿', cat:'物品', years:500, type:'spell'},
+  {name:'关羽', art:'🐉', cat:'人物', years:1800, type:'unit'},
+  {name:'故宫', art:'🏯', cat:'场景', years:600, type:'env'},
+  {name:'项羽', art:'🐯', cat:'人物', years:2200, type:'unit'},
+  {name:'三星堆面具', art:'🎭', cat:'古董', years:3500, type:'env'},
+  {name:'凤凰', art:'🦅', cat:'动物', years:0, type:'unit'},
+];
+
+function simulateScan() {
+  const el = document.getElementById('scan-power');
+  el.textContent = '...';
+  el.style.color = '#00FF41';
+  let cnt = 0;
+  scanInterval = setInterval(() => {
+    el.textContent = Math.floor(Math.random() * 9999 + 1000);
+    cnt++;
+    if (cnt > 15) {
+      clearInterval(scanInterval);
+      // Pick a random subject
+      const subject = SCAN_SUBJECTS[Math.floor(Math.random() * SCAN_SUBJECTS.length)];
+      // Calculate power based on years + randomness
+      const yearBonus = subject.years > 0 ? subject.years * 0.8 : Math.random() * 800;
+      const power = Math.floor(400 + yearBonus + Math.random() * 1800);
+      const rarity = power > 2000 ? 'UR' : power > 1200 ? 'SSR' : power > 800 ? 'SR' : power > 500 ? 'R' : 'N';
+      const art = subject.art;
+      const rarityColors = {N:'#888',R:'#4CAF50',SR:'#2196F3',SSR:'#9C27B0',UR:'#FF9800'};
+      el.textContent = power + ' ⚡';
+      el.style.color = rarityColors[rarity];
+      // Create the card
+      const newCard = {
+        id: 'scan_' + Date.now(),
+        name: subject.name,
+        art: art,
+        rarity: rarity,
+        type: subject.type,
+        hp: subject.type === 'spell' ? 0 : Math.floor(power * 0.3 + Math.random() * 200),
+        atk: subject.type === 'env' ? 0 : Math.floor(power * 0.2 + Math.random() * 150),
+        spd: Math.floor(50 + Math.random() * 50),
+        tags: [subject.cat, rarity],
+        desc: `${subject.name}扫描生成卡牌·${rarity}级`
+      };
+      state.collection.push(newCard);
+      document.getElementById('col-total').textContent = state.collection.length;
+      document.getElementById('home-card-count').textContent = state.collection.length;
+      state.coins += 50;
+      document.getElementById('coins').textContent = state.coins.toLocaleString();
+      toast(`🔮 ${art} ${subject.name} [${rarity}] 战力${power}！已加入收藏！`);
+      // Auto-switch to collection after 1.5s
+      setTimeout(() => {
+        if (state.currentPanel === 'scanner') switchPanel('collection');
+        renderCollection();
+      }, 1500);
+    }
+  }, 150);
+}
+
+// ═══════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════
+let toastTimer;
+function toast(msg, gold = false) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = gold ? 'show gold' : 'show';
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { t.className = ''; }, 2500);
+}
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+document.getElementById('coins').textContent = state.coins.toLocaleString();
+document.getElementById('home-card-count').textContent = state.collection.length;
+document.getElementById('home-ach').textContent = ACHIEVEMENTS.filter(a => a.unlocked).length;
+document.getElementById('col-total').textContent = state.collection.length;
+document.getElementById('ach-done').textContent = ACHIEVEMENTS.filter(a => a.unlocked).length;
+
+// Close modal on overlay click
+document.getElementById('card-modal').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeModal();
+});
+</script>
+</body>
+</html>
