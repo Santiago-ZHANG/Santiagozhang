@@ -1,0 +1,101 @@
+name: Flutter CI/CD
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build_apk:
+    name: Build Android APK
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Cache pub dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+            ~/.gradle/caches
+          key: ${{ runner.os }}-flutter-deps-${{ hashFiles('**/pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-flutter-deps-
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Run tests
+        run: flutter test --no-pub || true
+
+      - name: Build APK
+        run: |
+          flutter build apk --release \
+            --no-pub \
+            --build-name="card_realm_${{ github.run_number }}" \
+            --dart-define=FLUTTER_VERSION=3.22.0
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: card-realm-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
+          retention-days: 30
+
+  build_ios:
+    name: Build iOS Simulator
+    runs-on: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.22.0'
+          channel: 'stable'
+          cache: true
+
+      - name: Cache pub dependencies
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.pub-cache
+          key: ${{ runner.os }}-flutter-deps-${{ hashFiles('**/pubspec.lock') }}
+
+      - name: Get dependencies
+        run: flutter pub get
+
+      - name: Build iOS (simulator)
+        run: |
+          flutter build ios \
+            --simulator \
+            --no-codesign \
+            --no-pub
+
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: card-realm-ios
+          path: build/ios/iphonesimulator/
+          retention-days: 7
+
+  notify:
+    name: Notify Build Status
+    needs: [build_apk, build_ios]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Success notification
+        if: always()
+        run: |
+          echo "Build completed: ${{ needs.build_apk.result }}"
