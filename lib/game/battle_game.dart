@@ -319,7 +319,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
       _addParticleEffect(
         target.absolutePosition,
         _rarityColor(target.battleCard.card.rarity),
-        _makeDeathParticles(_rarityColor(target.battleCard.card.rarity)),
+        _makeDeathParticles(),
       );
       triggerShake(intensity: 6, duration: 0.18);
     }
@@ -337,20 +337,22 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
       count: isCrit ? 25 : 12,
       speed: isCrit ? 250 : 150,
       spread: pi * 2,
+      // 暴击：color黄白金四色混搭，普通：三色混合（红+黄+白）
       colors: isCrit
           ? [color, Colors.yellow, Colors.white, const Color(0xFFFFD700)]
-          : [color, color.withAlpha(180), Colors.white],
+          : [Colors.red, Colors.orange, Colors.white],
       size: isCrit ? 10 : 6,
     );
   }
 
-  Particle _makeDeathParticles(Color cardColor) {
+  /// 死亡：紫黑红白四色飘散（无参数，颜色固定）
+  Particle _makeDeathParticles() {
     return ParticleGenerator(
       lifespan: 0.8,
       count: 25,
       speed: 180,
       spread: pi * 2,
-      colors: [cardColor, Colors.grey, Colors.black87],
+      colors: [Colors.purple, const Color(0xFF1A0A2E), Colors.redAccent, Colors.white],
       size: 10,
     );
   }
