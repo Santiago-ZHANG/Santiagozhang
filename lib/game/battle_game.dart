@@ -62,6 +62,34 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     }
   }
 
+  /// 触发胜利庆祝特效（金色粒子雨）
+  void triggerVictoryEffect() {
+    // 屏幕金闪
+    add(_ScreenFlash(color: const Color(0xFFFFD700).withAlpha(40), duration: 0.4));
+    // 金色粒子雨
+    for (int i = 0; i < 60; i++) {
+      Future.delayed(Duration(milliseconds: i * 30), () {
+        if (!mounted) return;
+        final x = Random().nextDouble() * size.x;
+        add(_ScreenFlash(
+          color: const Color(0xFFFFD700).withAlpha(30),
+          duration: 0.3,
+        ));
+        add(_VictoryParticle(
+          position: Vector2(x, -10),
+          velocity: Vector2((Random().nextDouble() - 0.5) * 100, 150 + Random().nextDouble() * 100),
+        ));
+      });
+    }
+    triggerShake(intensity: 15, duration: 0.8);
+  }
+
+  /// 触发失败特效（灰色粒子）
+  void triggerDefeatEffect() {
+    add(_ScreenFlash(color: Colors.black.withAlpha(80), duration: 0.5));
+    triggerShake(intensity: 6, duration: 0.6);
+  }
+
   void _updateShake(double dt) {
     if (_shakeDuration <= 0) return;
     _shakeElapsed += dt;
@@ -174,6 +202,11 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
       color: beamColor,
       isCrit: isCrit,
     ));
+
+    // 暴击时屏幕闪白
+    if (isCrit) {
+      add(_ScreenFlash(color: Colors.white.withAlpha(60), duration: 0.15));
+    }
 
     // 延迟后在目标位置播放命中特效
     await Future.delayed(const Duration(milliseconds: 150));
@@ -297,14 +330,17 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     target?.showDamageNumber(event.damage);
   }
 
-  Particle _makeHitParticles(Color color) {
+  /// 受击粒子（支持暴击增强版）
+  Particle _makeHitParticles(Color color, {bool isCrit = false}) {
     return ParticleGenerator(
-      lifespan: 0.4,
-      count: 12,
-      speed: 150,
+      lifespan: isCrit ? 0.6 : 0.4,
+      count: isCrit ? 25 : 12,
+      speed: isCrit ? 250 : 150,
       spread: pi * 2,
-      colors: [color, color.withAlpha(180), Colors.white],
-      size: 6,
+      colors: isCrit
+          ? [color, Colors.yellow, Colors.white, const Color(0xFFFFD700)]
+          : [color, color.withAlpha(180), Colors.white],
+      size: isCrit ? 10 : 6,
     );
   }
 
@@ -1555,44 +1591,136 @@ class HealthBarComponent extends PositionComponent {
   }
 }
 
-/// 法力水晶显示
+/// 法力水晶显示（宝石造型 v2）
 class ManaDisplayComponent extends PositionComponent {
   int mana;
+  double _pulsePhase = 0;
 
   ManaDisplayComponent({
     required Vector2 position,
     required this.mana,
-  }) : super(position: position, size: Vector2(60, 60));
+  }) : super(position: position, size: Vector2(80, 75));
 
   void updateMana(int m) {
     mana = m;
   }
 
   @override
-  void render(Canvas canvas) {
-    for (int i = 0; i < 10; i++) {
-      final filled = i < mana;
-      final cx = 6 + i * 6.0;
-      canvas.drawCircle(
-        Offset(cx, 30),
-        4,
-        Paint()
-          ..color = filled ? const Color(0xFF2196F3) : Colors.grey.shade700!,
-      );
+  void update(double dt) {
+    super.update(dt);
+    if (mana >= 10) {
+      _pulsePhase += dt * 3;
     }
+  }
 
-    final tp = TextPainter(
+  /// 绘制宝石形状路径
+  void _drawGem(Canvas canvas, Offset center, double radius, bool filled, double glow) {
+    final path = Path();
+    // 菱形宝石造型
+    path.moveTo(center.dx, center.dy - radius); // 上
+    path.lineTo(center.dx + radius, center.dy);   // 右
+    path.lineTo(center.dx, center.dy + radius); // 下
+    path.lineTo(center.dx - radius, center.dy);  // 左
+    path.close();
+
+    if (filled) {
+      // 发光效果
+      if (glow > 0) {
+        final glowPaint = Paint()
+          ..color = const Color(0xFF2196F3).withAlpha((glow * 200).round())
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, glow * 8);
+        canvas.drawPath(path, glowPaint);
+      }
+
+      // 渐变填充（蓝色宝石）
+      final grad = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          const Color(0xFF64B5F6),
+          const Color(0xFF2196F3),
+          const Color(0xFF0D47A1),
+        ],
+      );
+      final rect = Rect.fromCenter(center: center, width: radius * 2, height: radius * 2);
+      canvas.drawPath(path, Paint()..shader = grad.createShader(rect));
+
+      // 内部高光
+      canvas.drawPath(
+        Path()
+          ..moveTo(center.dx - radius * 0.3, center.dy - radius * 0.5)
+          ..lineTo(center.dx + radius * 0.1, center.dy - radius * 0.3)
+          ..lineTo(center.dx - radius * 0.1, center.dy + radius * 0.1)
+          ..close(),
+        Paint()..color = Colors.white.withAlpha(120),
+      );
+
+      // 边框
+      canvas.drawPath(path, Paint()
+        ..color = const Color(0xFF90CAF9)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.5);
+    } else {
+      // 空槽：暗色玻璃
+      canvas.drawPath(path, Paint()
+        ..color = const Color(0xFF263238)
+        ..style = PaintingStyle.fill);
+      canvas.drawPath(path, Paint()
+        ..color = const Color(0xFF37474F)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1);
+    }
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final isMax = mana >= 10;
+    final pulse = isMax ? (sin(_pulsePhase) * 0.5 + 0.5) : 0.0;
+
+    // 法力标签
+    final label = TextPainter(
       text: TextSpan(
-        text: '法力 $mana/10',
-        style: const TextStyle(
-          color: Color(0xFF2196F3),
-          fontSize: 12,
+        text: '法力',
+        style: TextStyle(
+          color: isMax
+              ? Color.lerp(const Color(0xFF2196F3), const Color(0xFFFFD700), pulse)!
+              : const Color(0xFF2196F3),
+          fontSize: 10,
           fontWeight: FontWeight.bold,
         ),
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    tp.paint(canvas, const Offset(0, 45));
+    label.paint(canvas, const Offset(0, 0));
+
+    // 10颗宝石水晶（5x2 排列）
+    const gemSize = 7.0;
+    const gemSpacing = 13.0;
+    for (int i = 0; i < 10; i++) {
+      final col = i % 5;
+      final row = i ~/ 5;
+      final cx = col * gemSpacing + gemSize;
+      final cy = 16 + row * (gemSize * 2 + 4);
+      final filled = i < mana;
+      final glow = filled ? (isMax ? pulse : 0.0) : 0.0;
+      _drawGem(canvas, Offset(cx, cy), gemSize, filled, glow);
+    }
+
+    // 数值显示
+    final tp = TextPainter(
+      text: TextSpan(
+        text: '$mana/10',
+        style: TextStyle(
+          color: isMax
+              ? Color.lerp(const Color(0xFF2196F3), const Color(0xFFFFD700), pulse)!
+              : Colors.white70,
+          fontSize: 11,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    tp.paint(canvas, const Offset(55, 58));
   }
 }
 
@@ -1748,4 +1876,81 @@ class _ShieldParticle {
   final double speed;
   final double size;
   _ShieldParticle({required this.angle, required this.speed, required this.size});
+}
+
+/// 全屏闪烁特效（暴击/胜利/失败时使用）
+class _ScreenFlash extends PositionComponent {
+  final Color color;
+  final double duration;
+  double _elapsed = 0;
+
+  _ScreenFlash({required this.color, this.duration = 0.2});
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _elapsed += dt;
+    if (_elapsed >= duration) {
+      removeFromParent();
+    }
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final t = (_elapsed / duration).clamp(0.0, 1.0);
+    // 快入快出：前20%变亮，后80%渐暗
+    double opacity;
+    if (t < 0.2) {
+      opacity = t / 0.2;
+    } else {
+      opacity = 1.0 - (t - 0.2) / 0.8;
+    }
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.x, size.y),
+      Paint()..color = color.withAlpha((opacity * 180).round()),
+    );
+  }
+}
+/// 胜利金色粒子（从上往下落的星星）
+class _VictoryParticle extends PositionComponent {
+  final Vector2 velocity;
+  double _elapsed = 0;
+  static const _lifespan = 2.0;
+
+  _VictoryParticle({required Vector2 position, required this.velocity})
+      : super(position: position);
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _elapsed += dt;
+    position = Vector2(
+      position.x + velocity.x * dt,
+      position.y + velocity.y * dt,
+    );
+    if (_elapsed >= _lifespan) {
+      removeFromParent();
+    }
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final t = _elapsed / _lifespan;
+    final opacity = (1 - t).clamp(0.0, 1.0);
+    // 绘制一个小星星形状
+    final colors = [Colors.yellow, const Color(0xFFFFD700), Colors.orange];
+    final color = colors[(position.x ~/ 50) % colors.length];
+    final size = 4.0 + (1 - t) * 4;
+    canvas.drawCircle(
+      Offset(position.x, position.y),
+      size,
+      Paint()..color = color.withAlpha((opacity * 255).round()),
+    );
+    // 高光
+    canvas.drawCircle(
+      Offset(position.x - 1, position.y - 1),
+      size * 0.3,
+      Paint()..color = Colors.white.withAlpha((opacity * 200).round()),
+    );
+  }
 }

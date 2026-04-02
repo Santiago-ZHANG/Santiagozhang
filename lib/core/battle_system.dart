@@ -900,6 +900,7 @@ class BattleSystem {
       enemyField: enemyField,
       playerHand: playerHand,
       enemyHand: enemyHand,
+      battleLog: List.from(battleLog),
     );
   }
 }
@@ -925,6 +926,7 @@ class BattleState {
   final List<List<BattleCard?>> enemyField;
   final List<GameCard> playerHand;
   final List<GameCard> enemyHand;
+  final List<String> battleLog; // 详细战斗日志
 
   BattleState({
     required this.playerHealth,
@@ -943,5 +945,6 @@ class BattleState {
     required this.enemyField,
     required this.playerHand,
     required this.enemyHand,
+    required this.battleLog,
   });
 }

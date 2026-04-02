@@ -40,6 +40,9 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
   // 打字机速度（ms/字符）
   static const int _typewriterSpeedMs = 35;
 
+  // 战斗日志显示
+  bool _showBattleLog = false;
+
   // 玩家手牌显示相关
   final List<GameCard> _playerHand = [];
   int? _selectedCardIndex;
@@ -779,12 +782,93 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
             ),
             child: const Text('结束回合', style: TextStyle(color: Colors.black)),
           ),
+          const SizedBox(width: 8),
+          // 战斗日志按钮
+          IconButton(
+            onPressed: () => setState(() => _showBattleLog = !_showBattleLog),
+            icon: Icon(
+              Icons.history,
+              color: _showBattleLog ? Colors.amber : Colors.white54,
+            ),
+            tooltip: '战斗日志',
+          ),
         ],
       ),
     );
   }
 
   Widget _buildHandArea() {
+    // 战斗日志面板（可折叠）
+    if (_showBattleLog) {
+      final logEntries = _battle.getState().battleLog;
+      return Column(
+        children: [
+          // 日志标题栏
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            color: const Color(0xFF1A1A2E),
+            child: Row(
+              children: [
+                const Icon(Icons.history, color: Colors.amber, size: 16),
+                const SizedBox(width: 6),
+                const Text('战斗日志', style: TextStyle(color: Colors.amber, fontSize: 12, fontWeight: FontWeight.bold)),
+                const Spacer(),
+                GestureDetector(
+                  onTap: () => setState(() => _showBattleLog = false),
+                  child: const Icon(Icons.close, color: Colors.white54, size: 16),
+                ),
+              ],
+            ),
+          ),
+          // 日志内容
+          Container(
+            height: 120,
+            color: const Color(0xFF0D0D1A),
+            child: logEntries.isEmpty
+                ? const Center(child: Text('暂无战斗记录', style: TextStyle(color: Colors.white38, fontSize: 11)))
+                : ListView.builder(
+                    padding: const EdgeInsets.all(8),
+                    reverse: true, // 最新在底部
+                    itemCount: logEntries.length,
+                    itemBuilder: (context, i) {
+                      final entry = logEntries[logEntries.length - 1 - i];
+                      final isAttack = entry.contains('攻击');
+                      final isDeploy = entry.contains('部署');
+                      final isDeath = entry.contains('阵亡');
+                      final isHeal = entry.contains('恢复') || entry.contains('治疗');
+                      Color iconColor = Colors.white70;
+                      if (isAttack) iconColor = const Color(0xFFFF5722);
+                      if (isDeploy) iconColor = const Color(0xFF6C63FF);
+                      if (isDeath) iconColor = Colors.grey;
+                      if (isHeal) iconColor = const Color(0xFF4CAF50);
+                      return Padding(
+                        padding: const EdgeInsets.only(bottom: 4),
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Icon(Icons.circle, size: 6, color: iconColor),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: Text(
+                                entry,
+                                style: TextStyle(color: iconColor, fontSize: 10, height: 1.3),
+                              ),
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+          ),
+          // 下方：手牌或对话框
+          Expanded(child: _buildHandContent()),
+        ],
+      );
+    }
+    return _buildHandContent();
+  }
+
+  Widget _buildHandContent() {
     if (_message.isNotEmpty) {
       // 显示对话框（打字机效果 + 说话者颜色）
       return GestureDetector(
@@ -808,35 +892,50 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisSize: MainAxisSize.min,
             children: [
-              // 说话者名字
+              // 说话者名字 + 立绘头像
               if (_currentSpeaker.isNotEmpty)
                 Container(
                   margin: const EdgeInsets.only(bottom: 6),
                   child: Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(
-                          color: _speakerColor(_currentSpeaker).withOpacity(0.2),
-                          borderRadius: BorderRadius.circular(4),
-                          border: Border.all(
-                            color: _speakerColor(_currentSpeaker).withOpacity(0.5),
-                          ),
-                        ),
-                        child: Text(
-                          _currentSpeaker,
-                          style: TextStyle(
-                            color: _speakerColor(_currentSpeaker),
-                            fontSize: 12,
-                            fontWeight: FontWeight.bold,
-                          ),
+                      // 角色立绘头像（优先显示PNG，回退为彩色圆圈）
+                      _CharacterPortrait(speaker: _currentSpeaker, color: _speakerColor(_currentSpeaker)),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                              decoration: BoxDecoration(
+                                color: _speakerColor(_currentSpeaker).withOpacity(0.2),
+                                borderRadius: BorderRadius.circular(4),
+                                border: Border.all(
+                                  color: _speakerColor(_currentSpeaker).withOpacity(0.5),
+                                ),
+                              ),
+                              child: Text(
+                                _currentSpeaker,
+                                style: TextStyle(
+                                  color: _speakerColor(_currentSpeaker),
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ),
+                            if (_isTyping)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: _TypingIndicator(),
+                              )
+                            else if (_currentDialogueIndex < _dialogueEntries.length - 1)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: const Icon(Icons.arrow_forward_ios, color: Colors.amber, size: 14),
+                              ),
+                          ],
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      if (_isTyping)
-                        _TypingIndicator()
-                      else if (_currentDialogueIndex < _dialogueEntries.length - 1)
-                        const Icon(Icons.arrow_forward_ios, color: Colors.amber, size: 14),
                     ],
                   ),
                 ),
@@ -990,3 +1089,76 @@ class _TypingIndicatorState extends State<_TypingIndicator>
     );
   }
 }
+
+/// 角色立绘头像组件
+/// 优先显示PNG立绘，不存在时显示彩色圆圈+名字首字
+class _CharacterPortrait extends StatelessWidget {
+  final String speaker;
+  final Color color;
+
+  const _CharacterPortrait({required this.speaker, required this.color});
+
+  /// 从说话者名字映射到角色ID（用于加载PNG立绘）
+  String get _characterId {
+    final idMap = {
+      '刘备': 'liubei', '关羽': 'guanyu', '张飞': 'zhangfei',
+      '曹操': 'caocao', '周瑜': 'zhouyu', '诸葛亮': 'zhugeliang',
+      '貂蝉': 'diaochan', '吕布': 'lvbu', '赵云': 'zhaoyun',
+      '小乔': 'xiaoqiao', '黄忠': 'huangzhong', '马超': 'machao',
+      '魏延': 'weiyan', '甘宁': 'ganning', '太史慈': 'taishici',
+      '宋江': 'songjiang', '李逵': 'likui', '吴用': 'wuyong',
+      '林冲': 'linchong', '武松': 'wusong',
+      '秦始皇': 'qinshihuang', '武则天': 'wuzetian', '李世民': 'lishimin',
+      '旁白': 'narrator', '系统': 'system',
+    };
+    return idMap[speaker] ?? speaker.toLowerCase().replaceAll(' ', '_');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 48,
+      height: 48,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(8),
+        border: Border.all(color: color.withOpacity(0.5), width: 1.5),
+        boxShadow: [
+          BoxShadow(color: color.withOpacity(0.3), blurRadius: 8, spreadRadius: 1),
+        ],
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(6),
+        child: Image.asset(
+          'assets/story/characters/$_characterId.png',
+          fit: BoxFit.cover,
+          // PNG不存在时显示彩色首字
+          errorBuilder: (_, __, ___) {
+            return Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    color.withOpacity(0.3),
+                    color.withOpacity(0.15),
+                  ],
+                ),
+              ),
+              child: Center(
+                child: Text(
+                  speaker.isNotEmpty ? speaker[0] : '?',
+                  style: TextStyle(
+                    color: color,
+                    fontSize: 20,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+              ),
+            );
+          },
+        ),
+      ),
+    );
+  }
+}
+
