@@ -53,7 +53,7 @@ class PresetCardPool {
         cost: j['cost'] as int? ?? 3,
         hp: j['hp'] as int? ?? 0,
         attack: j['atk'] as int? ?? 0,
-        defense: j['defense'] as int? ?? 0,
+        defense: (j['def'] as int?) ?? (j['defense'] as int?) ?? 0,
         speed: j['spd'] as int? ?? 50,
         effect: j['effect'] as int? ?? 0,
       ),
@@ -61,14 +61,16 @@ class PresetCardPool {
           ?.map((e) => CardKeyword(name: e.toString(), description: '', points: 10))
           .toList() ?? [],
       skills: (j['skills'] as List<dynamic>?)
-          ?.map((e) => CardSkill(
-            id: 'preset_${j['id']}',
-            name: e.toString(),
-            description: '',
-            cost: 30,
-            effect: 'preset',
-          ))
-          .toList() ?? [],
+          ?.map((e) {
+            final skill = e as Map<String, dynamic>;
+            return CardSkill(
+              id: 'preset_${j['id']}_${skill['name'] ?? 0}',
+              name: skill['name']?.toString() ?? '',
+              description: skill['desc']?.toString() ?? skill['description']?.toString() ?? '',
+              cost: (skill['cost'] as num?)?.toInt() ?? 0,
+              effect: skill['effect']?.toString() ?? 'preset',
+            );
+          }).toList() ?? [],
       imageUrl: j['art'] as String? ?? '',
       sourceImage: null,
       createdAt: DateTime.now(),
