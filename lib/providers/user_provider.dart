@@ -63,6 +63,36 @@ class UserProvider extends ChangeNotifier {
   List<MatchRecord> _matchHistory = [];
   List<MatchRecord> get matchHistory => List.unmodifiable(_matchHistory);
 
+  /// 当前连胜场数（从最近一场往前数）
+  int get currentWinStreak {
+    int streak = 0;
+    for (final m in _matchHistory) {
+      if (m.isWin) streak++;
+      else break;
+    }
+    return streak;
+  }
+
+  /// 当前连败场数
+  int get currentLossStreak {
+    int streak = 0;
+    for (final m in _matchHistory) {
+      if (!m.isWin) streak++;
+      else break;
+    }
+    return streak;
+  }
+
+  /// 最高连胜
+  int get maxWinStreak {
+    int best = 0, current = 0;
+    for (final m in _matchHistory) {
+      if (m.isWin) { current++; if (current > best) best = current; }
+      else current = 0;
+    }
+    return best;
+  }
+
   Future<void> recordMatch({
     required bool isWin,
     required int playerHealth,

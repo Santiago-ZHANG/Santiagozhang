@@ -905,6 +905,26 @@ class _ProfileScreen extends StatelessWidget {
                   _buildStatCard('胜率', '${userProvider.winRate}%', Colors.blue),
                 ],
               ),
+              // 连胜/连败徽章
+              if (userProvider.currentWinStreak >= 2 || userProvider.currentLossStreak >= 2)
+                Padding(
+                  padding: const EdgeInsets.only(top: 16),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      if (userProvider.currentWinStreak >= 2)
+                        _buildStreakBadge(
+                          '🔥 连胜 ${userProvider.currentWinStreak} 场',
+                          const Color(0xFFFF6D00),
+                        ),
+                      if (userProvider.currentLossStreak >= 2)
+                        _buildStreakBadge(
+                          '💀 连败 ${userProvider.currentLossStreak} 场',
+                          const Color(0xFF78909C),
+                        ),
+                    ],
+                  ),
+                ),
               const SizedBox(height: 30),
 
               // 菜单项
@@ -1103,6 +1123,11 @@ class _ProfileScreen extends StatelessWidget {
     );
   }
 
+  /// 连胜/连败徽章（呼吸发光动画）
+  Widget _buildStreakBadge(String text, Color color) {
+    return _AnimatedStreakBadge(text: text, color: color);
+  }
+
   Widget _buildMenuItem(IconData icon, String title, String subtitle) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
@@ -1148,3 +1173,70 @@ class _ProfileScreen extends StatelessWidget {
     );
   }
 }
+
+/// 连胜/连败呼吸发光动画徽章
+class _AnimatedStreakBadge extends StatefulWidget {
+  final String text;
+  final Color color;
+  const _AnimatedStreakBadge({required this.text, required this.color});
+  @override
+  State<_AnimatedStreakBadge> createState() => _AnimatedStreakBadgeState();
+}
+
+class _AnimatedStreakBadgeState extends State<_AnimatedStreakBadge>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _ctrl;
+  late Animation<double> _glow;
+
+  @override
+  void initState() {
+    super.initState();
+    _ctrl = AnimationController(
+      duration: const Duration(milliseconds: 1200),
+      vsync: this,
+    )..repeat(reverse: true);
+    _glow = Tween<double>(begin: 0.3, end: 1.0)
+        .animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
+  }
+
+  @override
+  void dispose() {
+    _ctrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _glow,
+      builder: (_, __) {
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+          decoration: BoxDecoration(
+            color: widget.color.withOpacity(0.15 * _glow.value),
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: widget.color.withOpacity(0.5 + _glow.value * 0.5),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: widget.color.withOpacity(0.3 * _glow.value),
+                blurRadius: 12,
+                spreadRadius: 2,
+              ),
+            ],
+          ),
+          child: Text(
+            widget.text,
+            style: TextStyle(
+              color: widget.color,
+              fontSize: 13,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+

@@ -1162,3 +1162,167 @@ class _CharacterPortrait extends StatelessWidget {
   }
 }
 
+/// 战斗结果弹窗（支持胜利/失败视觉特效）
+class _ResultDialog extends StatefulWidget {
+  final bool isVictory;
+  final dynamic stage;
+  final VoidCallback onCollect;
+  const _ResultDialog({required this.isVictory, required this.stage, required this.onCollect});
+  @override
+  State<_ResultDialog> createState() => _ResultDialogState();
+}
+
+class _ResultDialogState extends State<_ResultDialog>
+    with TickerProviderStateMixin {
+  late AnimationController _scaleCtrl;
+  late AnimationController _particleCtrl;
+  late Animation<double> _scaleAnim;
+  late Animation<double> _glowAnim;
+
+  @override
+  void initState() {
+    super.initState();
+    _scaleCtrl = AnimationController(duration: const Duration(milliseconds: 600), vsync: this);
+    _particleCtrl = AnimationController(duration: const Duration(seconds: 2), vsync: this)..repeat();
+    _scaleAnim = CurvedAnimation(parent: _scaleCtrl, curve: Curves.elasticOut);
+    _glowAnim = Tween<double>(begin: 0.5, end: 1.0).animate(
+      CurvedAnimation(parent: _scaleCtrl, curve: Curves.easeInOut),
+    );
+    _scaleCtrl.forward();
+  }
+
+  @override
+  void dispose() {
+    _scaleCtrl.dispose();
+    _particleCtrl.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isVic = widget.isVictory;
+    final bgColor = isVic ? const Color(0xFF1A1500) : const Color(0xFF1A0A0A);
+    final accentColor = isVic ? const Color(0xFFFFD700) : const Color(0xFF78909C);
+    final titleColor = isVic ? Colors.amber : Colors.grey;
+    final icon = isVic ? Icons.emoji_events : Icons.sentiment_dissatisfied;
+
+    return AnimatedBuilder(
+      animation: Listenable.merge([_scaleAnim, _glowAnim, _particleCtrl]),
+      builder: (_, __) {
+        return Stack(
+          children: [
+            Positioned.fill(
+              child: GestureDetector(
+                onTap: () {},
+                child: Container(color: Colors.black.withOpacity(0.7 * _glowAnim.value)),
+              ),
+            ),
+            if (isVic)
+              ...List.generate(12, (i) {
+                final angle = (i / 12) * 3.14159 * 2 + _particleCtrl.value * 3.14159 * 2;
+                final radius = 120 + sin(_particleCtrl.value * 3.14159 * 4 + i) * 30;
+                return Positioned(
+                  left: MediaQuery.of(context).size.width / 2 + cos(angle) * radius - 6,
+                  top: MediaQuery.of(context).size.height / 2 - 60 + sin(angle) * radius - 6,
+                  child: Opacity(
+                    opacity: (1 - _particleCtrl.value).clamp(0.0, 1.0),
+                    child: const Icon(Icons.star, color: Colors.amber, size: 12),
+                  ),
+                );
+              }),
+            Center(
+              child: ScaleTransition(
+                scale: _scaleAnim,
+                child: Container(
+                  width: MediaQuery.of(context).size.width * 0.85,
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    color: bgColor,
+                    borderRadius: BorderRadius.circular(20),
+                    border: Border.all(color: accentColor.withOpacity(_glowAnim.value), width: 2),
+                    boxShadow: [
+                      BoxShadow(
+                        color: accentColor.withOpacity(0.3 * _glowAnim.value),
+                        blurRadius: 30,
+                        spreadRadius: 5,
+                      ),
+                    ],
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Icon(icon, color: titleColor, size: 72),
+                      const SizedBox(height: 12),
+                      Text(
+                        isVic ? '胜利！' : '失败',
+                        style: TextStyle(
+                          color: titleColor, fontSize: 32,
+                          fontWeight: FontWeight.bold, letterSpacing: 4,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        isVic ? '恭喜通关！' : '下次一定',
+                        style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 14),
+                      ),
+                      const SizedBox(height: 20),
+                      if (isVic) ...[
+                        const Text('获得奖励', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                        const SizedBox(height: 10),
+                        _RewardRow2(icon: Icons.monetization_on, text: '${widget.stage.rewards.coins} 金币', color: Colors.amber),
+                        _RewardRow2(icon: Icons.star, text: '${widget.stage.rewards.exp} 经验', color: Colors.blue),
+                        if (widget.stage.rewards.cardCredits > 0)
+                          _RewardRow2(icon: Icons.style, text: '${widget.stage.rewards.cardCredits} 制作次数', color: Colors.green),
+                        if (widget.stage.rewards.guaranteedRarity != null)
+                          _RewardRow2(icon: Icons.auto_awesome, text: '保底 ${widget.stage.rewards.guaranteedRarity!.first.name.toUpperCase()}', color: Colors.purple),
+                      ],
+                      const SizedBox(height: 20),
+                      SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton(
+                          onPressed: widget.onCollect,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: accentColor.withOpacity(0.2),
+                            side: BorderSide(color: accentColor.withOpacity(0.5)),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                          child: Text(
+                            isVic ? '领取奖励' : '返回',
+                            style: TextStyle(color: titleColor, fontSize: 16, fontWeight: FontWeight.bold),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _RewardRow2 extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  final Color color;
+  const _RewardRow2({required this.icon, required this.text, required this.color});
+
+  @override
+  Widget build(BuildContext ctx) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 4),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(icon, color: color, size: 18),
+          const SizedBox(width: 8),
+          Text(text, style: TextStyle(color: color, fontSize: 14)),
+        ],
+      ),
+    );
+  }
+}
+
