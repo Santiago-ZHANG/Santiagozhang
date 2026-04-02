@@ -12,8 +12,10 @@ import 'effects.dart';
 /// 负责渲染 3 线路战场、单位移动、攻击动画、特效粒子
 class FlameBattleGame extends FlameGame with TapCallbacks {
   final BattleSystem battleSystem;
+  /// 性能模式：粒子数减半，关闭呼吸动画（中低端设备）
+  bool performanceMode = false;
 
-  FlameBattleGame({required this.battleSystem});
+  FlameBattleGame({required this.battleSystem, this.performanceMode = false});
 
   // 组件引用
   final Map<String, CardSprite> _cardSprites = {};
