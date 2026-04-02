@@ -38,7 +38,7 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
   int _typewriterCharIndex = 0;
 
   // 打字机速度（ms/字符）
-  static const int _typewriterSpeedMs = 35;
+  static const int _typewriterSpeedMs = 50; // 50ms 每字 — 参考游戏王/炉石舒适节奏
 
   // 战斗日志显示
   bool _showBattleLog = false;
@@ -1117,13 +1117,13 @@ class _CharacterPortrait extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      width: 48,
-      height: 48,
+      width: 80, // 48→80 游戏王DL立绘比例
+      height: 80,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(8),
-        border: Border.all(color: color.withOpacity(0.5), width: 1.5),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: color.withOpacity(0.5), width: 2),
         boxShadow: [
-          BoxShadow(color: color.withOpacity(0.3), blurRadius: 8, spreadRadius: 1),
+          BoxShadow(color: color.withOpacity(0.3), blurRadius: 12, spreadRadius: 2),
         ],
       ),
       child: ClipRRect(
