@@ -7,6 +7,13 @@ import '../models/card.dart';
 import '../models/story.dart';
 import '../providers/card_collection.dart';
 
+/// 对话条目（说话者 + 内容）
+class _DialogueEntry {
+  final String speaker;
+  final String text;
+  const _DialogueEntry({required this.speaker, required this.text});
+}
+
 /// 关卡战斗界面
 class StageBattleScreen extends StatefulWidget {
   final StoryStage stage;
@@ -23,8 +30,15 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
   bool _battleEnded = false;
   bool _playerWon = false;
   String _message = '';
+  String _currentSpeaker = '';
+  String _displayedText = ''; // 打字机当前显示的文本
   int _currentDialogueIndex = 0;
   List<String> _dialogueLines = [];
+  bool _isTyping = false;
+  int _typewriterCharIndex = 0;
+
+  // 打字机速度（ms/字符）
+  static const int _typewriterSpeedMs = 35;
 
   // 玩家手牌显示相关
   final List<GameCard> _playerHand = [];
@@ -57,10 +71,12 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
     _battle = BattleSystem();
     _battle.initBattleWithEnemy(playerCards, enemyCards, enemyHealth: 30);
 
-    // 解析故事文本为对话框列表
-    _dialogueLines = _parseDialogue(widget.stage.storyText);
-    _message = _dialogueLines.first;
+    // 解析故事文本为对话框列表（支持说话者解析）
+    final entries = _parseDialogue(widget.stage.storyText);
     _battleStarted = true;
+    if (entries.isNotEmpty) {
+      _startDialogue(entries);
+    }
 
     setState(() {});
   }
@@ -119,26 +135,109 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
     return 'damage';
   }
 
-  List<String> _parseDialogue(String text) {
-    // 按段落分割，每段作为一个对话框
-    return text.trim().split('\n\n')
-        .map((p) => p.trim())
-        .where((p) => p.isNotEmpty)
-        .toList();
+  /// 解析对话文本，提取说话者和内容
+  /// 格式支持："刘备：今日我们必须出击！" → speaker='刘备', text='今日我们必须出击！'
+  List<_DialogueEntry> _parseDialogue(String text) {
+    final entries = <_DialogueEntry>[];
+    final lines = text.trim().split('\n\n').map((p) => p.trim()).where((p) => p.isNotEmpty);
+    for (final line in lines) {
+      final colonIdx = line.indexOf('：');
+      if (colonIdx > 0 && colonIdx < 10) {
+        final speaker = line.substring(0, colonIdx);
+        final content = line.substring(colonIdx + 1);
+        entries.add(_DialogueEntry(speaker: speaker, text: content));
+      } else {
+        entries.add(_DialogueEntry(speaker: '旁白', text: line));
+      }
+    }
+    return entries;
   }
 
-  void _nextDialogue() {
-    if (_currentDialogueIndex < _dialogueLines.length - 1) {
-      setState(() {
-        _currentDialogueIndex++;
-        _message = _dialogueLines[_currentDialogueIndex];
-      });
-    } else {
+  List<_DialogueEntry> _dialogueEntries = [];
+
+  void _startDialogue(List<_DialogueEntry> entries) {
+    if (entries.isEmpty) return;
+    _dialogueEntries = entries;
+    _currentDialogueIndex = 0;
+    _showDialogue(0);
+  }
+
+  void _showDialogue(int index) {
+    if (index >= _dialogueEntries.length) {
       // 所有对话框显示完毕，隐藏对话框
       setState(() {
         _message = '';
+        _currentSpeaker = '';
+        _displayedText = '';
+      });
+      return;
+    }
+    final entry = _dialogueEntries[index];
+    setState(() {
+      _currentSpeaker = entry.speaker;
+      _message = entry.text;
+      _displayedText = '';
+      _typewriterCharIndex = 0;
+      _isTyping = true;
+    });
+    _runTypewriter();
+  }
+
+  void _runTypewriter() async {
+    while (_isTyping && _typewriterCharIndex < _message.length) {
+      await Future.delayed(const Duration(milliseconds: _typewriterSpeedMs));
+      if (!mounted || !_isTyping) return;
+      setState(() {
+        _typewriterCharIndex++;
+        _displayedText = _message.substring(0, _typewriterCharIndex);
       });
     }
+    if (mounted) {
+      setState(() {
+        _isTyping = false;
+        _displayedText = _message;
+      });
+    }
+  }
+
+  void _skipTypewriter() {
+    if (!_isTyping) return;
+    setState(() {
+      _isTyping = false;
+      _displayedText = _message;
+      _typewriterCharIndex = _message.length;
+    });
+  }
+
+  void _nextDialogue() {
+    if (_isTyping) {
+      // 打字中：跳过打字，直接显示完整
+      _skipTypewriter();
+      return;
+    }
+    if (_currentDialogueIndex < _dialogueEntries.length - 1) {
+      _showDialogue(_currentDialogueIndex + 1);
+    } else {
+      // 所有对话框显示完毕
+      _showDialogue(_dialogueEntries.length);
+    }
+  }
+
+  Color _speakerColor(String speaker) {
+    // 根据说话者返回对应颜色
+    final colors = {
+      '刘备': const Color(0xFF4CAF50),
+      '关羽': const Color(0xFF8BC34A),
+      '张飞': const Color(0xFFFF5722),
+      '曹操': const Color(0xFF9C27B0),
+      '周瑜': const Color(0xFFE91E63),
+      '诸葛亮': const Color(0xFF03A9F4),
+      '貂蝉': const Color(0xFFF48FB1),
+      '吕布': const Color(0xFFFF9800),
+      '赵云': const Color(0xFF00BCD4),
+      '旁白': const Color(0xFF9E9E9E),
+    };
+    return colors[speaker] ?? const Color(0xFFFFFFFF);
   }
 
   void _playCard(GameCard card, int lane) {
@@ -687,7 +786,7 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
 
   Widget _buildHandArea() {
     if (_message.isNotEmpty) {
-      // 显示对话框
+      // 显示对话框（打字机效果 + 说话者颜色）
       return GestureDetector(
         onTap: _nextDialogue,
         child: Container(
@@ -697,19 +796,69 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
             color: const Color(0xFF252545),
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: Colors.amber.withOpacity(0.5)),
-          ),
-          child: Row(
-            children: [
-              Expanded(
-                child: Text(
-                  _message,
-                  style: const TextStyle(color: Colors.white, fontSize: 13),
-                  maxLines: 4,
-                  overflow: TextOverflow.ellipsis,
-                ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.amber.withOpacity(0.1),
+                blurRadius: 10,
+                spreadRadius: 1,
               ),
-              if (_currentDialogueIndex < _dialogueLines.length - 1)
-                const Icon(Icons.arrow_forward_ios, color: Colors.amber, size: 16),
+            ],
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // 说话者名字
+              if (_currentSpeaker.isNotEmpty)
+                Container(
+                  margin: const EdgeInsets.only(bottom: 6),
+                  child: Row(
+                    children: [
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: _speakerColor(_currentSpeaker).withOpacity(0.2),
+                          borderRadius: BorderRadius.circular(4),
+                          border: Border.all(
+                            color: _speakerColor(_currentSpeaker).withOpacity(0.5),
+                          ),
+                        ),
+                        child: Text(
+                          _currentSpeaker,
+                          style: TextStyle(
+                            color: _speakerColor(_currentSpeaker),
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      if (_isTyping)
+                        _TypingIndicator()
+                      else if (_currentDialogueIndex < _dialogueEntries.length - 1)
+                        const Icon(Icons.arrow_forward_ios, color: Colors.amber, size: 14),
+                    ],
+                  ),
+                ),
+              // 对话内容（打字机效果）
+              Text(
+                _isTyping ? _displayedText : _message,
+                style: const TextStyle(color: Colors.white, fontSize: 13, height: 1.5),
+                maxLines: 4,
+                overflow: TextOverflow.ellipsis,
+              ),
+              // 点击提示
+              if (!_isTyping && _currentDialogueIndex < _dialogueEntries.length - 1)
+                Padding(
+                  padding: const EdgeInsets.only(top: 4),
+                  child: Text(
+                    '点击继续',
+                    style: TextStyle(
+                      color: Colors.amber.withOpacity(0.5),
+                      fontSize: 10,
+                    ),
+                  ),
+                ),
             ],
           ),
         ),
@@ -794,5 +943,50 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
       case CardType.counter: return Colors.red;
       case CardType.continuous: return Colors.teal;
     }
+  }
+}
+
+/// 打字指示器（闪烁光标）
+class _TypingIndicator extends StatefulWidget {
+  @override
+  State<_TypingIndicator> createState() => _TypingIndicatorState();
+}
+
+class _TypingIndicatorState extends State<_TypingIndicator>
+    with SingleTickerProviderStateMixin {
+  late AnimationController _controller;
+  late Animation<double> _animation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      duration: const Duration(milliseconds: 500),
+      vsync: this,
+    )..repeat(reverse: true);
+    _animation = Tween<double>(begin: 0.3, end: 1.0).animate(_controller);
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _animation,
+      builder: (_, __) {
+        return Container(
+          width: 6,
+          height: 14,
+          decoration: BoxDecoration(
+            color: Colors.amber.withOpacity(_animation.value),
+            borderRadius: BorderRadius.circular(2),
+          ),
+        );
+      },
+    );
   }
 }

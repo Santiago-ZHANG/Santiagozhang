@@ -1,0 +1,201 @@
+true},{n:'UR猎人',d:'获得5张UR卡牌',ic:'👑',p:4,m:5,r:'+300金币',u:false},{n:'赤壁风云',d:'完成第三章故事',ic:'🔥',p:0,m:1,r:'+80金币',u:false},{n:'常胜将军',d:'累计赢得50场对战',ic:'🏆',p:32,m:50,r:'+500金币',u:false},{n:'水浒英雄',d:'收集10张水浒人物卡',ic:'🏔️',p:0,m:10,r:'+200金币',u:false},{n:'百战百胜',d:'胜率达到80%',ic:'💯',p:68,m:80,r:'+400金币',u:false}];
+let st={gold:1280,makes:47,filter:'all',deck:[],chapters:[...CHAPTERS]};
+st.chapters.forEach(c=>c.dlg=[...c.dlg]);
+
+// ── NAV ──
+function page(id){document.querySelectorAll('.pg').forEach(p=>p.classList.remove('on'));document.querySelectorAll('.tab').forEach(t=>t.classList.remove('on'));document.getElementById('p-'+id).classList.add('on');document.querySelector('[onclick="page(\''+id+'\')"]').classList.add('on');if(id==='col')renderCol();if(id==='deck')renderDeck();if(id==='shop')renderShop();if(id==='story')renderStory();if(id==='ach')renderAch();if(id==='home')renderHome();if(id==='bat')initBattle();}
+
+// ── COLLECTION ──
+function renderCol(){
+  const fc=['all','ur','ssr','sr','r','n'];
+  const labels={all:'全部',ur:'UR',ssr:'SSR',sr:'SR',r:'R',n:'N'};
+  let cnt={all:CARDS.length,ur:0,ssr:0,sr:0,r:0,n:0};
+  CARDS.forEach(c=>cnt[c.r]++);
+  document.getElementById('col-filters').innerHTML=fc.map(f=>'<button class="fbtn'+(st.filter===f?' on':'')+'" onclick="st.filter=\''+f+'\';renderCol()">'+labels[f]+' <span class="fc">'+cnt[f]+'</span></button>').join('');
+  const filtered=st.filter==='all'?CARDS:CARDS.filter(c=>c.r===st.filter);
+  document.getElementById('col-grid').innerHTML=filtered.map(c=>'<div class="cf" onclick="toast(\''+c.name+' - '+c.r.toUpperCase()+'\')"><div class="cfi" style="background:linear-gradient(135deg,'+rc(c.r)+'22,transparent)">'+c.ic+'</div><div class="cff"><div class="cfm"><div class="cfc">'+c.c+'</div><div class="cfn">'+c.name+'</div><div class="cfr" style="color:'+rc(c.r)+'">'+c.r.toUpperCase()+'</div></div><div class="cfs"><span>❤️ '+c.hp+'</span> <span>⚔️ '+c.at+'</span> <span>🛡️ '+c.df+'</span></div></div></div>').join('');
+}
+function rc(r){return{ur:'#FFD600',ssr:'#E65100',sr:'#8E24AA',r:'#1E88E5',n:'#9E9E9E'}[r];}
+
+// ── DECK ──
+function renderDeck(){
+  document.getElementById('d-avail').innerHTML=CARDS.map(c=>'<div class="dci" onclick="addD('+c.id+')"><div class="di">'+c.ic+'</div><div class="dii"><div class="dn">'+c.name+'</div><div class="dm">'+c.r.toUpperCase()+'</div></div><div class="dc">'+c.c+'费</div></div>').join('');
+  document.getElementById('dcnt-avail').textContent=CARDS.length+' 张';
+  document.getElementById('d-cards').innerHTML=st.deck.map(c=>'<div class="dci" onclick="st.deck=st.deck.filter(x=>x.id!='+c.id+');renderDeck()"><div class="di" style="color:'+rc(c.r)+'">'+c.ic+'</div><div class="dii"><div class="dn">'+c.name+'</div><div class="dm">'+c.c+'费</div></div></div>').join('');
+  document.getElementById('dcnt-cur').textContent=st.deck.length+'/20';
+  const avg=st.deck.length?Math.round(st.deck.reduce((s,x)=>s+x.c,0)/st.deck.length):0;
+  document.getElementById('d-avg').textContent=avg;
+  const curve=Array(11).fill(0);
+  st.deck.forEach(c=>{if(c.c<=10)curve[c.c]++;});
+  const mx=Math.max(...curve,1);
+  document.getElementById('d-curve').innerHTML=curve.map((n,i)=>'<div style="flex:1;border-radius:3px 3px 0 0;height:'+(n/mx*100).toFixed(0)+'%;background:'+(n>0?'linear-gradient(to top,#6C63FF,#00D9FF)':'transparent')+';font-size:9px;font-weight:bold;color:#fff;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px;min-height:8px">'+n+'</div>').join('');
+}
+function addD(id){if(st.deck.length>=20){toast('卡组最多20张！');return;}if(st.deck.find(c=>c.id===id)){toast('已在卡组中！');return;}st.deck.push(CARDS.find(c=>c.id===id));renderDeck();}
+function clearDeck(){st.deck=[];renderDeck();toast('卡组已清空');}
+function deckBattle(){if(st.deck.length<5){toast('卡组至少需要5张！');return;}page('bat');}
+
+// ── SHOP ──
+function renderShop(){
+  document.getElementById('shop-grid').innerHTML=SHOP.map(i=>'<div class="sitem'+(i.fea?' fea':'')+'"><div class="sib">'+i.ic+'</div><div class="sii"><div class="sin">'+i.n+'</div><div class="sid">'+i.d+'</div><div class="sipr"><div class="sic">¥'+i.p+'</div><button class="sibuy" onclick="buy(\''+i.id+'\')">购买</button></div></div></div>').join('');
+}
+function buy(id){
+  const it=SHOP.find(x=>x.id===id);
+  if(!it)return;
+  if(st.gold<it.p){toast('金币不足！');return;}
+  st.gold-=it.p;
+  const adds={small:20,medium:120,large:300,monthly:300}[id]||0;
+  if(adds)st.makes+=adds;
+  document.getElementById('u-gold').textContent=st.gold;
+  document.getElementById('u-makes').textContent=st.makes;
+  renderShop();
+  toast(it.n+' 购买成功！');
+}
+
+// ── STORY ──
+let curCh=null,curDlg=0;
+function renderStory(){
+  document.getElementById('ch-list').innerHTML=st.chapters.map(c=>'<div class="ci'+(c.s==='lock'?' locked':'')+'" onclick="openCh('+c.id+')"><div class="cih"><div class="cin">'+c.id+'</div><div class="cii"><div class="cit">'+c.t+'</div><div class="cid">'+c.d+'</div></div><div class="cis '+(c.s==='done'?'done':c.s==='act'?'act':'lock')+'">'+(c.s==='done'?'已完成':c.s==='act'?'进行中':'未解锁')+'</div></div></div>').join('');
+}
+function openCh(id){
+  const ch=st.chapters.find(c=>c.id===id);
+  if(ch.s==='lock'){toast('章节未解锁！');return;}
+  curCh=ch;curDlg=0;
+  document.getElementById('stov').classList.add('on');
+  advSt();
+}
+function advSt(){
+  if(!curCh)return;
+  const d=curCh.dlg[curDlg];
+  if(!d){closeSt();const idx=st.chapters.findIndex(c=>c.id===curCh.id);st.chapters[idx].s='done';if(idx+1<st.chapters.length)st.chapters[idx+1].s='act';renderStory();toast('章节完成！');return;}
+  document.getElementById('stsp').textContent=d.sp;
+  document.getElementById('sttxt').textContent=d.tx;
+  curDlg++;
+}
+function closeSt(){document.getElementById('stov').classList.remove('on');curCh=null;curDlg=0;}
+
+// ── ACHIEVEMENTS ──
+function renderAch(){document.getElementById('ach-grid').innerHTML=ACHS.map(a=>'<div class="ach'+(a.u?'':' lock')+'"><div class="ai">'+a.ic+'</div><div class="ain"><div class="ann">'+a.n+'</div><div class="ades">'+a.d+'</div><div class="apgr"><div class="apgrf" style="width:'+(a.p/a.m*100).toFixed(0)+'%"></div></div><div class="arw">'+a.r+'</div></div></div>').join('');}
+
+// ── HOME ──
+function renderHome(){
+  document.getElementById('hfc').innerHTML=CARDS.slice(0,8).map(c=>'<div class="cmini"><div class="cn">'+c.name+'</div><div class="ci">'+c.ic+'</div><div class="cs"><span style="color:#FF5252">'+c.hp+'</span><span style="color:#FF9800">'+c.at+'</span></div><div style="height:3px;border-radius:2px;margin-top:4px;background:'+rc(c.r)+'"></div></div>').join('');
+}
+
+// ── BATTLE ──
+const cvs=document.getElementById('bcvs');
+const cx=cvs?cvs.getContext('2d'):null;
+let bst={pHp:30,eHp:30,pMana:1,eMana:1};
+let bcards={p:[],e:[]};
+let bparts=[];
+let btxts=[];
+let brunning=false;
+let raf=null;
+
+function initBattle(){
+  if(!cx)return;
+  cvs.width=Math.min(800,cvs.parentElement.clientWidth||800);
+  cvs.height=350;
+  bst={pHp:30,eHp:30,pMana:1,eMana:1};
+  bparts=[];btxts=[];
+  const dk=st.deck.length>=4?st.deck:CARDS.slice(0,8);
+  bcards.p=dk.slice(0,4).map((c,i)=>({...c,x:50+i*100,y:220,hp:c.hp,mhp:c.hp,alive:true,atkA:0}));
+  bcards.e=CARDS.filter(c=>c.t==='unit').slice(0,4).map((c,i)=>({...c,x:50+i*100,y:60,hp:c.hp,mhp:c.hp,alive:true,atkA:0}));
+  updHUD();
+  if(raf)cancelAnimationFrame(raf);
+  loop();
+}
+
+function updHUD(){
+  ['eHp','pHp'].forEach((s,i)=>{const el=document.getElementById('b-'+s);if(el)el.textContent=i===0?bst.eHp:bst.pHp;});
+  ['ebar','pbar'].forEach((s,i)=>{const el=document.getElementById('b-'+s);if(el)el.style.width=((i===0?bst.eHp:bst.pHp)/30*100)+'%';});
+  ['emana','pmana'].forEach((s,i)=>{const m=i===0?bst.eMana:bst.pMana;const el=document.getElementById('b-'+s);if(el)el.innerHTML=Array.from({length:10},(_,j)=>'<div style="width:10px;height:10px;border-radius:50%;background:'+(j<m?'#2196F3':'rgba(33,150,243,0.1)');border:1px solid '+(j<m?'#90CAF9':'rgba(33,150,243,0.2)');'+(j<m?'box-shadow:0 0 4px rgba(33,150,243,0.8)':'')+'"></div>').join('');});
+}
+
+function loop(time){
+  if(!cx)return;
+  const t=(time||0)/1000;
+  cx.clearRect(0,0,cvs.width,cvs.height);
+  const gr=cx.createLinearGradient(0,0,0,cvs.height);
+  gr.addColorStop(0,'#0d0d1a');gr.addColorStop(.5,'#1a1a2e');gr.addColorStop(1,'#0d0d1a');
+  cx.fillStyle=gr;cx.fillRect(0,0,cvs.width,cvs.height);
+  cx.strokeStyle='rgba(108,99,255,0.12)';cx.lineWidth=1;
+  [1,2].forEach(i=>{cx.beginPath();cx.moveTo(i*cvs.width/3,0);cx.lineTo(i*cvs.width/3,cvs.height);cx.stroke();});
+  [...bcards.e.filter(c=>c.alive),...bcards.p.filter(c=>c.alive)].forEach(card=>{
+    const br=Math.sin(t*1.5+card.x)*3;
+    const ccx=card.x,ccy=card.y+br;
+    const cw=80,ch=105;
+    cx.shadowColor='rgba(0,0,0,0.5)';cx.shadowBlur=8;cx.shadowOffsetY=4;
+    cx.beginPath();cx.roundRect(ccx-cw/2,ccy-ch/2,cw,ch,8);
+    cx.fillStyle='#1a1a2e';cx.fill();
+    cx.shadowBlur=0;
+    cx.strokeStyle=rc(card.r);cx.lineWidth=2;cx.stroke();
+    cx.font='28px sans-serif';cx.textAlign='center';cx.fillText(card.ic,ccx,ccy-8);
+    cx.font='11px sans-serif';cx.fillStyle='#fff';cx.fillText(card.name,ccx,ccy+ch/2-22);
+    cx.fillStyle='#333';cx.fillRect(ccx-cw/2+5,ccy+ch/2-4,cw-10,5);
+    cx.fillStyle=card.hp/card.mhp>.5?'#4CAF50':card.hp/card.mhp>.25?'#FF9800':'#FF5252';
+    cx.fillRect(ccx-cw/2+5,ccy+ch/2-4,(cw-10)*(card.hp/card.mhp),5);
+    if(card.atkA>0){const p=card.atkA;cx.globalAlpha=1-p;cx.strokeStyle='#FF1744';cx.lineWidth=3;cx.beginPath();cx.roundRect(ccx-cw/2-4*p,ccy-ch/2-4*p,cw+8*p,ch+8*p,8);cx.stroke();cx.globalAlpha=1;card.atkA-=.05;}
+  });
+  btxts.forEach((bt,i)=>{bt.y-=1;bt.life-=.02;if(bt.life<=0){btxts.splice(i,1);return;}cx.globalAlpha=bt.life;cx.font='bold '+(bt.sz||16)+'px sans-serif';cx.textAlign='center';cx.strokeStyle='#000';cx.lineWidth=3;cx.strokeText(bt.tx,bt.x,bt.y);cx.fillStyle=bt.cl||'#FF5252';cx.fillText(bt.tx,bt.x,bt.y);cx.globalAlpha=1;});
+  bparts.forEach((bp,i)=>{bp.x+=bp.vx;bp.y+=bp.vy;bp.vy+=.2;bp.life-=.03;if(bp.life<=0){bparts.splice(i,1);return;}cx.globalAlpha=bp.life;cx.fillStyle=bp.cl;cx.beginPath();cx.arc(bp.x,bp.y,bp.sz||3,0,Math.PI*2);cx.fill();cx.globalAlpha=1;});
+  raf=requestAnimationFrame(loop);
+}
+
+function addT(x,y,tx,cl,sz){btxts.push({x,y,tx,cl,sz:sz||16,life:1});}
+function addP(x,y,cl,cn){for(let i=0;i<cn;i++){const a=Math.random()*Math.PI*2;const sp=2+Math.random()*4;bparts.push({x,y,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,cl,sz:2+Math.random()*4,life:1});}}
+
+function demo(type){
+  if(!cx)return;
+  const all=[...bcards.e.filter(c=>c.alive),...bcards.p.filter(c=>c.alive)];
+  const card=all[Math.floor(Math.random()*all.length)]||bcards.p[0];
+  if(!card)return;
+  const x=card.x,y=card.y;
+  switch(type){
+    case'deploy':addT(x,y-60,'DEPLOY!','#6C63FF',20);addP(x,y,rc(card.r),20);break;
+    case'attack':card.atkA=1;addT(x+40,y,'-45','#FF5252',18);addP(x+40,y,'#FF5252',12);break;
+    case'crit':card.atkA=1;addT(x+40,y-20,'!! -68','#FF1744',24);addP(x+40,y,'#FF1744',20);break;
+    case'heal':addT(x,y-30,'+25','#4CAF50',18);addP(x,y,'#4CAF50',15);break;
+    case'shield':addT(x,y-30,'◇+10','#2196F3',16);addP(x,y,'#2196F3',10);break;
+    case'death':card.alive=false;addT(x,y,'X_X','#9E9E9E',22);addP(x,y,'#9E9E9E',25);break;
+    case'victory':addT(cvs.width/2,cvs.height/2,'VICTORY!','#FFD700',32);for(let i=0;i<50;i++)addP(Math.random()*cvs.width,Math.random()*cvs.height,'#FFD700',3);break;
+  }
+}
+
+async function runBattle(){
+  if(brunning)return;
+  brunning=true;
+  bst={pHp:30,eHp:30,pMana:1,eMana:1};
+  updHUD();
+  const dl=ms=>new Promise(r=>setTimeout(r,ms));
+  for(let turn=1;turn<=5;turn++){
+    await dl(800);
+    const allE=bcards.e.filter(c=>c.alive);
+    const allP=bcards.p.filter(c=>c.alive);
+    if(!allE.length||!allP.length)break;
+    const e=allE[Math.floor(Math.random()*allE.length)];
+    const p=allP[Math.floor(Math.random()*allP.length)];
+    if(!e||!p)continue;
+    demo('attack');
+    const dmg=Math.max(0,e.at-p.df/2);
+    p.hp=Math.max(0,p.hp-dmg);
+    bst.pHp=Math.max(0,bst.pHp-Math.floor(dmg/3));
+    addT(p.x,p.y,'-'+Math.floor(dmg),'#FF5252',16);
+    updHUD();
+    await dl(600);
+    if(bst.pHp<=0){demo('victory');brunning=false;return;}
+    if(!bcards.p.filter(c=>c.alive).length)break;
+    demo('deploy');
+    await dl(400);
+  }
+  demo('victory');
+  brunning=false;
+}
+
+// ── TOAST ──
+function toast(msg){const el=document.getElementById('toast');el.textContent=msg;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),2000);}
+
+// ── INIT ──
+renderHome();
+</script>
+</body>
+</html>

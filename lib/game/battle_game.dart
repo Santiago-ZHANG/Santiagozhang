@@ -186,8 +186,13 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
 
     if (target != null) {
       final isCrit = event.extra['isCrit'] == true;
+      final elemMult = event.extra['elementMultiplier'] as double? ?? 1.0;
       target.playHitEffect(isCrit: isCrit);
-      target.showDamageNumber(event.damage, isCrit: isCrit);
+      target.showDamageNumber(
+        event.damage,
+        isCrit: isCrit,
+        elementMultiplier: elemMult,
+      );
       // 命中粒子
       _addParticleEffect(
         target.absolutePosition,
@@ -237,25 +242,36 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
 
   void _playHealEffect(BattleEvent event) {
     battleSounds.playHeal();
-    // 治疗效果：在对应生命值条上方显示绿色向上粒子
+    // 治疗效果：在对应生命值条上方显示绿色数字+粒子
     final healthBar = event.isPlayerAttacking
         ? _playerHealthBar
         : _enemyHealthBar;
     if (healthBar != null) {
-      // 用普通的漂浮粒子代替
       final pos = healthBar.position + Vector2(healthBar.size.x / 2, 0);
+      // 显示 +数字 文字特效
+      game?.add(HealText(
+        healAmount: event.damage ?? 5,
+        position: Vector2(pos.x - 15, pos.y - 20),
+      ));
+      // 保留粒子特效
       game?.add(_HealParticleComponent(position: pos, healAmount: event.damage ?? 5));
     }
   }
 
   void _playShieldEffect(BattleEvent event) {
     battleSounds.playShield();
-    // 护盾效果：在对应生命值条上方显示蓝色向上粒子
+    // 护盾效果：在对应生命值条上方显示蓝色◇数字+粒子
     final healthBar = event.isPlayerAttacking
         ? _playerHealthBar
         : _enemyHealthBar;
     if (healthBar != null) {
       final pos = healthBar.position + Vector2(healthBar.size.x / 2, 0);
+      // 显示 ◇+数字 文字特效
+      game?.add(ShieldText(
+        shieldAmount: event.damage ?? 10,
+        position: Vector2(pos.x - 15, pos.y - 20),
+      ));
+      // 保留粒子特效
       game?.add(_ShieldParticleComponent(position: pos));
     }
   }
@@ -714,6 +730,30 @@ class CardSprite extends PositionComponent with TapCallbacks {
         ..strokeWidth = 2,
     );
 
+    // 站位标签（前/中/后排），显示在卡牌顶部背景上
+    final posLabel = battleCard.position == CardPosition.front
+        ? '▲前'
+        : battleCard.position == CardPosition.middle
+            ? '◆中'
+            : '●后';
+    final posColor = battleCard.position == CardPosition.front
+        ? const Color(0xFFFF6B6B)
+        : battleCard.position == CardPosition.middle
+            ? const Color(0xFF4ECDC4)
+            : const Color(0xFF95A5A6);
+    final posPainter = TextPainter(
+      text: TextSpan(
+        text: posLabel,
+        style: TextStyle(
+          color: posColor,
+          fontSize: 8,
+          fontWeight: FontWeight.bold,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    posPainter.paint(canvas, Offset((size.x - posPainter.width) / 2, 2));
+
     // 卡名
     final textPainter = TextPainter(
       text: TextSpan(
@@ -729,7 +769,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
       textDirection: TextDirection.ltr,
     )..layout(maxWidth: size.x - 8);
 
-    textPainter.paint(canvas, Offset((size.x - textPainter.width) / 2, 4));
+    textPainter.paint(canvas, Offset((size.x - textPainter.width) / 2, 14));
 
     // HP / ATK 显示
     _drawStat(canvas, '❤️', battleCard.actualHp.toString(),
@@ -810,10 +850,20 @@ class CardSprite extends PositionComponent with TapCallbacks {
   // 非阻塞动画 — 状态机 + update() 驱动
   // -------------------------------------------------------------------------
 
+  /// 根据稀有度获取部署动画时长（稀有度越高越华丽）
+  double get _deployDurationByRarity {
+    switch (battleCard.card.rarity) {
+      case CardRarity.n:  return 0.2;
+      case CardRarity.r:  return 0.3;
+      case CardRarity.sr: return 0.4;
+      case CardRarity.ssr:return 0.55;
+      case CardRarity.ur: return 0.7;
+    }
+  }
+
   static const double _attackDuration = 0.15;
   static const double _returnDuration = 0.15;
-  static const double _deployDuration = 0.3;
-  static const double _deathDuration = 0.4;
+  static const double _deathDuration = 0.5;
 
   _AnimState _animState = _AnimState.idle;
   Vector2 _animStart = Vector2.zero();
@@ -869,8 +919,9 @@ class CardSprite extends PositionComponent with TapCallbacks {
         }
       }
     } else if (_animState == _AnimState.deploying) {
-      // 部署动画：从 0.3 缩放弹入到 1.0（带弹性）
-      final t = (_animElapsed / _deployDuration).clamp(0.0, 1.0);
+      // 部署动画：从 0.3 缩放弹入到 1.0（带弹性），时长随稀有度增加
+      final deployDur = _deployDurationByRarity;
+      final t = (_animElapsed / deployDur).clamp(0.0, 1.0);
       double scaleVal;
       if (t < 0.65) {
         // 前半段：从0.3快速弹到1.1（超出）
@@ -886,13 +937,24 @@ class CardSprite extends PositionComponent with TapCallbacks {
         _animState = _AnimState.idle;
       }
     } else if (_animState == _AnimState.dying) {
-      // 死亡动画：向上飘 + 轻微横移 + 缩小 + 渐隐
+      // 死亡动画 v2：前30%白闪 → 后70%飘散消失
+      final flashPhaseEnd = 0.3;
       final t = (_animElapsed / _deathDuration).clamp(0.0, 1.0);
-      position = Vector2(
-        _animStart.x + sin(t * pi * 1.5) * 12,
-        _animStart.y - t * 65,
-      );
-      scale = Vector2.all(1.0 - t * 0.85);
+      
+      if (t < flashPhaseEnd) {
+        // 前30%：白闪效果
+        final flashT = t / flashPhaseEnd;
+        scale = Vector2.all(1.0 + flashT * 0.15); // 先略微放大再缩小
+      } else {
+        // 后70%：向上飘散
+        final driftT = (t - flashPhaseEnd) / (1 - flashPhaseEnd);
+        position = Vector2(
+          _animStart.x + sin(driftT * pi * 1.5) * 12,
+          _animStart.y - driftT * 80,
+        );
+        scale = Vector2.all((1.0 - driftT * 0.9).clamp(0.0, 1.0));
+      }
+      
       if (t >= 1.0) {
         removeFromParent();
         _animState = _AnimState.idle;
@@ -921,28 +983,37 @@ class CardSprite extends PositionComponent with TapCallbacks {
     }
   }
 
-  /// 显示伤害数字
-  void showDamageNumber(int damage, {bool isCrit = false}) {
+  /// 显示伤害数字（增强版 v2）
+  /// [elementMultiplier] 元素克制倍率 >1.0 为优势 <1.0 为劣势
+  void showDamageNumber(int damage, {bool isCrit = false, double elementMultiplier = 1.0}) {
     if (damage <= 0) return;
-    // 根据伤害类型选择颜色和前缀
+    
+    // 根据伤害类型选择颜色
     Color dmgColor;
-    String prefix;
     if (isCrit) {
       dmgColor = const Color(0xFFFF1744);
-      prefix = 'CRIT '; // 用文字替代emoji，避免Canvas渲染问题
     } else if (battleCard.buffAttack > 0 || battleCard.buffHp > 0) {
-      dmgColor = const Color(0xFF69F0AE);
-      prefix = '';
+      dmgColor = const Color(0xFF69F0AE); // 增益伤害偏绿
     } else {
       dmgColor = const Color(0xFFFF5252);
-      prefix = '';
     }
+    
+    // 元素克制图标
+    String? elemIcon;
+    if (elementMultiplier > 1.25) {
+      elemIcon = '▲'; // 优势
+    } else if (elementMultiplier < 0.85) {
+      elemIcon = '▼'; // 劣势
+    }
+    
     final dmgText = DamageText(
-      text: '$prefix-$damage',
+      text: '-$damage',
       position: Vector2(absolutePosition.x + size.x / 2 - 15,
                         absolutePosition.y - 15),
       color: dmgColor,
       isCrit: isCrit,
+      elementIcon: elemIcon,
+      multiplier: elementMultiplier,
     );
     game?.add(dmgText);
   }
@@ -1000,11 +1071,17 @@ class _HitRecoveryComponent extends PositionComponent {
 // 伤害数字漂浮组件
 // ---------------------------------------------------------------------------
 
-/// 伤害数字漂浮组件（增强版）
+/// 伤害数字漂浮组件（增强版 v2）
+/// - 元素克制时显示 ▲/▼ 符号
+/// - 暴击时弹跳缩放+金色描边
+/// - 治疗显示 + 符号
+/// - 护盾显示 ▽ 符号
 class DamageText extends PositionComponent {
   final String text;
   final Color color;
   final bool isCrit;
+  final String? elementIcon; // 元素克制图标: ▲(优势) ▼(劣势)
+  final double multiplier; // 克制倍率
   double _elapsed = 0;
   final double duration = 1.1;
 
@@ -1013,18 +1090,25 @@ class DamageText extends PositionComponent {
     required Vector2 position,
     this.color = const Color(0xFFFF5252),
     this.isCrit = false,
-  }) : super(position: position, size: Vector2(80, isCrit ? 30 : 24));
+    this.elementIcon,
+    this.multiplier = 1.0,
+  }) : super(
+          position: position,
+          size: Vector2(90, isCrit || elementIcon != null ? 36 : 24),
+        );
 
   @override
   void render(Canvas canvas) {
     final progress = _elapsed / duration;
     final opacity = (1 - progress).clamp(0.0, 1.0);
-    final yOffset = -progress * 35;
+    final yOffset = -progress * 40; // 上浮距离增加
 
-    // 暴击时的弹跳缩放
+    // 暴击时的弹跳缩放 + 金色外发光
     double scale = 1.0;
-    if (isCrit && progress < 0.25) {
-      scale = 1.0 + (1 - progress / 0.25) * 0.6;
+    double glowRadius = 0;
+    if (isCrit && progress < 0.3) {
+      scale = 1.0 + (1 - progress / 0.3) * 0.8;
+      glowRadius = (1 - progress / 0.3) * 8;
     }
 
     canvas.save();
@@ -1034,15 +1118,125 @@ class DamageText extends PositionComponent {
     );
     canvas.scale(scale, scale);
 
-    final fillOpacity = color.withAlpha((opacity * 255).round());
-    final outlineOpacity = Colors.black.withAlpha((opacity * 220).round());
+    // 暴击金色外发光
+    if (isCrit && glowRadius > 0) {
+      final glowPaint = Paint()
+        ..color = const Color(0xFFFFD700).withAlpha((opacity * 150).round())
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, glowRadius);
+      canvas.drawCircle(Offset.zero, 20, glowPaint);
+    }
 
-    // 描边
+    // 元素克制图标（上方小三角）
+    if (elementIcon != null && progress < 0.5) {
+      final iconOpacity = (1 - progress * 2).clamp(0.0, 1.0);
+      final iconColor = elementIcon == '▲'
+          ? const Color(0xFF4CAF50).withAlpha((iconOpacity * 255).round())
+          : const Color(0xFFFF5722).withAlpha((iconOpacity * 255).round());
+      final iconText = TextPainter(
+        text: TextSpan(
+          text: '$elementIcon${multiplier.toStringAsFixed(1)}x',
+          style: TextStyle(
+            fontSize: 10,
+            fontWeight: FontWeight.bold,
+            color: iconColor,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      iconText.paint(canvas, Offset(-iconText.width / 2, -size.y / 2 - 8));
+    }
+
+    // 暴击标签（文字前缀）
+    String displayText = text;
+    if (isCrit) {
+      displayText = '!! $text';
+    }
+
+    final fillOpacity = color.withAlpha((opacity * 255).round());
+    final outlineOpacity = isCrit
+        ? const Color(0xFFFFD700).withAlpha((opacity * 255).round())
+        : Colors.black.withAlpha((opacity * 220).round());
+
+    // 描边（暴击时金色，普通时黑色）
+    final outline = TextPainter(
+      text: TextSpan(
+        text: displayText,
+        style: TextStyle(
+          fontSize: isCrit ? 24 : 16,
+          fontWeight: FontWeight.w900,
+          foreground: Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = isCrit ? 5 : 4
+            ..color = outlineOpacity,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    outline.paint(canvas, Offset(-outline.width / 2, -outline.height / 2));
+
+    // 填充
+    final fill = TextPainter(
+      text: TextSpan(
+        text: displayText,
+        style: TextStyle(
+          fontSize: isCrit ? 24 : 16,
+          fontWeight: FontWeight.w900,
+          color: fillOpacity,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    fill.paint(canvas, Offset(-fill.width / 2, -fill.height / 2));
+
+    canvas.restore();
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _elapsed += dt;
+    if (_elapsed >= duration) {
+      removeFromParent();
+    }
+  }
+}
+
+/// 治疗数字漂浮组件（绿色+）
+class HealText extends PositionComponent {
+  final int healAmount;
+  double _elapsed = 0;
+  final double duration = 1.2;
+
+  HealText({
+    required this.healAmount,
+    required Vector2 position,
+  }) : super(
+          position: position,
+          size: Vector2(60, 24),
+        );
+
+  @override
+  void render(Canvas canvas) {
+    final progress = _elapsed / duration;
+    final opacity = (1 - progress).clamp(0.0, 1.0);
+    final yOffset = -progress * 40;
+
+    canvas.save();
+    canvas.translate(
+      position.x + size.x / 2,
+      position.y + yOffset + size.y / 2,
+    );
+
+    final fillOpacity = const Color(0xFF4CAF50).withAlpha((opacity * 255).round());
+    final outlineOpacity = Colors.black.withAlpha((opacity * 200).round());
+
+    final text = '+$healAmount';
+
     final outline = TextPainter(
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontSize: isCrit ? 22 : 16,
+          fontSize: 16,
           fontWeight: FontWeight.bold,
           foreground: Paint()
             ..style = PaintingStyle.stroke
@@ -1054,12 +1248,84 @@ class DamageText extends PositionComponent {
     )..layout();
     outline.paint(canvas, Offset(-outline.width / 2, -outline.height / 2));
 
-    // 填充
     final fill = TextPainter(
       text: TextSpan(
         text: text,
         style: TextStyle(
-          fontSize: isCrit ? 22 : 16,
+          fontSize: 16,
+          fontWeight: FontWeight.bold,
+          color: fillOpacity,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    fill.paint(canvas, Offset(-fill.width / 2, -fill.height / 2));
+
+    canvas.restore();
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _elapsed += dt;
+    if (_elapsed >= duration) {
+      removeFromParent();
+    }
+  }
+}
+
+/// 护盾数字漂浮组件（蓝色◇）
+class ShieldText extends PositionComponent {
+  final int shieldAmount;
+  double _elapsed = 0;
+  final double duration = 1.0;
+
+  ShieldText({
+    required this.shieldAmount,
+    required Vector2 position,
+  }) : super(
+          position: position,
+          size: Vector2(60, 24),
+        );
+
+  @override
+  void render(Canvas canvas) {
+    final progress = _elapsed / duration;
+    final opacity = (1 - progress).clamp(0.0, 1.0);
+    final yOffset = -progress * 35;
+
+    canvas.save();
+    canvas.translate(
+      position.x + size.x / 2,
+      position.y + yOffset + size.y / 2,
+    );
+
+    final fillOpacity = const Color(0xFF2196F3).withAlpha((opacity * 255).round());
+    final outlineOpacity = Colors.black.withAlpha((opacity * 200).round());
+
+    final text = '◇ +$shieldAmount';
+
+    final outline = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.bold,
+          foreground: Paint()
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 3
+            ..color = outlineOpacity,
+        ),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    outline.paint(canvas, Offset(-outline.width / 2, -outline.height / 2));
+
+    final fill = TextPainter(
+      text: TextSpan(
+        text: text,
+        style: TextStyle(
+          fontSize: 14,
           fontWeight: FontWeight.bold,
           color: fillOpacity,
         ),

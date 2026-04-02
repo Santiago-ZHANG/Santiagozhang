@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡灵战境 · 全系统模拟</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --bg: #0d0d1a;
+  --surface: #1a1a2e;
+  --surface2: #252540;
+  --border: #2a2a4a;
+  --primary: #6C63FF;
+  --accent: #00D9FF;
+  --gold: #FFD700;
+  --n: #9E9E9E;
+  --r: #1E88E5;
+  --sr: #8E24AA;
+  --ssr: #E65100;
+  --ur: #FFD600;
+  --text: #e0e0e0;
+  --text-dim: #888;
+}
+
+body {
+  background: var(--bg);
+  font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  color: var(--text);
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* ── Header ── */
+#header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 20px;
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+  z-index: 10;
+}
+
+#logo {
+  font-size: 18px;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: 3px;
+}
+
+#user-info {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12px;
+}
+
+.user-stat {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--surface2);
+  padding: 4px 10px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.user-stat .icon { font-size: 13px; }
+.user-stat .val { font-weight: bold; color: var(--accent); }
+
+/* ── Nav Tabs ── */
+#nav {
+  display: flex;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+  flex-shrink: 0;
+  scrollbar-width: none;
+}
+#nav::-webkit-scrollbar { display: none; }
+
+.nav-tab {
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-dim);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.nav-tab:hover { color: var(--text); background: rgba(108,99,255,0.08); }
+.nav-tab.active {
+  color: var(--accent);
+  border-bottom-color: var(--accent);
+}
+.nav-tab .tab-icon { font-size: 15px; }
+
+/* ── Content ── */
+#content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 16px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.page { display: none; }
+.page.active { display: block; }
+
+/* ── Common ── */
+.page-title {
+  font-size: 18px;
+  font-weight: 900;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.page-title .icon { font-size: 22px; }
+
+/* ── Home ── */
+.home-hero {
+  background: linear-gradient(135deg, #1a1a2e, #0f3460);
+  border-radius: 16px;
+  padding: 24px;
+  text-align: center;
+  margin-bottom: 16px;
+  border: 1px solid var(--border);
+  position: relative;
+  overflow: hidden;
+}
+.home-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at 30% 50%, rgba(108,99,255,0.15), transparent 60%);
+}
+.home-hero h1 {
+  font-size: 26px;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-bottom: 6px;
+  position: relative;
+}
+.home-hero p { color: var(--text-dim); font-size: 13px; position: relative; }
+.home-hero .version {
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--accent);
+  background: rgba(0,217,255,0.1);
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(0,217,255,0.2);
+}
+
+.home-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.home-stat {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+  text-align: center;
+}
+.home-stat .num { font-size: 24px; font-weight: 900; color: var(--accent); }
+.home-stat .lbl { font-size: 11px; color: var(--text-dim); margin-top: 4px; }
+
+.home-quick {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.quick-btn {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.quick-btn:hover {
+  border-color: var(--primary);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(108,99,255,0.15);
+}
+.quick-btn .qicon { font-size: 28px; margin-bottom: 6px; }
+.quick-btn .qname { font-size: 14px; font-weight: bold; margin-bottom: 3px; }
+.quick-btn .qdesc { font-size: 11px; color: var(--text-dim); }
+
+.section-header {
+  font-size: 14px;
+  font-weight: bold;
+  color: var(--text-dim);
+  margin-bottom: 10px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+}
+
+.featured-cards {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+}
+.featured-cards::-webkit-scrollbar { display: none; }
+
+/* ── Cards ── */
+.card-mini {
+  flex-shrink: 0;
+  width: 90px;
+  background: var(--surface2);
+  border-radius: 10px;
+  padding: 8px;
+  text-align: center;
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.card-mini:hover { transform: translateY(-3px); }
+.card-mini .c-name { font-size: 11px; font-weight: bold; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card-mini .c-img { font-size: 36px; margin: 4px 0; }
+.card-mini .c-stats { display: flex; justify-content: space-around; font-size: 10px; }
+.card-mini .c-stat { display: flex; flex-direction: column; align-items: center; }
+.card-mini .c-stat .v { font-weight: bold; }
+.card-mini .c-stat.hp .v { color: #FF5252; }
+.card-mini .c-stat.atk .v { color: #FF9800; }
+.card-mini .c-stat.def .v { color: #2196F3; }
+.card-mini .rarity-bar { height: 3px; border-radius: 2px; margin-top: 5px; }
+
+/* Full Card */
+.card-full {
+  background: var(--surface);
+  border-radius: 14px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.card-full:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.card-full .cf-img { height: 120px; display: flex; align-items: center; justify-content: center; font-size: 56px; }
+.card-full .cf-info { padding: 10px 12px; }
+.card-full .cf-name { font-weight: bold; font-size: 14px; margin-bottom: 4px; }
+.card-full .cf-meta { display: flex; justify-content: space-between; align-items: center; }
+.card-full .cf-cost { background: var(--primary); width: 22px; height: 22px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: bold; }
+.card-full .cf-rarity { font-size: 10px; font-weight: bold; }
+.card-full .cf-stats { display: flex; gap: 8px; margin-top: 6px; font-size: 11px; }
+.card-full .cf-stat { display: flex; align-items: center; gap: 2px; }
+.card-full .cf-stat.spd { color: #FFD600; }
+
+/* Card Grid */
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 12px;
+}
+
+/* ── Collection ── */
+.collection-header {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.col-filter {
+  padding: 5px 12px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 600;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-dim);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.col-filter:hover { border-color: var(--primary); color: var(--text); }
+.col-filter.active { background: var(--primary); color: white; border-color: var(--primary); }
+.col-filter .cf-count { opacity: 0.6; font-size: 10px; }
+
+/* ── Deck ── */
+.deck-layout {
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 14px;
+}
+.deck-list {
+  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.deck-list-hdr {
+  padding: 10px 14px;
+  background: var(--surface2);
+  font-size: 13px;
+  font-weight: bold;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+}
+.deck-list-body { max-height: 400px; overflow-y: auto; }
+.deck-card-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px;
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.deck-card-item:hover { background: var(--surface2); }
+.deck-card-item .dci-icon { font-size: 24px; }
+.deck-card-item .dci-info { flex: 1; }
+.deck-card-item .dci-name { font-size: 13px; font-weight: 600; }
+.deck-card-item .dci-meta { font-size: 11px; color: var(--text-dim); }
+.deck-card-item .dci-cost { font-weight: bold; color: var(--primary); }
+
+.deck-preview {
+  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.deck-preview-hdr {
+  padding: 10px 14px;
+  background: var(--surface2);
+  font-size: 13px;
+  font-weight: bold;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  justify-content: space-between;
+}
+.deck-preview-body { padding: 14px; }
+.deck-total-cost { text-align: center; padding: 12px; background: var(--surface2); border-radius: 8px; margin-bottom: 12px; }
+.deck-total-cost .dtc-val { font-size: 28px; font-weight: 900; color: var(--primary); }
+.deck-total-cost .dtc-lbl { font-size: 11px; color: var(--text-dim); }
+.deck-curve { margin-top: 10px; }
+.deck-curve-title { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+.deck-curve-bars { display: flex; align-items: flex-end; gap: 4px; height: 50px; }
+.deck-curve-bar {
+  flex: 1;
+  border-radius: 3px 3px 0 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 2px;
+  font-size: 9px;
+  font-weight: bold;
+  min-height: 8px;
+}
+
+/* ── Battle ── */
+.battle-container {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 120px);
+}
+
+#battle-canvas {
+  flex: 1;
+  background: #0d0d1a;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+}
+
+.battle-controls {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.battle-controls button {
+  padding: 8px 16px;
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.battle-controls button:hover { transform: translateY(-2px); filter: brightness(1.1); }
+.bc-deploy { background: linear-gradient(135deg, #6C63FF, #9C27B0); color: white; }
+.bc-attack { background: linear-gradient(135deg, #E53935, #FF5252); color: white; }
+.bc-crit { background: linear-gradient(135deg, #FF1744, #FF6D00); color: white; }
+.bc-heal { background: linear-gradient(135deg, #00C853, #69F0AE); color: #1B5E20; }
+.bc-shield { background: linear-gradient(135deg, #1565C0, #42A5F5); color: white; }
+.bc-death { background: linear-gradient(135deg, #37474F, #546E7A); color: #B0BEC5; }
+.bc-victory { background: linear-gradient(135deg, #FFD700, #FFA000); color: #3E2723; }
+.bc-full { background: linear-gradient(135deg, #00BCD4, #00E5FF); color: #004D40; font-size: 14px; padding: 10px 24px; }
+.bc-new { background: linear-gradient(135deg, #7C4DFF, #B388FF); color: white; }
+
+/* Battle HUD overlay */
+.battle-hud {
+  position: relative;
+  padding: 10px 14px;
+  background: var(--surface);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  margin-bottom: 10px;
+}
+.battle-hud-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+.battle-hud:last-child { margin-bottom: 0; }
+.bh-label { font-size: 10px; color: var(--text-dim); text-transform: uppercase; letter-spacing: 1px; }
+.bh-num { font-size: 18px; font-weight: 900; }
+.bh-num.enemy { color: #FF5252; }
+.bh-num.player { color: #4CAF50; }
+.bh-bar { height: 6px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+.bh-bar-fill { height: 100%; border-radius: 3px; transition: width 0.5s; }
+.bh-bar-fill.enemy { background: linear-gradient(90deg, #FF5252, #FF8A80); }
+.bh-bar-fill.player { background: linear-gradient(90deg, #4CAF50, #81C784); }
+
+/* ── Shop ── */
+.shop-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 14px;
+}
+.shop-item {
+  background: var(--surface);
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  transition: all 0.2s;
+}
+.shop-item:hover { transform: translateY(-3px); box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.shop-item .si-banner {
+  padding: 20px;
+  text-align: center;
+  font-size: 40px;
+}
+.shop-item .si-info { padding: 12px 14px; }
+.shop-item .si-name { font-size: 15px; font-weight: bold; margin-bottom: 4px; }
+.shop-item .si-desc { font-size: 12px; color: var(--text-dim); margin-bottom: 10px; }
+.shop-item .si-price {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.shop-item .si-cost {
+  font-size: 18px;
+  font-weight: 900;
+  color: var(--gold);
+}
+.shop-item .si-btn {
+  padding: 6px 16px;
+  border-radius: 14px;
+  font-size: 12px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.shop-item .si-btn:hover { filter: brightness(1.1); transform: scale(1.05); }
+.shop-item .si-btn.buy { background: linear-gradient(135deg, var(--gold), #FFA000); color: #3E2723; }
+.shop-item .si-btn.owned { background: var(--surface2); color: var(--text-dim); cursor: default; }
+.shop-item.featured { border-color: var(--gold); }
+.shop-item.featured .si-banner { background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,160,0,0.05)); }
+
+/* ── Story ── */
+.chapter-list { display: flex; flex-direction: column; gap: 12px; }
+.chapter-item {
+  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.chapter-item:hover { border-color: var(--primary); transform: translateX(4px); }
+.chapter-item.locked { opacity: 0.5; cursor: default; }
+.chapter-item.locked:hover { border-color: var(--border); transform: none; }
+.chapter-item .ci-header {
+  padding: 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.chapter-item .ci-num { font-size: 28px; font-weight: 900; color: var(--primary); min-width: 40px; }
+.chapter-item .ci-info { flex: 1; }
+.chapter-item .ci-title { font-size: 15px; font-weight: bold; margin-bottom: 3px; }
+.chapter-item .ci-desc { font-size: 12px; color: var(--text-dim); }
+.chapter-item .ci-status {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-weight: bold;
+}
+.chapter-item .ci-status.done { background: rgba(76,175,80,0.15); color: #4CAF50; border: 1px solid rgba(76,175,80,0.3); }
+.chapter-item .ci-status.active { background: rgba(108,99,255,0.15); color: var(--primary); border: 1px solid rgba(108,99,255,0.3); }
+.chapter-item .ci-status.locked { background: rgba(255,255,255,0.05); color: var(--text-dim); border: 1px solid var(--border); }
+
+/* Story Dialog Overlay */
+#story-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 100;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding: 20px;
+}
+#story-overlay.active { display: flex; }
+#story-bg {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  filter: blur(4px) brightness(0.3);
+}
+#story-dialog {
+  position: relative;
+  background: linear-gradient(to bottom, rgba(26,26,46,0.95), rgba(13,13,26,0.98));
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  max-width: 600px;
+  width: 100%;
+}
+#story-speaker {
+  font-size: 13px;
+  font-weight: bold;
+  color: var(--accent);
+  margin-bottom: 8px;
+}
+#story-text {
+  font-size: 14px;
+  line-height: 1.8;
+  color: var(--text);
+  min-height: 60px;
+}
+#story-continue {
+  margin-top: 12px;
+  text-align: right;
+}
+#story-continue button {
+  padding: 8px 20px;
+  border-radius: 14px;
+  background: var(--primary);
+  color: white;
+  border: none;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 600;
+  font-family: inherit;
+}
+#story-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-size: 18px;
+}
+
+/* ── Achievements ── */
+.achievement-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.achievement {
+  display: flex;
+  gap: 14px;
+  background: var(--surface);
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  padding: 14px;
+  transition: all 0.2s;
+}
+.achievement:hover { border-color: var(--primary); }
+.achievement.locked { opacity: 0.45; filter: grayscale(0.5); }
+.achievement .ach-icon { font-size: 32px; flex-shrink: 0; }
+.achievement .ach-info { flex: 1; }
+.achievement .ach-name { font-size: 14px; font-weight: bold; margin-bottom: 4px; }
+.achievement .ach-desc { font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+.achievement .ach-progress {
+  height: 5px;
+  background: var(--border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.achievement .ach-progress-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.3s; }
+.achievement .ach-reward { font-size: 11px; color: var(--gold); font-weight: bold; margin-top: 5px; }
+
+.achievement-categories { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+
+/* Toast */
+#toast {
+  position: fixed;
+  bottom: 80px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 10px 20px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  opacity: 0;
+  transition: all 0.3s;
+  z-index: 200;
+  pointer-events: none;
+  white-space: nowrap;
+}
+#toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* Modal */
+#modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 150;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+#modal.active { display: flex; }
+.modal-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 24px;
+  max-width: 400px;
+  width: 100%;
+  text-align: center;
+}
+.modal-box .m-icon { font-size: 48px; margin-bottom: 12px; }
+.modal-box .m-title { font-size: 18px; font-weight: 900; margin-bottom: 8px; }
+.modal-box .m-desc { font-size: 13px; color: var(--text-dim); margin-bottom: 16px; }
+.modal-box .m-btns { display: flex; gap: 10px; justify-content: center; }
+.modal-box button {
+  padding: 10px 24px;
+  border-radius: 16px;
+  font-size: 13px;
+  font-weight: 700;
+  border: none;
+  cursor: pointer;
+  font-family: inherit;
+  transition: all 0.15s;
+}
+.modal-box button:hover { filter: brightness(1.1); transform: translateY(-2px); }
+.modal-box .mbtn-primary { background: linear-gradient(135deg, var(--primary), #9C27B0); color: white; }
+.modal-box .mbtn-secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div id="header">
+  <div id="logo">卡灵战境</div>
+  <div id="user-info">
+    <div class="user-stat"><span class="icon">💰</span><span class="val" id="ui-gold">1280</span></div>
+    <div class="user-stat"><span class="icon">⚡</span><span class="val" id="ui-makes">47</span></div>
+    <div class="user-stat"><span class="icon">🏆</span><span class="val" id="ui-rank">白银Ⅱ</span></div>
+  </div>
+</div>
+
+<!-- Nav -->
+<div id="nav">
+  <div class="nav-tab active" onclick="showPage('home')"><span class="tab-icon">🏠</span>首页</div>
+  <div class="nav-tab" onclick="showPage('collection')"><span class="tab-icon">🎴</span>收藏</div>
+  <div class="nav-tab" onclick="showPage('deck')"><span class="tab-icon">⚔️</span>卡组</div>
+  <div class="nav-tab" onclick="showPage('battle')"><span class="tab-icon">🔥</span>战斗</div>
+  <div class="nav-tab" onclick="showPage('shop')"><span class="tab-icon">🛒</span>商店</div>
+  <div class="nav-tab" onclick="showPage('story')"><span class="tab-icon">📖</span>剧情</div>
+  <div class="nav-tab" onclick="showPage('achievements')"><span class="tab-icon">🏅</span>成就</div>
+</div>
+
+<!-- Content -->
+<div id="content">
+
+  <!-- ════ HOME ════ -->
+  <div class="page active" id="page-home">
+    <div class="home-hero">
+      <h1>卡灵战境</h1>
+      <p>万物成卡 · 实景对战 · AI智能生成</p>
+      <div class="version">v1.0.0+1 · MVP 96.5%</div>
+    </div>
+
+    <div class="home-stats">
+      <div class="home-stat">
+        <div class="num">24</div>
+        <div class="lbl">卡牌收藏</div>
+      </div>
+      <div class="home-stat">
+        <div class="num">68%</div>
+        <div class="lbl">胜率</div>
+      </div>
+      <div class="home-stat">
+        <div class="num">5</div>
+        <div class="lbl">连胜</div>
+      </div>
+    </div>
+
+    <div class="home-quick">
+      <div class="quick-btn" onclick="showPage('battle')">
+        <div class="qicon">⚔️</div>
+        <div class="qname">快速对战</div>
+        <div class="qdesc">与AI展开激烈对决</div>
+      </div>
+      <div class="quick-btn" onclick="showPage('collection')">
+        <div class="qicon">📷</div>
+        <div class="qname">扫描成卡</div>
+        <div class="qdesc">拍照任意物体生成卡牌</div>
+      </div>
+      <div class="quick-btn" onclick="showPage('story')">
+        <div class="qicon">📖</div>
+        <div class="qname">故事模式</div>
+        <div class="qdesc">体验三国水浒传奇故事</div>
+      </div>
+      <div class="quick-btn" onclick="showPage('shop')">
+        <div class="qicon">🛒</div>
+        <div class="qname">商店</div>
+        <div class="qdesc">购买制作次数和月卡</div>
+      </div>
+    </div>
+
+    <div class="section-header">推荐卡牌</div>
+    <div class="featured-cards" id="home-featured"></div>
+  </div>
+
+  <!-- ════ COLLECTION ════ -->
+  <div class="page" id="page-collection">
+    <div class="page-title"><span class="icon">🎴</span>我的收藏</div>
+    <div class="collection-header" id="col-filters"></div>
+    <div class="card-grid" id="collection-grid"></div>
+  </div>
+
+  <!-- ════ DECK ════ -->
+  <div class="page" id="page-deck">
+    <div class="page-title"><span class="icon">⚔️</span>卡组管理</div>
+    <div class="deck-layout">
+      <div class="deck-list">
+        <div class="deck-list-hdr">
+          <span>可用卡牌</span>
+          <span id="deck-avail-count">24 张</span>
+        </div>
+        <div class="deck-list-body" id="deck-available"></div>
+      </div>
+      <div>
+        <div class="deck-preview">
+          <div class="deck-preview-hdr">
+            <span>当前卡组</span>
+            <span id="deck-count">0/20</span>
+          </div>
+          <div class="deck-preview-body">
+            <div class="deck-total-cost">
+              <div class="dtc-val" id="deck-mana-avg">0</div>
+              <div class="dtc-lbl">平均法力值</div>
+            </div>
+            <div id="deck-cards-list"></div>
+            <div class="deck-curve">
+              <div class="deck-curve-title">法力曲线</div>
+              <div class="deck-curve-bars" id="deck-curve"></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top: 10px; display:flex; gap:8px">
+          <button class="si-btn buy" style="flex:1" onclick="startDeckBattle()">开始战斗</button>
+          <button class="si-btn" style="background:var(--surface2);color:var(--text-dim)" onclick="clearDeck()">清空</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ════ BATTLE ════ -->
+  <div class="page" id="page-battle">
+    <div class="page-title"><span class="icon">🔥</span>战斗模拟</div>
+    <div class="battle-hud">
+      <div class="battle-hud-row">
+        <div>
+          <div class="bh-label">敌方生命</div>
+          <div class="bh-num enemy" id="bh-ehp">30</div>
+        </div>
+        <div style="text-align:right">
+          <div class="bh-label">法力</div>
+          <div id="bh-emana" style="display:flex;gap:3px;justify-content:flex-end"></div>
+        </div>
+      </div>
+      <div class="bh-bar"><div class="bh-bar-fill enemy" id="bh-ebar" style="width:100%"></div></div>
+    </div>
+    <canvas id="battle-canvas" width="800" height="400"></canvas>
+    <div class="battle-hud" style="margin-top:10px">
+      <div class

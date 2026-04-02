@@ -29,7 +29,10 @@ double _getElementMultiplier(String attacker, String defender) {
   return (adv[attacker]?[defender] ?? 1.0);
 }
 
-/// 战场卡牌包装类 - 包含运行时状态
+/// 站位位置枚举（前排/中排/后排）
+enum CardPosition { front, middle, back }
+
+/// 战场卡牌包装类 - 包含运行时状态+位置
 class BattleCard {
   final GameCard card;
   int currentHp;
@@ -38,16 +41,33 @@ class BattleCard {
   int buffAttack = 0;
   int buffDefense = 0;
   int buffHp = 0;
+  CardPosition position = CardPosition.middle; // 默认中排
 
   BattleCard(this.card) : currentHp = card.stats.hp;
 
   bool hasKeyword(String keyword) =>
       card.keywords.any((k) => k.name == keyword);
 
-  int get actualAttack => card.stats.attack + buffAttack;
+  /// 实际攻击力（含站位加成）
+  int get actualAttack {
+    int base = card.stats.attack + buffAttack;
+    if (position == CardPosition.front) {
+      base = (base * 1.2).round(); // 前排+20%攻击
+    } else if (position == CardPosition.back) {
+      base -= 10; // 后排-10攻击
+    }
+    return base.clamp(0, 9999);
+  }
+
   int get actualDefense => card.stats.defense + buffDefense;
   int get actualHp => currentHp + buffHp;
   bool get isAlive => currentHp > 0;
+
+  /// 前排优先被攻击（由战场逻辑使用）
+  bool get isFrontRow => position == CardPosition.front;
+  
+  /// 后排无法被直接攻击
+  bool get isBackRow => position == CardPosition.back;
 
   void onNewTurn() {
     hasAttacked = false;
@@ -96,6 +116,13 @@ class BattleSystem {
   int playerShield = 0;
   int enemyShield = 0;
   int turnCount = 1;
+
+  /// 详细战斗日志
+  final List<String> battleLog = [];
+
+  void _log(String entry) {
+    battleLog.add('[T$turnCount] $entry');
+  }
 
   final List<GameCard> playerHand = [];
   final List<GameCard> enemyHand = [];
@@ -199,6 +226,15 @@ class BattleSystem {
     }
 
     final bc = BattleCard(card);
+    // 自动分配站位：第1张前排，第2张中排，第3张及以后后排
+    final slotIndex = field[lane].length;
+    if (slotIndex == 0) {
+      bc.position = CardPosition.front;
+    } else if (slotIndex == 1) {
+      bc.position = CardPosition.middle;
+    } else {
+      bc.position = CardPosition.back;
+    }
     field[lane].add(bc);
 
     // 部署动画事件
@@ -211,6 +247,17 @@ class BattleSystem {
       extra: {'rarity': card.rarity.index},
     ));
 
+    // 部署日志
+    final posName = bc.position == CardPosition.front
+        ? '前排'
+        : bc.position == CardPosition.middle ? '中排' : '后排';
+    _log('${isPlayer ? '我方' : '敌方'} ${card.name} 部署于 ${lane + 1}路 $posName');
+
+    // UR/SSR角色专属被动技能（部署时触发）
+    for (final skill in card.skills) {
+      _applyPassiveSkill(skill, bc, isPlayer);
+    }
+
     return true;
   }
 
@@ -219,6 +266,111 @@ class BattleSystem {
       _applySpellEffect(skill.effect, isPlayer: isPlayer);
     }
     return true;
+  }
+
+  /// 应用角色被动技能（部署时触发）
+  void _applyPassiveSkill(CardSkill skill, BattleCard bc, bool isPlayer) {
+    final effect = skill.effect;
+    switch (effect) {
+      case 'liubei_passive':
+        // 桃园之誓：部署时为所有友军恢复15HP+己方玩家10HP
+        final allyField = isPlayer ? playerField : enemyField;
+        int totalHeal = 0;
+        for (var lane in allyField) {
+          for (var card in lane) {
+            if (card != null && card.isAlive) {
+              card.currentHp = (card.currentHp + 15).clamp(0, card.card.stats.hp);
+              totalHeal += 15;
+            }
+          }
+        }
+        if (isPlayer) {
+          playerHealth = (playerHealth + 10).clamp(0, 30);
+        } else {
+          enemyHealth = (enemyHealth + 10).clamp(0, 30);
+        }
+        eventQueue.add(BattleEvent(
+          type: 'heal',
+          isPlayerAttacking: isPlayer,
+          damage: totalHeal + 10,
+        ));
+        break;
+      case 'guanyu_passive':
+        // 武圣：己方全体攻击力+50%
+        final atkField = isPlayer ? playerField : enemyField;
+        for (var lane in atkField) {
+          for (var card in lane) {
+            if (card != null && card.isAlive) {
+              card.buffAttack += (card.card.stats.attack * 0.5).round();
+            }
+          }
+        }
+        break;
+      case 'caocao_passive':
+        // 枭雄：敌方全体攻击力-20%
+        final defField = isPlayer ? enemyField : playerField;
+        for (var lane in defField) {
+          for (var card in lane) {
+            if (card != null && card.isAlive) {
+              card.buffAttack -= (card.card.stats.attack * 0.2).round();
+            }
+          }
+        }
+        break;
+      case 'zhugeliang_passive':
+        // 隆中策：抽2张并获得+3法力
+        drawCard(isPlayer: isPlayer);
+        drawCard(isPlayer: isPlayer);
+        if (isPlayer) {
+          playerMana = (playerMana + 3).clamp(0, 10);
+        } else {
+          enemyMana = (enemyMana + 3).clamp(0, 10);
+        }
+        break;
+      case 'qinshihuang_passive':
+        // 横扫六合：直接对敌方玩家造成200伤害
+        if (isPlayer) {
+          enemyHealth = (enemyHealth - 200).clamp(0, 999);
+        } else {
+          playerHealth = (playerHealth - 200).clamp(0, 999);
+        }
+        eventQueue.add(BattleEvent(
+          type: 'directHit',
+          damage: 200,
+          isPlayerAttacking: isPlayer,
+        ));
+        break;
+      case 'lishimin_passive':
+        // 天可汗：己方全体攻击力+30%并恢复15HP
+        final liField = isPlayer ? playerField : enemyField;
+        int totalLHeal = 0;
+        for (var lane in liField) {
+          for (var card in lane) {
+            if (card != null && card.isAlive) {
+              card.buffAttack += (card.card.stats.attack * 0.3).round();
+              card.currentHp = (card.currentHp + 15).clamp(0, card.card.stats.hp);
+              totalLHeal += 15;
+            }
+          }
+        }
+        eventQueue.add(BattleEvent(
+          type: 'heal',
+          isPlayerAttacking: isPlayer,
+          damage: totalLHeal,
+        ));
+        break;
+      case 'wuzetian_passive':
+        // 一代女皇：敌方全体封印1回合（无法攻击）
+        final sealField = isPlayer ? enemyField : playerField;
+        for (var lane in sealField) {
+          for (var card in lane) {
+            if (card != null && card.isAlive) {
+              card.canAttack = false;
+            }
+          }
+        }
+        break;
+    }
   }
 
   void _applySpellEffect(String effect, {required bool isPlayer}) {
@@ -442,6 +594,33 @@ class BattleSystem {
     return attacker.card.stats.speed >= 30;
   }
 
+  /// 根据站位规则获取可被攻击的目标
+  /// 规则：前排优先 > 中排其次 > 后排无法被直接攻击（除非前排和中排都空）
+  BattleCard? _getValidDefender(List<BattleCard?> defenders) {
+    if (defenders.isEmpty) return null;
+    
+    // 筛选存活的卡
+    final alive = defenders.where((c) => c != null && c.isAlive).toList();
+    if (alive.isEmpty) return null;
+    
+    // 前排优先
+    final frontCards = alive.where((c) => c!.position == CardPosition.front).toList();
+    if (frontCards.isNotEmpty) {
+      // 取前排最前面的
+      return frontCards.first;
+    }
+    
+    // 中排其次
+    final middleCards = alive.where((c) => c!.position == CardPosition.middle).toList();
+    if (middleCards.isNotEmpty) {
+      return middleCards.first;
+    }
+    
+    // 后排（无法被直接攻击，但如果有冲锋词条可以攻击）
+    // 正常情况下后排不可被攻击
+    return null;
+  }
+
   void _laneCombat(List<BattleCard?> attackers, List<BattleCard?> defenders,
       int lane, {required bool isPlayerAttacking}) {
     // 按速度降序排序：高速单位先攻击
@@ -456,8 +635,8 @@ class BattleSystem {
       if (attacker == null || !attacker.isAlive) continue;
       if (attacker.hasAttacked || !attacker.canAttack) continue;
 
-      final defender =
-          defenders.isNotEmpty ? defenders.first : null;
+      // 根据站位规则获取有效目标
+      final defender = _getValidDefender(defenders);
 
       // 暴击计算（暴击时伤害×1.5）
       final isCrit = _isCrit(attacker);
@@ -495,6 +674,17 @@ class BattleSystem {
 
         defender.currentHp -= damageToDefender;
 
+        // 详细战斗日志
+        String logEntry = '${attacker.card.name} 攻击 ${defender.card.name}\n';
+        logEntry += '  攻击:${attacker.actualAttack} 防御:${defender.actualDefense}';
+        if (elemMult != 1.0) {
+          logEntry += '  元素克制:${elemMult > 1 ? '▲' : '▼'}${elemMult}x';
+        }
+        if (isCrit) logEntry += '  暴击! ${(damageToDefender / 1.5).round()}×1.5=';
+        logEntry += '=$damageToDefender 伤害';
+        logEntry += '\n  ${defender.card.name} 剩余HP: ${defender.currentHp}/${defender.card.stats.hp}';
+        _log(logEntry);
+
         // 反击
         if (defender.hasKeyword('反击') && defender.isAlive) {
           int counterDamage =
@@ -522,6 +712,12 @@ class BattleSystem {
         }
       } else {
         // --- 直击玩家 ---
+        // 后排无法直接攻击玩家（除非有冲锋词条）
+        if (attacker.position == CardPosition.back && !attacker.hasKeyword('冲锋')) {
+          attacker.hasAttacked = true; // 跳过攻击
+          continue;
+        }
+        
         int directDamage = attacker.actualAttack;
         if (isCrit) directDamage = (directDamage * 1.5).round();
 
@@ -551,6 +747,7 @@ class BattleSystem {
           isPlayerAttacking: isPlayerAttacking,
           extra: {'isCrit': isCrit},
         ));
+        _log('${attacker.card.name} 直击${isPlayerAttacking ? '敌方' : '我方'}玩家 ${isCrit ? "(暴击!) " : ""}造成 $directDamage 伤害');
       }
 
       attacker.hasAttacked = true;
@@ -564,6 +761,7 @@ class BattleSystem {
           targetSlot: 0,
           isPlayerAttacking: isPlayerAttacking,
         ));
+        _log('⚔️ ${defender.card.name} 阵亡！');
       }
     }
   }
