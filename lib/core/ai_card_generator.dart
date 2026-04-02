@@ -64,8 +64,8 @@ class AICardGenerator {
     // 4. 生成词条（由稀有度决定可用范围）
     final keywords = _generateKeywords(features, rarity);
 
-    // 5. 生成技能（由稀有度决定技能池）
-    final skills = _generateSkills(features, rarity);
+    // 5. 生成技能（由稀有度决定技能池，UR历史人物有专属被动）
+    final skills = _generateSkills(features, rarity, name: name);
 
     // 6. 确定卡牌类型（由稀有度决定可用类型，并考虑多样性）
     final type = _determineCardType(features, rarity, cardIndex, collectionStats);
@@ -594,7 +594,68 @@ class AICardGenerator {
   // 技能生成
   // ============================================================
 
-  static List<CardSkill> _generateSkills(ImageFeatures features, CardRarity rarity) {
+  /// UR历史人物专属被动技能映射
+  static final Map<String, CardSkill> _urPassiveSkills = {
+    '刘备': CardSkill(
+      id: 'passive_liubei',
+      name: '桃园之誓',
+      description: '部署时为所有友军恢复15HP，己方玩家恢复10HP',
+      cost: 0,
+      effect: 'liubei_passive',
+    ),
+    '关羽': CardSkill(
+      id: 'passive_guanyu',
+      name: '武圣',
+      description: '部署时己方全体攻击力+50%',
+      cost: 0,
+      effect: 'guanyu_passive',
+    ),
+    '曹操': CardSkill(
+      id: 'passive_caocao',
+      name: '枭雄',
+      description: '部署时敌方全体攻击力-20%',
+      cost: 0,
+      effect: 'caocao_passive',
+    ),
+    '诸葛亮': CardSkill(
+      id: 'passive_zhugeliang',
+      name: '隆中策',
+      description: '部署时抽2张卡并获得+3法力',
+      cost: 0,
+      effect: 'zhugeliang_passive',
+    ),
+    '秦始皇': CardSkill(
+      id: 'passive_qinshihuang',
+      name: '横扫六合',
+      description: '部署时直接对敌方玩家造成200伤害',
+      cost: 0,
+      effect: 'qinshihuang_passive',
+    ),
+    '武则天': CardSkill(
+      id: 'passive_wuzetian',
+      name: '一代女皇',
+      description: '部署时敌方全体封印1回合',
+      cost: 0,
+      effect: 'wuzetian_passive',
+    ),
+    '李世民': CardSkill(
+      id: 'passive_lishimin',
+      name: '天可汗',
+      description: '部署时己方全体攻击力+30%并恢复15HP',
+      cost: 0,
+      effect: 'lishimin_passive',
+    ),
+  };
+
+  static List<CardSkill> _generateSkills(ImageFeatures features, CardRarity rarity, {String? name}) {
+    // UR历史人物专属被动
+    if (rarity == CardRarity.ur && name != null) {
+      final passive = _urPassiveSkills[name];
+      if (passive != null) {
+        return [passive];
+      }
+    }
+
     final count = switch (rarity) {
       CardRarity.n   => 0,
       CardRarity.r   => 1,
