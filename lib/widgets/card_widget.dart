@@ -388,7 +388,13 @@ class CardWidget extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: getElementColor(_getCardElement()).withOpacity(0.35),
+              color: _getRarityColor(card.rarity).withOpacity(
+                  card.rarity == 'ssr' || card.rarity == 'ur' ? 0.6 : 0.3),
+              blurRadius: card.rarity.name == 'ur' ? 18 : card.rarity.name == 'ssr' ? 12 : 8,
+              spreadRadius: card.rarity.name == 'ur' ? 4 : card.rarity.name == 'ssr' ? 2 : 1,
+            ),
+            BoxShadow(
+              color: getElementColor(_getCardElement()).withOpacity(0.4),
               blurRadius: 8,
               spreadRadius: 1,
             ),
