@@ -54,6 +54,8 @@ class UserProvider extends ChangeNotifier {
   int get coins => _user?.coins ?? 0;
   int get freeCardCredits => _user?.freeCardCredits ?? 50;
   String get rank => _user?.rank ?? '青铜';
+  int get ladderStars => _user?.ladderStars ?? 0;
+  String get starsDisplay => _user?.starsDisplay ?? '☆';
   int get winRate => _user?.winRate ?? 0;
   int get totalWins => _user?.totalWins ?? 0;
   int get totalLosses => _user?.totalLosses ?? 0;
@@ -113,6 +115,11 @@ class UserProvider extends ChangeNotifier {
     );
     if (_matchHistory.length > _maxHistory) {
       _matchHistory.removeLast();
+    }
+    // 天梯星星更新
+    if (_user != null) {
+      _user!.onLadderResult(isWin: isWin);
+      await _saveUser();
     }
     await _saveMatchHistory();
     notifyListeners();

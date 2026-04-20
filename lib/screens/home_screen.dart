@@ -828,8 +828,203 @@ class _BattleEntryScreen extends StatelessWidget {
 }
 
 /// 个人中心页
-class _ProfileScreen extends StatelessWidget {
+class _ProfileScreen extends StatefulWidget {
   const _ProfileScreen();
+  @override
+  State<_ProfileScreen> createState() => _ProfileScreenState();
+}
+
+class _ProfileScreenState extends State<_ProfileScreen> {
+  void _claimMonthlyReward(UserProvider up) {
+    final amount = up.user?.claimMonthlyReward();
+    if (amount != null) {
+      up.notifyListeners();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('领取成功！+$amount 制作次数'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
+  }
+
+  Color _getRankColor(String rank) {
+    switch (rank) {
+      case '大师': return const Color(0xFF9C27B0);
+      case '钻石': return const Color(0xFF2196F3);
+      case '黄金': return const Color(0xFFFFD700);
+      case '白银': return const Color(0xFFB0BEC5);
+      case '青铜': return const Color(0xFFCD7F32);
+      default:    return Colors.amber;
+    }
+  }
+
+  Widget _buildMonthlyCardBanner(BuildContext context, UserProvider up) {
+    final user = up.user;
+    if (user == null) return const SizedBox();
+    final hasCard = user.hasMonthlyCard;
+    final canClaim = user.canClaimMonthlyReward;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 20),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        gradient: hasCard
+            ? const LinearGradient(colors: [Color(0xFF1A1500), Color(0xFF2D2000)])
+            : const LinearGradient(colors: [Color(0xFF1A1A2E), Color(0xFF252545)]),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: hasCard ? Colors.amber.withOpacity(0.5) : Colors.white12,
+          width: hasCard ? 2 : 1,
+        ),
+        boxShadow: hasCard
+            ? [BoxShadow(color: Colors.amber.withOpacity(0.2), blurRadius: 12)]
+            : null,
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              // 图标
+              Container(
+                width: 48,
+                height: 48,
+                decoration: BoxDecoration(
+                  color: hasCard ? Colors.amber.withOpacity(0.2) : Colors.white.withOpacity(0.05),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  hasCard ? Icons.workspace_premium : Icons.workspace_premium_outlined,
+                  color: hasCard ? Colors.amber : Colors.white30,
+                  size: 28,
+                ),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      hasCard ? '月卡已激活' : '月卡特权',
+                      style: TextStyle(
+                        color: hasCard ? Colors.amber : Colors.white70,
+                        fontWeight: FontWeight.bold,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      hasCard
+                          ? '剩余 ${user.monthlyCardDaysLeft} 天 | 每日免费领取'
+                          : '¥25/月 · 每日10次制作次数',
+                      style: TextStyle(
+                        color: hasCard ? Colors.amber.withOpacity(0.7) : Colors.white38,
+                        fontSize: 12,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              // 按钮
+              if (hasCard)
+                ElevatedButton(
+                  onPressed: canClaim ? () => _claimMonthlyReward(up) : null,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: canClaim ? Colors.amber : Colors.grey.shade700,
+                    foregroundColor: canClaim ? Colors.black : Colors.white30,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  ),
+                  child: Text(canClaim ? '领取+10' : '已领取'),
+                )
+              else
+                OutlinedButton(
+                  onPressed: () => _showMonthlyCardDialog(context, up),
+                  style: OutlinedButton.styleFrom(
+                    foregroundColor: Colors.amber,
+                    side: const BorderSide(color: Colors.amber),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                  ),
+                  child: const Text('开通'),
+                ),
+            ],
+          ),
+          // 月卡专属卡框提示
+          if (hasCard) ...[
+            const SizedBox(height: 10),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+              decoration: BoxDecoration(
+                color: Colors.amber.withOpacity(0.1),
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.auto_awesome, color: Colors.amber, size: 14),
+                  const SizedBox(width: 6),
+                  Text(
+                    '月卡专属卡框已激活',
+                    style: TextStyle(color: Colors.amber.withOpacity(0.8), fontSize: 12),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
+  void _showMonthlyCardDialog(BuildContext context, UserProvider up) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF1A1A2E),
+        title: const Row(
+          children: [
+            Icon(Icons.workspace_premium, color: Colors.amber),
+            SizedBox(width: 8),
+            Text('开通月卡', style: TextStyle(color: Colors.white)),
+          ],
+        ),
+        content: const Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            _BenefitRow('每日免费领取 10 次制作次数'),
+            _BenefitRow('专属月卡卡框'),
+            _BenefitRow('对战经验 +20%'),
+            _BenefitRow('每月赠送 30 金币'),
+            SizedBox(height: 12),
+            Text('¥25/月', style: TextStyle(color: Colors.amber, fontSize: 24, fontWeight: FontWeight.bold)),
+            Text('（测试环境：免费激活）', style: TextStyle(color: Colors.white38, fontSize: 11)),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('取消', style: TextStyle(color: Colors.white54)),
+          ),
+          ElevatedButton(
+            onPressed: () {
+              up.user?.activateMonthlyCard(days: 30);
+              up.notifyListeners();
+              Navigator.pop(ctx);
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text('月卡激活成功！'),
+                  backgroundColor: Colors.green,
+                ),
+              );
+              setState(() {});
+            },
+            style: ElevatedButton.styleFrom(backgroundColor: Colors.amber),
+            child: const Text('免费开通（测试）', style: TextStyle(color: Colors.black)),
+          ),
+        ],
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -881,19 +1076,36 @@ class _ProfileScreen extends StatelessWidget {
                 padding:
                     const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
                 decoration: BoxDecoration(
-                  color: Colors.amber.withOpacity(0.2),
+                  color: _getRankColor(userProvider.rank).withOpacity(0.2),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.amber),
+                  border: Border.all(color: _getRankColor(userProvider.rank)),
                 ),
-                child: Text(
-                  '段位: ${userProvider.rank}',
-                  style: const TextStyle(
-                    color: Colors.amber,
-                    fontWeight: FontWeight.bold,
-                  ),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      userProvider.rank,
+                      style: TextStyle(
+                        color: _getRankColor(userProvider.rank),
+                        fontWeight: FontWeight.bold,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    Text(
+                      userProvider.starsDisplay,
+                      style: TextStyle(
+                        color: _getRankColor(userProvider.rank),
+                        fontSize: 11,
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 30),
+
+              // 月卡横幅
+              _buildMonthlyCardBanner(context, userProvider),
 
               // 数据统计
               Row(
@@ -1238,5 +1450,22 @@ class _AnimatedStreakBadgeState extends State<_AnimatedStreakBadge>
       },
     );
   }
+}
+
+/// 月卡开通对话框的利益列表项
+class _BenefitRow extends StatelessWidget {
+  final String text;
+  const _BenefitRow(this.text);
+  @override
+  Widget build(BuildContext ctx) => Padding(
+    padding: const EdgeInsets.symmetric(vertical: 4),
+    child: Row(
+      children: [
+        const Icon(Icons.check_circle, color: Colors.green, size: 16),
+        const SizedBox(width: 8),
+        Text(text, style: const TextStyle(color: Colors.white70, fontSize: 13)),
+      ],
+    ),
+  );
 }
 
