@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:flame/game.dart';
 import '../core/battle_system.dart';
@@ -131,59 +132,113 @@ class _BattleScreenContent extends StatelessWidget {
   }
 
   Widget _buildTopBar(BattleState state, BattleProvider battle) {
-    return Container(
-      padding: const EdgeInsets.all(12),
-      color: Colors.black26,
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          // 回合数
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                '回合 ${state.turnCount}',
-                style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+    // 全力一击激活时顶部金色脉冲条
+    final isFullPower = battle.isFullPowerStrikeActive;
+
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        // 全力一击顶部指示条
+        if (isFullPower)
+          Container(
+            width: double.infinity,
+            height: 4,
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                colors: [Color(0xFFFF8C00), Color(0xFFFFD700), Color(0xFFFF8C00)],
               ),
-              if (!state.isPlayerTurn)
-                const Text(
-                  '敌方回合...',
-                  style: TextStyle(color: Colors.red, fontSize: 11),
-                ),
+              boxShadow: [
+                BoxShadow(color: Color(0xFFFFD700), blurRadius: 8, spreadRadius: 2),
+              ],
+            ),
+          ),
+        Container(
+          padding: const EdgeInsets.all(12),
+          color: isFullPower
+              ? const Color(0xFF1A1000) // 全力一击时背景变暗金色
+              : Colors.black26,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // 回合数 + 全力一击状态
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Row(
+                    children: [
+                      Text(
+                        '回合 ${state.turnCount}',
+                        style: const TextStyle(color: Colors.white, fontSize: 14, fontWeight: FontWeight.bold),
+                      ),
+                      if (isFullPower) ...[
+                        const SizedBox(width: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                          decoration: BoxDecoration(
+                            gradient: const LinearGradient(
+                              colors: [Color(0xFFFF8C00), Color(0xFFFFD700)],
+                            ),
+                            borderRadius: BorderRadius.circular(8),
+                            boxShadow: [
+                              BoxShadow(
+                                color: const Color(0xFFFFD700).withOpacity(0.6),
+                                blurRadius: 6,
+                              ),
+                            ],
+                          ),
+                          child: const Text(
+                            '⚡全力一击⚡',
+                            style: TextStyle(
+                              color: Colors.black,
+                              fontSize: 10,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ],
+                  ),
+                  if (!state.isPlayerTurn)
+                    const Text(
+                      '敌方回合...',
+                      style: TextStyle(color: Colors.red, fontSize: 11),
+                    ),
+                ],
+              ),
+              // 敌方：生命 + 意图
+              Row(
+                children: [
+                  _EnemyIntentBadge(
+                    icon: battle.enemyIntentIcon,
+                    description: battle.getEnemyIntentDescription(),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(Icons.smart_toy, color: Colors.red, size: 20),
+                  const SizedBox(width: 4),
+                  Text(
+                    '${state.enemyHealth}',
+                    style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                  const Icon(Icons.favorite, color: Colors.red, size: 14),
+                ],
+              ),
+              // 玩家生命
+              Row(
+                children: [
+                  Text(
+                    '${state.playerHealth}',
+                    style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 16),
+                  ),
+                  const Icon(Icons.favorite, color: Colors.green, size: 14),
+                  const SizedBox(width: 4),
+                  const Icon(Icons.person, color: Colors.green, size: 20),
+                ],
+              ),
             ],
           ),
-          // 敌方：生命 + 意图
-          Row(
-            children: [
-              _EnemyIntentBadge(
-                icon: battle.enemyIntentIcon,
-                description: battle.getEnemyIntentDescription(),
-              ),
-              const SizedBox(width: 8),
-              const Icon(Icons.smart_toy, color: Colors.red, size: 20),
-              const SizedBox(width: 4),
-              Text(
-                '${state.enemyHealth}',
-                style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold, fontSize: 16),
-              ),
-              const Icon(Icons.favorite, color: Colors.red, size: 14),
-            ],
-          ),
-          // 玩家生命
-          Row(
-            children: [
-              Text(
-                '${state.playerHealth}',
-                style: const TextStyle(color: Colors.green, fontWeight: FontWeight.bold, fontSize: 16),
-              ),
-              const Icon(Icons.favorite, color: Colors.green, size: 14),
-              const SizedBox(width: 4),
-              const Icon(Icons.person, color: Colors.green, size: 20),
-            ],
-          ),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
@@ -358,7 +413,7 @@ class _BattleScreenContent extends StatelessWidget {
 
               return Expanded(
                 child: GestureDetector(
-                  onTap: () => battle.selectLane(isSelected ? null : lane),
+                  onTap: () { HapticFeedback.selectionClick(); if (battle.selectedCard != null && battle.selectedLane == lane) { HapticFeedback.mediumImpact(); battle.playCard(); } else { battle.selectLane(isSelected ? null : lane); } },
                   child: Container(
                     margin: const EdgeInsets.all(2),
                     decoration: BoxDecoration(
@@ -426,7 +481,7 @@ class _BattleScreenContent extends StatelessWidget {
           final canPlay = card.stats.cost <= state.playerMana;
 
           return GestureDetector(
-            onTap: () => battle.selectCard(isSelected ? null : card),
+            onTap: () { HapticFeedback.selectionClick(); battle.selectCard(isSelected ? null : card); }
             onLongPress: () => _showCardPreview(context, card),
             child: Container(
               margin: const EdgeInsets.only(right: 8),
@@ -451,16 +506,78 @@ class _BattleScreenContent extends StatelessWidget {
   }
 
   Widget _buildBottomBar(BattleState state, BattleProvider battle) {
+    final canFullPower = state.isPlayerTurn && battle.isBattleActive &&
+        !battle.isFullPowerStrikeUsed &&
+        state.playerMana >= 10 && state.playerHandCount >= 3;
+    final isFullPowerActive = battle.isFullPowerStrikeActive;
+
     return Container(
       padding: const EdgeInsets.all(12),
       color: Colors.black26,
       child: Row(
         children: [
+          // 全力一击按钮（SNAP加倍）
+          if (!battle.isFullPowerStrikeUsed)
+            Expanded(
+              child: GestureDetector(
+                onTap: canFullPower ? () { HapticFeedback.heavyImpact(); battle.activateFullPowerStrike(); } : null,
+                child: AnimatedContainer(
+                  duration: const Duration(milliseconds: 300),
+                  padding: const EdgeInsets.symmetric(vertical: 14),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    gradient: canFullPower
+                        ? const LinearGradient(
+                            colors: [Color(0xFFFF8C00), Color(0xFFFFD700)],
+                          )
+                        : null,
+                    color: canFullPower ? null : Colors.grey.withOpacity(0.3),
+                    boxShadow: canFullPower
+                        ? [
+                            BoxShadow(
+                              color: const Color(0xFFFFD700).withOpacity(0.5),
+                              blurRadius: 12,
+                              spreadRadius: 1,
+                            ),
+                          ]
+                        : null,
+                    border: Border.all(
+                      color: canFullPower
+                          ? const Color(0xFFFFD700)
+                          : Colors.grey.withOpacity(0.3),
+                      width: 2,
+                    ),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        isFullPowerActive ? '⚡全力一击⚡' : '⚡全力一击',
+                        style: TextStyle(
+                          color: canFullPower ? Colors.black : Colors.grey,
+                          fontWeight: FontWeight.bold,
+                          fontSize: 13,
+                          shadows: canFullPower
+                              ? [const Shadow(color: Color(0xFFFFD700), blurRadius: 8)]
+                              : null,
+                        ),
+                      ),
+                      if (canFullPower && !isFullPowerActive) ...[
+                        const SizedBox(width: 4),
+                        const Icon(Icons.bolt, color: Colors.black, size: 16),
+                      ],
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (!battle.isFullPowerStrikeUsed) const SizedBox(width: 12),
+          // 结束回合
           Expanded(
             child: ElevatedButton(
               onPressed:
                   state.isPlayerTurn && battle.isBattleActive
-                      ? () => battle.endTurn()
+                      ? () { HapticFeedback.mediumImpact(); battle.endTurn(); }
                       : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.orange,
@@ -471,9 +588,10 @@ class _BattleScreenContent extends StatelessWidget {
             ),
           ),
           const SizedBox(width: 12),
+          // 打出手牌
           Expanded(
             child: ElevatedButton(
-              onPressed: battle.canPlayCard ? () => battle.playCard() : null,
+              onPressed: battle.canPlayCard ? () { HapticFeedback.mediumImpact(); battle.playCard(); } : null,
               style: ElevatedButton.styleFrom(
                 backgroundColor: Colors.purple,
                 padding: const EdgeInsets.symmetric(vertical: 14),
@@ -612,19 +730,55 @@ class _BattleResultDialogState extends State<_BattleResultDialog>
             child: Dialog(
               backgroundColor: Colors.transparent,
               child: Container(
-                padding: const EdgeInsets.all(24),
                 decoration: BoxDecoration(
-                  color: const Color(0xFF1A1A2E),
+                  // 全屏渐变背景（胜利金色光芒/失败暗红阴沉）
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: isWin
+                        ? [
+                            const Color(0xFF2D1B00),
+                            const Color(0xFF1A1A2E),
+                            const Color(0xFF0F0F1A),
+                          ]
+                        : [
+                            const Color(0xFF1A0000),
+                            const Color(0xFF1A1A2E),
+                            const Color(0xFF0F0F1A),
+                          ],
+                  ),
                   borderRadius: BorderRadius.circular(20),
                   border: Border.all(color: winColor.withOpacity(0.5), width: 2),
                   boxShadow: [
                     BoxShadow(
-                      color: winColor.withOpacity(0.3),
-                      blurRadius: 30,
-                      spreadRadius: 5,
+                      color: winColor.withOpacity(isWin ? 0.5 : 0.3),
+                      blurRadius: 40,
+                      spreadRadius: 8,
                     ),
                   ],
                 ),
+                child: Container(
+                  padding: const EdgeInsets.all(24),
+                  decoration: BoxDecoration(
+                    // 胜利：顶部金色内发光 | 失败：顶部暗红内发光
+                    gradient: LinearGradient(
+                      begin: Alignment.topCenter,
+                      end: Alignment.bottomCenter,
+                      stops: const [0.0, 0.15, 1.0],
+                      colors: isWin
+                          ? [
+                              const Color(0xFFFFD700).withAlpha(80),
+                              Colors.transparent,
+                              Colors.transparent,
+                            ]
+                          : [
+                              const Color(0xFF8B0000).withAlpha(60),
+                              Colors.transparent,
+                              Colors.transparent,
+                            ],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
