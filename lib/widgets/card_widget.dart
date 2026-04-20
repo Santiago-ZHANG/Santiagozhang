@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'card_illustration_painter.dart';
 import '../models/card.dart';
 
 /// 元素颜色映射（火/水/木/土/雷/光/暗）
@@ -428,26 +429,18 @@ class CardWidget extends StatelessWidget {
   }
 
   Widget _buildPlaceholder() {
-    return Center(
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            _getTypeIcon(card.type),
-            size: isSmall ? 28 : 44,
-            color: _getTypeColor(card.type).withOpacity(0.6),
+    final elemColor = getElementColor(_getCardElement());
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(6),
+      child: SizedBox.expand(
+        child: CustomPaint(
+          painter: CardIllustrationPainter(
+            element: _getCardElement(),
+            cardType: card.type,
+            baseColor: elemColor,
+            opacity: 0.95,
           ),
-          if (!isSmall) ...[
-            const SizedBox(height: 4),
-            Text(
-              _getTypeName(card.type),
-              style: TextStyle(
-                color: _getTypeColor(card.type).withOpacity(0.8),
-                fontSize: 10,
-              ),
-            ),
-          ],
-        ],
+        ),
       ),
     );
   }

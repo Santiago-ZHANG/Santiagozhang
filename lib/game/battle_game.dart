@@ -778,6 +778,9 @@ class CardSprite extends PositionComponent with TapCallbacks {
       bgPaint,
     );
 
+    // ── 元素主题插画 ────────────────────────────────────────────────────
+    _drawElementArt(canvas, card.element, size);
+
     // ── 受击闪烁效果（白→红/橙）────────────────────────────────────────────
     if (_hitFlashActive) {
       final progress = _hitFlashElapsed / _hitFlashDuration;
@@ -859,6 +862,201 @@ class CardSprite extends PositionComponent with TapCallbacks {
       );
     }
   }
+
+
+  /// 绘制元素主题插画（战场卡牌缩小版）
+  void _drawElementArt(Canvas canvas, String element, Size size) {
+    final cx = size.x / 2;
+    final cy = size.y / 2;
+    final elemColor = _elementColor(element);
+
+    switch (element.toLowerCase()) {
+      case 'fire':
+        _drawFireArt(canvas, size, cx, cy, elemColor);
+        break;
+      case 'water':
+        _drawWaterArt(canvas, size, cx, cy, elemColor);
+        break;
+      case 'wood':
+        _drawWoodArt(canvas, size, cx, cy, elemColor);
+        break;
+      case 'thunder':
+        _drawThunderArt(canvas, size, cx, cy, elemColor);
+        break;
+      case 'light':
+        _drawLightArt(canvas, size, cx, cy, elemColor);
+        break;
+      case 'dark':
+        _drawDarkArt(canvas, size, cx, cy, elemColor);
+        break;
+      case 'earth':
+        _drawEarthArt(canvas, size, cx, cy, elemColor);
+        break;
+    }
+  }
+
+  Color _elementColor(String element) {
+    switch (element.toLowerCase()) {
+      case 'fire':    return const Color(0xFFFF4500);
+      case 'water':   return const Color(0xFF1E90FF);
+      case 'wood':    return const Color(0xFF32CD32);
+      case 'earth':   return const Color(0xFF8B4513);
+      case 'thunder': return const Color(0xFFFFD700);
+      case 'light':   return const Color(0xFFFFF176);
+      case 'dark':    return const Color(0xFF7B1FA2);
+      default:        return Colors.grey;
+    }
+  }
+
+  void _drawFireArt(Canvas canvas, Size size, double cx, double cy, Color c) {
+    // 中心光芒
+    canvas.drawCircle(Offset(cx, cy), size.x * 0.22, Paint()..color = c.withAlpha(100));
+    // 火焰轮廓
+    final p = Paint()
+      ..color = c.withAlpha(200)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final fp = Paint()..color = c.withAlpha(140);
+    // 火焰山形
+    fp.style = PaintingStyle.fill;
+    final flamePath = Path()..moveTo(size.x * 0.15, size.y * 0.8);
+    flamePath.quadraticBezierTo(size.x * 0.25, size.y * 0.3, cx, size.y * 0.15);
+    flamePath.quadraticBezierTo(size.x * 0.75, size.y * 0.3, size.x * 0.85, size.y * 0.8);
+    flamePath.close();
+    canvas.drawPath(flamePath, fp);
+    canvas.drawPath(flamePath, p);
+    // 内焰
+    final innerPath = Path()..moveTo(size.x * 0.28, size.y * 0.8);
+    innerPath.quadraticBezierTo(size.x * 0.38, size.y * 0.4, cx, size.y * 0.22);
+    innerPath.quadraticBezierTo(size.x * 0.62, size.y * 0.4, size.x * 0.72, size.y * 0.8);
+    innerPath.close();
+    canvas.drawPath(innerPath, Paint()..color = const Color(0xFFFFD700).withAlpha(120));
+  }
+
+  void _drawWaterArt(Canvas canvas, Size size, double cx, double cy, Color c) {
+    canvas.drawCircle(Offset(cx, cy), size.x * 0.2, Paint()..color = c.withAlpha(80));
+    // 水滴
+    final p = Paint()..color = c.withAlpha(180);
+    final dt = size.height * 0.2;
+    final drop = Path()
+      ..moveTo(cx, dt)
+      ..quadraticBezierTo(cx + size.x * 0.18, dt + size.y * 0.1, cx + size.x * 0.12, dt + size.y * 0.25)
+      ..quadraticBezierTo(cx, dt + size.y * 0.35, cx - size.x * 0.12, dt + size.y * 0.25)
+      ..quadraticBezierTo(cx - size.x * 0.18, dt + size.y * 0.1, cx, dt);
+    canvas.drawPath(drop, p);
+    // 波纹
+    for (int i = 1; i <= 3; i++) {
+      canvas.drawCircle(Offset(cx, size.height * 0.6), size.x * 0.12 * i,
+        Paint()..color = c.withAlpha(60 - i * 15)..style = PaintingStyle.stroke..strokeWidth = 1);
+    }
+  }
+
+  void _drawWoodArt(Canvas canvas, Size size, double cx, double cy, Color c) {
+    // 树干
+    canvas.drawRect(
+      Rect.fromCenter(center: Offset(cx, size.height * 0.65), width: size.x * 0.1, height: size.height * 0.3),
+      Paint()..color = const Color(0xFF8B4513).withAlpha(200),
+    );
+    // 树冠
+    for (int i = 0; i < 3; i++) {
+      canvas.drawCircle(
+        Offset(cx, size.height * (0.35 - i * 0.1)),
+        size.x * (0.25 - i * 0.04),
+        Paint()..color = c.withAlpha(180 - i * 40),
+      );
+    }
+    // 叶子光斑
+    final rng = Random(5);
+    for (int i = 0; i < 4; i++) {
+      canvas.drawCircle(
+        Offset(cx + (rng.nextDouble() - 0.5) * size.x * 0.3,
+               size.height * (0.2 + rng.nextDouble() * 0.2)),
+        size.x * 0.04,
+        Paint()..color = Colors.white.withAlpha(80),
+      );
+    }
+  }
+
+  void _drawThunderArt(Canvas canvas, Size size, double cx, double cy, Color c) {
+    canvas.drawCircle(Offset(cx, cy), size.x * 0.2, Paint()..color = c.withAlpha(60));
+    // 闪电
+    final p = Paint()
+      ..color = c
+      ..strokeWidth = 2.5
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    final boltPath = Path()
+      ..moveTo(cx, 0)
+      ..lineTo(cx - size.x * 0.06, size.y * 0.35)
+      ..lineTo(cx + size.x * 0.04, size.y * 0.35)
+      ..lineTo(cx, size.height);
+    canvas.drawPath(boltPath, p);
+    // 侧边电弧
+    final arcP = Paint()..color = c.withAlpha(150)..strokeWidth = 1.5..style = PaintingStyle.stroke;
+    canvas.drawLine(Offset(cx - size.x * 0.1, size.y * 0.25), Offset(cx - size.x * 0.22, size.y * 0.4), arcP);
+    canvas.drawLine(Offset(cx + size.x * 0.1, size.y * 0.3), Offset(cx + size.x * 0.2, size.y * 0.5), arcP);
+  }
+
+  void _drawLightArt(Canvas canvas, Size size, double cx, double cy, Color c) {
+    // 太阳
+    canvas.drawCircle(Offset(cx, cy), size.x * 0.15, Paint()..color = c.withAlpha(220));
+    canvas.drawCircle(Offset(cx, cy), size.x * 0.1, Paint()..color = Colors.white.withAlpha(150));
+    // 光芒
+    for (int i = 0; i < 8; i++) {
+      final angle = i * pi / 4;
+      canvas.drawLine(
+        Offset(cx + cos(angle) * size.x * 0.18, cy + sin(angle) * size.x * 0.18),
+        Offset(cx + cos(angle) * size.x * 0.35, cy + sin(angle) * size.x * 0.35),
+        Paint()..color = c.withAlpha(150)..strokeWidth = 2,
+      );
+    }
+  }
+
+  void _drawDarkArt(Canvas canvas, Size size, double cx, double cy, Color c) {
+    // 月亮
+    canvas.drawCircle(Offset(cx, cy), size.x * 0.16, Paint()..color = const Color(0xFF424242).withAlpha(220));
+    canvas.drawCircle(Offset(cx - size.x * 0.04, cy - size.x * 0.04), size.x * 0.14,
+      Paint()..color = const Color(0xFF9E9E9E).withAlpha(180));
+    // 星空点
+    final rng = Random(7);
+    for (int i = 0; i < 8; i++) {
+      canvas.drawCircle(
+        Offset(rng.nextDouble() * size.x, rng.nextDouble() * size.height),
+        0.8 + rng.nextDouble() * 1.2,
+        Paint()..color = Colors.white.withAlpha(100 + rng.nextInt(80)),
+      );
+    }
+  }
+
+  void _drawEarthArt(Canvas canvas, Size size, double cx, double cy, Color c) {
+    // 晶体
+    final crP = Paint()..color = c.withAlpha(200);
+    // 主晶体
+    final crPath = Path()
+      ..moveTo(cx, size.height * 0.15)
+      ..lineTo(cx + size.x * 0.12, cy)
+      ..lineTo(cx + size.x * 0.06, size.height * 0.75)
+      ..lineTo(cx - size.x * 0.06, size.height * 0.75)
+      ..lineTo(cx - size.x * 0.12, cy)
+      ..close();
+    canvas.drawPath(crPath, crP);
+    // 左右晶体
+    for (int side = -1; side <= 1; side += 2) {
+      final sidePath = Path()
+        ..moveTo(cx + side * size.x * 0.15, cy + size.y * 0.1)
+        ..lineTo(cx + side * size.x * 0.28, cy + size.y * 0.3)
+        ..lineTo(cx + side * size.x * 0.2, size.height * 0.72)
+        ..lineTo(cx + side * size.x * 0.1, cy + size.y * 0.25)
+        ..close();
+      canvas.drawPath(sidePath, Paint()..color = c.withAlpha(140));
+    }
+    // 地面
+    canvas.drawRect(
+      Rect.fromLTWH(0, size.height * 0.75, size.x, size.height * 0.25),
+      Paint()..color = c.withAlpha(80),
+    );
+  }
+
 
   void _drawBuffIconsRow(Canvas canvas) {
     double iconX = 4;
