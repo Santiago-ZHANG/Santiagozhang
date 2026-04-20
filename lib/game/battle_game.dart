@@ -65,11 +65,13 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
   }
 
   /// 触发胜利庆祝特效（金色粒子雨）
+  /// 性能模式：粒子数从60减半到30
   void triggerVictoryEffect() {
     // 屏幕金闪
     add(_ScreenFlash(color: const Color(0xFFFFD700).withAlpha(40), duration: 0.4));
     // 金色粒子雨
-    for (int i = 0; i < 60; i++) {
+    final count = performanceMode ? 30 : 60;
+    for (int i = 0; i < count; i++) {
       Future.delayed(Duration(milliseconds: i * 30), () {
         if (!mounted) return;
         final x = Random().nextDouble() * size.x;
@@ -83,13 +85,14 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
         ));
       });
     }
-    triggerShake(intensity: 15, duration: 0.8);
+    triggerShake(intensity: 15, duration: 0.5);
   }
 
   /// 触发失败特效（灰色粒子）
+  /// 性能模式：减弱效果
   void triggerDefeatEffect() {
-    add(_ScreenFlash(color: Colors.black.withAlpha(80), duration: 0.5));
-    triggerShake(intensity: 6, duration: 0.6);
+    add(_ScreenFlash(color: Colors.black.withAlpha(performanceMode ? 40 : 80), duration: 0.5));
+    triggerShake(intensity: performanceMode ? 3 : 6, duration: 0.6);
   }
 
   void _updateShake(double dt) {
@@ -150,6 +153,15 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
       case 'shield':
         _playShieldEffect(event);
         break;
+      case 'fullPowerStrike':
+        // 全力一击视觉特效：金色闪电边框 + 全屏震屏
+        add(FullPowerStrikeBorder(duration: 0.5));
+        triggerShake(intensity: 12, duration: 0.6);
+        add(_ScreenFlash(
+          color: const Color(0xFFFFD700).withAlpha(50),
+          duration: 0.3,
+        ));
+        break;
     }
   }
 
@@ -157,14 +169,31 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     battleSounds.playDeploy();
     final sprite = _cardSprites[event.attackerId];
     if (sprite != null) {
+      final rarity = sprite.battleCard.card.rarity;
+
+      // SSR/UR 触发专属召唤演出（SNAP风格能量聚集→爆发）
+      if (rarity == CardRarity.ssr || rarity == CardRarity.ur) {
+        add(SummonAnimationComponent(
+          cardPosition: sprite.absoluteCenter.clone(),
+          isUR: rarity == CardRarity.ur,
+          rarityColor: _rarityColor(rarity),
+          onComplete: () {
+            // 召唤演出完成后才显示卡牌入场
+            sprite.playDeployAnimation();
+          },
+        ));
+        // 短暂延迟后显示入场动画
+        return;
+      }
+
       sprite.playDeployAnimation();
-      // 部署粒子特效
+      // 部署粒子特效（性能模式减半）
       _addParticleEffect(
         sprite.absoluteCenter,
         _deployParticleColor(sprite.battleCard.card.rarity),
         ParticleGenerator(
-          lifespan: 0.6,
-          count: 20,
+          lifespan: 0.4,
+          count: performanceMode ? 10 : 20,
           speed: 200,
           spread: pi * 2,
           colors: [
@@ -190,14 +219,13 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
       isPlayer: !event.isPlayerAttacking,
     );
 
-    // 突进动画（非阻塞）
-    attacker.animateAttackTo(targetSlotPos);
+    // 突进动画（非阻塞）- 三阶段蓄力突进回弹
+    attacker.animateAttackTo(targetSlotPos, isCrit: isCrit);
 
     // 添加攻击光线轨迹（攻击线和光效）
+    // 元素着色：fire红/water蓝/wood绿/earth棕/thunder紫/light金/dark紫黑
     final isCrit = event.extra['isCrit'] == true;
-    final beamColor = event.isPlayerAttacking
-        ? (isCrit ? const Color(0xFFFF1744) : const Color(0xFF2196F3))
-        : (isCrit ? const Color(0xFFFF1744) : const Color(0xFFFF5722));
+    final beamColor = _getElementBeamColor(attacker.battleCard.card, isCrit, event.isPlayerAttacking);
     add(AttackBeam(
       start: attacker.absoluteCenter,
       end: targetSlotPos,
@@ -211,13 +239,11 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     }
 
     // 延迟后在目标位置播放命中特效
-    await Future.delayed(const Duration(milliseconds: 150));
+    await Future.delayed(const Duration(milliseconds: 50));
 
-    // 命中特效
+    // 命中特效（粒子颜色随攻击者元素变化）
     final target = _cardSprites[event.targetId];
-    final particleColor = event.isPlayerAttacking
-        ? const Color(0xFF2196F3)
-        : const Color(0xFFFF5722);
+    final particleColor = _getElementParticleColor(attacker.battleCard.card, event.isPlayerAttacking);
 
     if (target != null) {
       final isCrit = event.extra['isCrit'] == true;
@@ -263,8 +289,9 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
       event.isPlayerAttacking ? size.y * 0.05 : size.y * 0.95,
     );
     final attacker = _cardSprites[event.attackerId];
+    final isCrit = event.extra['isCrit'] == true;
     if (attacker != null) {
-      attacker.animateAttackTo(targetPos);
+      attacker.animateAttackTo(targetPos, isCrit: isCrit);
     }
 
     final particleColor = event.isPlayerAttacking
@@ -315,9 +342,12 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     battleSounds.playDeath();
     final target = _cardSprites[event.targetId];
     if (target != null) {
-      // 死亡飘散动画
       target.playDeathAnimation();
-      // 死亡粒子
+      // 紫色闪电弧特效
+      if (game != null) {
+        game!.add(_DeathLightningBolt(sprite: target));
+      }
+      // 死亡粒子（紫黑红白四色飘散）
       _addParticleEffect(
         target.absolutePosition,
         _rarityColor(target.battleCard.card.rarity),
@@ -333,13 +363,14 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
   }
 
   /// 受击粒子（支持暴击增强版）
+  /// 性能模式：粒子数减半
   Particle _makeHitParticles(Color color, {bool isCrit = false}) {
+    final perf = performanceMode;
     return ParticleGenerator(
       lifespan: isCrit ? 0.6 : 0.4,
-      count: isCrit ? 25 : 12,
+      count: isCrit ? (perf ? 12 : 25) : (perf ? 6 : 12),
       speed: isCrit ? 250 : 150,
       spread: pi * 2,
-      // 暴击：color黄白金四色混搭，普通：三色混合（红+黄+白）
       colors: isCrit
           ? [color, Colors.yellow, Colors.white, const Color(0xFFFFD700)]
           : [Colors.red, Colors.orange, Colors.white],
@@ -347,11 +378,12 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     );
   }
 
-  /// 死亡：紫黑红白四色飘散（无参数，颜色固定）
+  /// 死亡：紫黑红白四色飘散（性能模式减半）
   Particle _makeDeathParticles() {
+    final perf = performanceMode;
     return ParticleGenerator(
       lifespan: 0.8,
-      count: 25,
+      count: perf ? 12 : 25,
       speed: 180,
       spread: pi * 2,
       colors: [Colors.purple, const Color(0xFF1A0A2E), Colors.redAccent, Colors.white],
@@ -534,7 +566,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
 
     attacker.animateAttackTo(targetPos);
 
-    await Future.delayed(const Duration(milliseconds: 150));
+    await Future.delayed(const Duration(milliseconds: 50));
 
     if (targetSprite != null) {
       targetSprite.playHitEffect();
@@ -678,7 +710,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
 
   // ─── 受击闪烁 ────────────────────────────────────────────────────────────
   double _hitFlashElapsed = 0;
-  static const _hitFlashDuration = 0.22;
+  static const _hitFlashDuration = 0.12;
   bool _hitFlashActive = false;
   bool _hitFlashCrit = false;
 
@@ -691,12 +723,11 @@ class CardSprite extends PositionComponent with TapCallbacks {
   }
 
   void _updateBreathing(double dt) {
+    // Breathing only runs when idle AND not deploying
     if (_animState != _AnimState.idle) return;
     _breathPhase += dt * _breathSpeed;
     final breathScale = 1.0 + sin(_breathPhase) * _breathAmount;
-    if (_animState == _AnimState.idle) {
-      scale = Vector2.all(breathScale);
-    }
+    scale = Vector2.all(breathScale);
   }
 
   void _updateHitFlash(double dt) {
@@ -886,6 +917,55 @@ class CardSprite extends PositionComponent with TapCallbacks {
     }
   }
 
+  // ─── 元素系统 ──────────────────────────────────────────────────────────
+
+  /// 根据卡牌名称判断元素属性
+  static String _getCardElement(GameCard card) {
+    final name = card.name;
+    if (name.contains('火') || name.contains('焰') || name.contains('凤')) return 'fire';
+    if (name.contains('水') || name.contains('龙')) return 'water';
+    if (name.contains('木') || name.contains('林') || name.contains('竹')) return 'wood';
+    if (name.contains('土') || name.contains('岩') || name.contains('石')) return 'earth';
+    if (name.contains('雷') || name.contains('电')) return 'thunder';
+    if (name.contains('光') || name.contains('圣') || name.contains('天使')) return 'light';
+    if (name.contains('暗') || name.contains('冥') || name.contains('妖') || name.contains('邪')) return 'dark';
+    return 'dark';
+  }
+
+  /// 获取攻击光线颜色（基于攻击者元素）
+  /// 暴击时统一用亮红高光，普通时使用元素对应颜色
+  Color _getElementBeamColor(GameCard card, bool isCrit, bool isPlayer) {
+    if (isCrit) {
+      return const Color(0xFFFF1744); // 暴击统一亮红
+    }
+    final elem = _getCardElement(card);
+    switch (elem) {
+      case 'fire':    return const Color(0xFFFF4500); // 火焰橙红
+      case 'water':   return const Color(0xFF00BFFF); // 水蓝
+      case 'wood':    return const Color(0xFF32CD32); // 木绿
+      case 'earth':   return const Color(0xFF8B4513); // 土棕
+      case 'thunder': return const Color(0xFFBA55D3); // 雷紫
+      case 'light':   return const Color(0xFFFFD700); // 光金
+      case 'dark':    return const Color(0xFF8B008B); // 暗紫
+      default:        return isPlayer ? const Color(0xFF2196F3) : const Color(0xFFFF5722);
+    }
+  }
+
+  /// 获取命中粒子颜色（基于攻击者元素）
+  Color _getElementParticleColor(GameCard card, bool isPlayer) {
+    final elem = _getCardElement(card);
+    switch (elem) {
+      case 'fire':    return const Color(0xFFFF6347);
+      case 'water':   return const Color(0xFF00CED1);
+      case 'wood':    return const Color(0xFF90EE90);
+      case 'earth':   return const Color(0xFFD2691E);
+      case 'thunder': return const Color(0xFFDA70D6);
+      case 'light':   return const Color(0xFFFFE135);
+      case 'dark':    return const Color(0xFF9932CC);
+      default:        return isPlayer ? const Color(0xFF2196F3) : const Color(0xFFFF5722);
+    }
+  }
+
   // -------------------------------------------------------------------------
   // 非阻塞动画 — 状态机 + update() 驱动
   // -------------------------------------------------------------------------
@@ -903,7 +983,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
 
   static const double _attackDuration = 0.15;
   static const double _returnDuration = 0.15;
-  static const double _deathDuration = 0.5;
+  static const double _deathDuration = 0.3;
 
   _AnimState _animState = _AnimState.idle;
   Vector2 _animStart = Vector2.zero();
@@ -911,16 +991,26 @@ class CardSprite extends PositionComponent with TapCallbacks {
   double _animElapsed = 0;
   bool _isReturning = false;
   Vector2 _preAttackHome = Vector2.zero();
+  // 攻击方向（用于倾斜rotation）
+  double _attackAngle = 0;
+  // 暴击时记录
+  bool _isCritAttack = false;
 
   /// 攻击突进动画（非阻塞，在 update() 里执行）
-  void animateAttackTo(Vector2 target) {
+  /// 三阶段：蓄力(0-0.05s) → 突进(0.05-0.20s) → 回弹(0.20-0.35s)
+  void animateAttackTo(Vector2 target, {bool isCrit = false}) {
     if (_animState != _AnimState.idle) return; // 动画中禁止新动画
     _animState = _AnimState.attacking;
     _animStart = position.clone();
-    _animTarget = Vector2(target.x, target.y - 25); // 稍微多飞一截，更有扑击感
+    _animTarget = Vector2(target.x, target.y - 25);
     _animElapsed = 0;
     _isReturning = false;
     _preAttackHome = _homePosition;
+    _isCritAttack = isCrit;
+    // 计算攻击方向角度（用于突进时的rotation倾斜）
+    final dx = _animTarget.x - _animStart.x;
+    final dy = _animTarget.y - _animStart.y;
+    _attackAngle = (dx != 0 || dy != 0) ? (dy != 0 ? (dx / dy).clamp(-3, 3) : dx.sign * 3) : 0;
   }
 
   void _updateAnimation(double dt) {
@@ -929,33 +1019,70 @@ class CardSprite extends PositionComponent with TapCallbacks {
     _animElapsed += dt;
 
     if (_animState == _AnimState.attacking) {
+      const chargeDur = 0.05;  // 蓄力阶段
+      const rushDur = 0.15;   // 突进阶段
+      const returnDur = 0.15; // 回弹阶段
+      const totalDur = chargeDur + rushDur + returnDur;
+
       if (!_isReturning) {
-        // 突进阶段：ease-out + 放大
-        final t = (_animElapsed / _attackDuration).clamp(0.0, 1.0);
-        final easeT = 1 - (1 - t) * (1 - t); // ease-out
-        position = Vector2(
-          _animStart.x + (_animTarget.x - _animStart.x) * easeT,
-          _animStart.y + (_animTarget.y - _animStart.y) * easeT,
-        );
-        // 攻击时卡牌放大，制造冲击感
-        final attackScale = 1.0 + sin(t * pi) * 0.18;
-        scale = Vector2.all(attackScale);
-        if (t >= 1.0) {
-          _isReturning = true;
-          _animElapsed = 0;
-          position = _animTarget;
-        }
-      } else {
-        // 返回阶段：ease-out 缓动回原位
-        final t = (_animElapsed / _returnDuration).clamp(0.0, 1.0);
-        final easeT = 1 - (1 - t) * (1 - t);
-        position = Vector2(
-          _animTarget.x + (_preAttackHome.x - _animTarget.x) * easeT,
-          _animTarget.y + (_preAttackHome.y - _animTarget.y) * easeT,
-        );
-        if (t >= 1.0) {
-          position = _preAttackHome;
-          _animState = _AnimState.idle;
+        if (_animElapsed < chargeDur) {
+          // ── Phase 0: 蓄力阶段 (0-0.05s) ──
+          // 向后微退3px，scale略微缩小到0.95
+          final t = (_animElapsed / chargeDur).clamp(0.0, 1.0);
+          final retreat = t * 3.0;
+          position = Vector2(
+            _animStart.x - retreat * (_animTarget.x - _animStart.x).sign,
+            _animStart.y,
+          );
+          scale = Vector2.all(1.0 - t * 0.05);
+          angle = 0;
+        } else if (_animElapsed < chargeDur + rushDur) {
+          // ── Phase 1: 突进阶段 (0.05-0.20s) ──
+          final t = ((_animElapsed - chargeDur) / rushDur).clamp(0.0, 1.0);
+          final easeT = 1 - (1 - t) * (1 - t); // ease-out
+          // 从蓄力位置突进到目标
+          final rushStart = Vector2(
+            _animStart.x - 3.0 * (_animTarget.x - _animStart.x).sign,
+            _animStart.y,
+          );
+          position = Vector2(
+            rushStart.x + (_animTarget.x - rushStart.x) * easeT,
+            rushStart.y + (_animTarget.y - rushStart.y) * easeT,
+          );
+          // 突进放大 + rotation倾斜
+          final attackScale = 1.0 + sin(t * pi) * 0.20;
+          scale = Vector2.all(attackScale);
+          // rotation向目标方向倾斜5-10度
+          angle = _attackAngle * sin(t * pi) * 0.12;
+          if (t >= 1.0) {
+            _isReturning = true;
+            _animElapsed = 0;
+            position = _animTarget;
+            angle = 0;
+          }
+        } else {
+          // ── Phase 2: 回弹阶段 (0.20-0.35s) ──
+          final t = ((_animElapsed - chargeDur - rushDur) / returnDur).clamp(0.0, 1.0);
+          // overshoot bounce: 从目标侧+5px开始，弹性回到原位
+          final overshoot = 5.0;
+          final overshootX = _animTarget.x + overshoot * (_animTarget.x - _animStart.x).sign;
+          final overshootY = _animTarget.y;
+          final bounceT = t < 0.6
+              ? t / 0.6
+              : 1.0 - (1 - (t - 0.6) / 0.4) * (1 - (t - 0.6) / 0.4);
+          position = Vector2(
+            overshootX + (_preAttackHome.x - overshootX) * bounceT,
+            overshootY + (_preAttackHome.y - overshootY) * bounceT,
+          );
+          // scale回弹
+          final returnScale = t < 0.4 ? 1.0 : 1.0 - (t - 0.4) / 0.6 * 0.05;
+          scale = Vector2.all(returnScale.clamp(0.95, 1.05));
+          if (t >= 1.0) {
+            position = _preAttackHome;
+            scale = Vector2.all(1.0);
+            angle = 0;
+            _animState = _AnimState.idle;
+          }
         }
       }
     } else if (_animState == _AnimState.deploying) {
@@ -977,20 +1104,20 @@ class CardSprite extends PositionComponent with TapCallbacks {
         _animState = _AnimState.idle;
       }
     } else if (_animState == _AnimState.dying) {
-      // 死亡动画 v2：前30%白闪 → 后70%飘散消失
-      final flashPhaseEnd = 0.3;
+      // ── 死亡动画 v3：紫色电弧+闪电效果 ──
+      final flashPhaseEnd = 0.25;
       final t = (_animElapsed / _deathDuration).clamp(0.0, 1.0);
       
       if (t < flashPhaseEnd) {
-        // 前30%：白闪效果
+        // 前25%：白闪+紫色电弧效果
         final flashT = t / flashPhaseEnd;
-        scale = Vector2.all(1.0 + flashT * 0.15); // 先略微放大再缩小
+        scale = Vector2.all(1.0 + flashT * 0.15);
       } else {
-        // 后70%：向上飘散
+        // 后75%：向上飘散+紫色粒子
         final driftT = (t - flashPhaseEnd) / (1 - flashPhaseEnd);
         position = Vector2(
           _animStart.x + sin(driftT * pi * 1.5) * 12,
-          _animStart.y - driftT * 80,
+          _animStart.y - driftT * 90,
         );
         scale = Vector2.all((1.0 - driftT * 0.9).clamp(0.0, 1.0));
       }
@@ -1015,7 +1142,9 @@ class CardSprite extends PositionComponent with TapCallbacks {
     _hitFlashElapsed = 0;
     final originalPriority = priority;
     priority = 999;
+    // 受击时增加"向后仰"微小旋转效果（由_hitRecoil管理）
     if (game != null) {
+      game!.add(_HitRecoilComponent(sprite: this));
       game!.add(_HitRecoveryComponent(
         sprite: this,
         delay: _hitFlashDuration,
@@ -1033,17 +1162,16 @@ class CardSprite extends PositionComponent with TapCallbacks {
     if (isCrit) {
       dmgColor = const Color(0xFFFF1744);
     } else if (battleCard.buffAttack > 0 || battleCard.buffHp > 0) {
-      dmgColor = const Color(0xFF69F0AE); // 增益伤害偏绿
+      dmgColor = const Color(0xFF69F0AE);
     } else {
       dmgColor = const Color(0xFFFF5252);
     }
     
-    // 元素克制图标
     String? elemIcon;
     if (elementMultiplier > 1.25) {
-      elemIcon = '▲'; // 优势
+      elemIcon = '▲';
     } else if (elementMultiplier < 0.85) {
-      elemIcon = '▼'; // 劣势
+      elemIcon = '▼';
     }
     
     final dmgText = DamageText(
@@ -1056,6 +1184,11 @@ class CardSprite extends PositionComponent with TapCallbacks {
       multiplier: elementMultiplier,
     );
     game?.add(dmgText);
+    
+    // 暴击时：攻击方卡牌短暂放大 + 金色光圈扩散
+    if (isCrit && game != null) {
+      game!.add(_CritGlowComponent(sprite: this));
+    }
   }
 
   /// 部署入场动画
@@ -1103,6 +1236,163 @@ class _HitRecoveryComponent extends PositionComponent {
     if (_elapsed >= delay) {
       sprite.priority = originalPriority;
       removeFromParent();
+    }
+  }
+}
+
+/// 受击时"向后仰"微小旋转效果
+class _HitRecoilComponent extends PositionComponent {
+  final CardSprite sprite;
+  double _elapsed = 0;
+  static const _duration = 0.18;
+
+  _HitRecoilComponent({required this.sprite}) : super(size: Vector2.zero());
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _elapsed += dt;
+    final t = (_elapsed / _duration).clamp(0.0, 1.0);
+    // 向后仰：先倾斜-8度，再弹回0度
+    if (t < 0.3) {
+      sprite.angle = -0.14 * (t / 0.3); // 0 → -0.14 rad
+    } else {
+      final rt = (t - 0.3) / 0.7;
+      final easeT = 1 - (1 - rt) * (1 - rt);
+      sprite.angle = -0.14 * (1 - easeT);
+    }
+    if (_elapsed >= _duration) {
+      sprite.angle = 0;
+      removeFromParent();
+    }
+  }
+}
+
+/// 暴击时金色光圈扩散效果
+class _CritGlowComponent extends PositionComponent {
+  final CardSprite sprite;
+  double _elapsed = 0;
+  static const _duration = 0.6;
+
+  _CritGlowComponent({required this.sprite}) : super(size: Vector2.zero());
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _elapsed += dt;
+    // 暴击时卡牌短暂放大
+    if (_elapsed < 0.15) {
+      final t = _elapsed / 0.15;
+      sprite.scale = Vector2.all(1.0 + (1 - t) * 0.25);
+    } else if (_elapsed < 0.35) {
+      final t = (_elapsed - 0.15) / 0.20;
+      final easeT = 1 - (1 - t) * (1 - t);
+      sprite.scale = Vector2.all(1.0 + 0.25 * (1 - easeT));
+    } else {
+      sprite.scale = Vector2.all(1.0);
+    }
+    if (_elapsed >= _duration) {
+      sprite.scale = Vector2.all(1.0);
+      removeFromParent();
+    }
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final t = (_elapsed / _duration).clamp(0.0, 1.0);
+    if (t >= 0.7) return;
+    final opacity = (1 - t / 0.7) * 0.6;
+    final radius = 20 + t * 60;
+    final cx = sprite.absolutePosition.x + sprite.size.x / 2;
+    final cy = sprite.absolutePosition.y + sprite.size.y / 2;
+    final glowPaint = Paint()
+      ..color = const Color(0xFFFFD700).withAlpha((opacity * 255).round())
+      ..maskFilter = MaskFilter.blur(BlurStyle.normal, 8);
+    canvas.drawCircle(Offset(cx, cy), radius, glowPaint);
+  }
+}
+
+/// 死亡紫色闪电弧效果
+class _DeathLightningBolt extends PositionComponent {
+  final CardSprite sprite;
+  double _elapsed = 0;
+  static const _duration = 0.5;
+  final List<List<Offset>> _boltPaths = [];
+  final Random _rnd = Random();
+
+  _DeathLightningBolt({required this.sprite}) : super(size: Vector2.zero()) {
+    _generateBoltPaths();
+  }
+
+  void _generateBoltPaths() {
+    final cx = sprite.absolutePosition.x + sprite.size.x / 2;
+    final cy = sprite.absolutePosition.y + sprite.size.y / 2;
+    // 生成3条闪电路径
+    for (int b = 0; b < 3; b++) {
+      final path = <Offset>[];
+      final angle = _rnd.nextDouble() * pi * 2;
+      final length = 40.0 + _rnd.nextDouble() * 30.0;
+      var px = cx;
+      var py = cy;
+      path.add(Offset(px, py));
+      const segments = 6;
+      for (int i = 0; i < segments; i++) {
+        final segAngle = angle + (_rnd.nextDouble() - 0.5) * 1.2;
+        final segLen = length / segments;
+        px = px + cos(segAngle) * segLen;
+        py = py + sin(segAngle) * segLen;
+        path.add(Offset(px, py));
+      }
+      _boltPaths.add(path);
+    }
+  }
+
+  @override
+  void update(double dt) {
+    super.update(dt);
+    _elapsed += dt;
+    if (_elapsed >= _duration) {
+      removeFromParent();
+    }
+  }
+
+  @override
+  void render(Canvas canvas) {
+    final t = (_elapsed / _duration).clamp(0.0, 1.0);
+    final opacity = (1 - t) * 0.9;
+    // 外发光
+    final glowPaint = Paint()
+      ..color = const Color(0xFF9C27B0).withAlpha((opacity * 100).round())
+      ..strokeWidth = 8
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
+    // 核心线
+    final corePaint = Paint()
+      ..color = Colors.white.withAlpha((opacity * 200).round())
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round;
+    for (final path in _boltPaths) {
+      if (path.length < 2) continue;
+      final scaledPath = path.map((o) => Offset(
+        o.dx + (_rnd.nextDouble() - 0.5) * 4,
+        o.dy + (_rnd.nextDouble() - 0.5) * 4,
+      )).toList();
+      canvas.drawPath(
+        Path()..moveTo(scaledPath[0].dx, scaledPath[0].dy)
+          ..lineTo(scaledPath[1].dx, scaledPath[1].dy),
+        glowPaint,
+      );
+      canvas.drawPath(
+        Path()..moveTo(scaledPath[0].dx, scaledPath[0].dy)
+          ..lineTo(scaledPath[1].dx, scaledPath[1].dy),
+        corePaint,
+      );
+      for (int i = 1; i < scaledPath.length - 1; i++) {
+        canvas.drawLine(scaledPath[i], scaledPath[i + 1], glowPaint);
+        canvas.drawLine(scaledPath[i], scaledPath[i + 1], corePaint);
+      }
     }
   }
 }
