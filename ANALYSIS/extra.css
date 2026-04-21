@@ -1,0 +1,30 @@
+/* 补充CSS - shop/story/achievement */
+.sitem .si2{flex:1}
+.sitem .sin{font:.88em;font-weight:700;color:#fff;margin-bottom:2px}
+.sitem .sid{font:.71em;color:#555}
+.sitem .sip{font:.88em;font-weight:800;color:#FFD700}
+/* STORY */
+.chlist{display:flex;flex-direction:column;gap:7px}
+.ch{background:#13132b;border:1px solid rgba(120,120,200,.1);border-radius:11px;padding:11px 12px;cursor:pointer;transition:all .15s}
+.ch:hover{border-color:rgba(123,104,238,.35)}
+.ch.l{opacity:.42;cursor:not-allowed}
+.ch .chn{font:.66em;color:#7B68EE;font-weight:700;letter-spacing:1px;margin-bottom:2px}
+.ch .cht{font:.9em;font-weight:700;color:#fff;margin-bottom:2px}
+.ch .chd{font:.71em;color:#555;margin-bottom:5px}
+.ch .chp{height:2px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-bottom:3px}
+.ch .chpf{height:100%;background:linear-gradient(90deg,#7B68EE,#00E5FF);border-radius:2px}
+.ch .chs{font:.66em;font-weight:700;margin-top:2px}
+.ch .chs.ok{color:#69F0AE}
+.ch .chs.lk{color:#555}
+/* ACHIEVEMENTS */
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.a2{background:#13132b;border:1px solid rgba(120,120,200,.1);border-radius:9px;padding:10px}
+.a2.un{border-color:rgba(255,215,0,.35)}
+.a2.lk{opacity:.42}
+.a2 .ai{font-size:1.55em;margin-bottom:3px}
+.a2 .an{font:.76em;font-weight:700;color:#fff;margin-bottom:2px}
+.a2 .ad{font:.68em;color:#555;margin-bottom:3px}
+.a2 .ar{font:.64em;color:#FFD700;font-weight:700;margin-bottom:2px}
+.a2 .as{font:.62em;font-weight:700;margin-top:2px}
+.a2 .as.done{color:#69F0AE}
+.a2 .as.pend{color:#555}

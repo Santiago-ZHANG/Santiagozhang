@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>卡灵战境 - 每日模拟 2026-04-12</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;}
+:root{--gold:#FFD700;--orange:#FF6B35;--fire:#FF4500;--water:#00BFFF;--wood:#32CD32;--thunder:#9370DB;--light:#FFD700;--dark:#8B008B;--earth:#D2691E;--bg:#0a0a1a;--card-bg:#1a1a2e;--border:#333366;}
+body{font-family:'Segoe UI','PingFang SC',sans-serif;background:var(--bg);color:#eee;min-height:100vh;overflow-x:hidden;}
+.header{background:linear-gradient(135deg,#1a1a2e,#16213e);padding:15px 20px;display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--gold);position:sticky;top:0;z-index:100;}
+.header h1{font-size:1.4em;background:linear-gradient(90deg,var(--gold),var(--orange));-webkit-background-clip:text;-webkit-text-fill-color:transparent;}
+.resources{display:flex;gap:15px;font-size:0.9em;}
+.resource{display:flex;align-items:center;gap:5px;}
+.resource-val{color:var(--gold);font-weight:bold;}
+.tab-bar{display:flex;background:#0d0d1f;padding:8px 10px;gap:4px;overflow-x:auto;border-bottom:1px solid var(--border);}
+.tab{padding:8px 14px;border-radius:20px;font-size:0.85em;cursor:pointer;white-space:nowrap;transition:all 0.3s;background:#1a1a2e;border:1px solid var(--border);color:#888;}
+.tab.active{background:linear-gradient(135deg,var(--gold),var(--orange));color:#000;font-weight:bold;border-color:var(--gold);}
+.screen{display:none;padding:15px;max-width:500px;margin:0 auto;animation:fadeIn 0.3s;}
+.screen.active{display:block;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(10px);}to{opacity:1;transform:translateY(0);}}
+.card-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;}
+.card{background:var(--card-bg);border-radius:10px;padding:10px;border:2px solid var(--border);cursor:pointer;transition:all 0.3s;text-align:center;position:relative;}
+.card:hover{transform:translateY(-5px);box-shadow:0 8px 20px rgba(0,0,0,0.4);}
+.card.N{border-color:#888;}.card.R{border-color:#4a90d9;}.card.SR{border-color:#9932cc;}.card.SSR{border-color:var(--gold);box-shadow:0 0 15px rgba(255,215,0,0.3);}.card.UR{border-color:#ff4444;box-shadow:0 0 20px rgba(255,68,68,0.4);}
+.card-art{width:100%;aspect-ratio:3/4;background:linear-gradient(135deg,#2a2a4a,#1a1a3a);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:2em;margin-bottom:6px;}
+.card-name{font-size:0.75em;font-weight:bold;color:#fff;}
+.card-stats{display:flex;justify-content:space-around;margin-top:5px;font-size:0.7em;}
+.card-atk{color:var(--fire);}.card-hp{color:var(--water);}
+.card-cost{position:absolute;top:5px;right:5px;width:22px;height:22px;background:linear-gradient(135deg,#555,#333);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.75em;font-weight:bold;color:#fff;}
+.element-fire{color:var(--fire);}.element-water{color:var(--water);}.element-wood{color:var(--wood);}.element-thunder{color:var(--thunder);}.element-light{color:var(--light);}.element-dark{color:var(--dark);}.element-earth{color:var(--earth);}
+.btn{padding:10px 20px;border-radius:25px;border:none;font-size:0.9em;font-weight:bold;cursor:pointer;transition:all 0.3s;}
+.btn-primary{background:linear-gradient(135deg,var(--gold),var(--orange));color:#000;}
+.btn-primary:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(255,215,0,0.5);}
+.btn-secondary{background:#2a2a4a;color:#fff;border:1px solid var(--border);}
+.btn:disabled{opacity:0.5;cursor:not-allowed;}
+.battle-arena{background:radial-gradient(ellipse at center,#1a1a3a,#0a0a1a);border-radius:15px;padding:15px;border:2px solid var(--border);min-height:400px;position:relative;}
+.enemy-zone,.player-zone{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;}
+.enemy-zone{margin-bottom:15px;}.player-zone{margin-top:15px;}
+.battle-card{width:60px;background:var(--card-bg);border-radius:8px;padding:5px;text-align:center;border:2px solid var(--border);transition:all 0.3s;}
+.battle-card.selected{border-color:var(--gold);box-shadow:0 0 15px rgba(255,215,0,0.6);transform:scale(1.1);}
+.battle-card.attacking{animation:attackPulse 0.5s;}
+@keyframes attackPulse{0%{transform:scale(1);}50%{transform:scale(1.2) translateY(-10px);box-shadow:0 0 30px var(--fire);}100%{transform:scale(1);}}
+.battle-card.art{width:60px;height:80px;display:flex;align-items:center;justify-content:center;font-size:1.5em;}
+.battle-card .mini-stats{font-size:0.6em;display:flex;justify-content:space-around;}
+.battle-info{text-align:center;padding:15px;background:rgba(0,0,0,0.5);border-radius:10px;margin:15px 0;}
+.hp-bar-container{background:#333;border-radius:10px;height:20px;overflow:hidden;margin:5px 0;}
+.hp-bar{height:100%;border-radius:10px;transition:width 0.5s;}
+.hp-bar.player{background:linear-gradient(90deg,#00ff88,#00cc66);}
+.hp-bar.enemy{background:linear-gradient(90deg,#ff4444,#cc0000);}
+.battle-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;}
+.shop-item{background:var(--card-bg);border-radius:12px;padding:15px;margin-bottom:10px;border:1px solid var(--border);display:flex;align-items:center;gap:15px;}
+.shop-icon{font-size:2em;}.shop-info{flex:1;}.shop-name{font-weight:bold;margin-bottom:3px;}.shop-desc{font-size:0.8em;color:#aaa;}.shop-price{color:var(--gold);font-weight:bold;}
+.story-panel{background:linear-gradient(180deg,#1a1a2e,#0d0d1f);border-radius:15px;padding:20px;border:2px solid var(--border);min-height:350px;}
+.story-avatar{width:80px;height:80px;background:var(--card-bg);border-radius:50%;margin:0 auto 15px;display:flex;align-items:center;justify-content:center;font-size:2.5em;border:3px solid var(--gold);}
+.story-text{font-size:1em;line-height:1.8;text-align:center;color:#ddd;min-height:80px;}
+.story-choices{margin-top:20px;display:flex;flex-direction:column;gap:10px;}
+.story-choice{padding:12px;background:#2a2a4a;border:1px solid var(--border);border-radius:10px;cursor:pointer;transition:all 0.3s;text-align:center;}
+.story-choice:hover{border-color:var(--gold);background:#3a3a5a;}
+.achievement{background:var(--card-bg);border-radius:10px;padding:12px;margin-bottom:8px;border:1px solid var(--border);display:flex;align-items:center;gap:12px;}
+.achievement.unlocked{border-color:var(--gold);background:linear-gradient(90deg,#2a2a4a,#1a1a2e);}
+.achievement.locked{opacity:0.6;}
+.achievement-icon{font-size:1.8em;}.achievement-info{flex:1;}.achievement-name{font-weight:bold;font-size:0.9em;}.achievement-desc{font-size:0.75em;color:#aaa;}.achievement-reward{color:var(--gold);font-size:0.8em;}
+.modal{display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,0.8);z-index:200;align-items:center;justify-content:center;padding:20px;}
+.modal.active{display:flex;}
+.modal-content{background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:15px;padding:25px;max-width:400px;width:100%;border:2px solid var(--gold);text-align:center;}
+.modal-title{font-size:1.3em;margin-bottom:15px;color:var(--gold);}
+.modal-body{margin-bottom:20px;color:#ccc;}
+.chapter-list{display:flex;flex-direction:column;gap:10px;margin-top:15px;}
+.chapter{background:var(--card-bg);border-radius:10px;padding:15px;border:1px solid var(--border);cursor:pointer;transition:all 0.3s;display:flex;align-items:center;gap:15px;}
+.chapter:hover{border-color:var(--gold);transform:translateX(5px);}
+.chapter.completed{border-left:4px solid var(--gold);}
+.chapter.current{border-color:var(--gold);background:#2a2a4a;}
+.chapter-num{font-size:1.5em;color:var(--gold);}.chapter-info{flex:1;}.chapter-name{font-weight:bold;}.chapter-progress{font-size:0.75em;color:#aaa;}
+.deck-builder{display:flex;flex-direction:column;gap:15px;}
+.deck-slot{background:var(--card-bg);border-radius:10px;padding:10px;border:2px dashed var(--border);min-height:80px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;}
+.deck-slot-label{font-size:0.7em;color:#666;width:100%;text-align:center;}
+.deck-card-mini{width:50px;background:var(--card-bg);border-radius:6px;padding:4px;border:1px solid var(--border);text-align:center;font-size:0.65em;cursor:pointer;position:relative;}
+.deck-card-mini .mini-art{height:50px;background:#2a2a4a;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:1.2em;margin-bottom:3px;}
+.full-power-banner{background:linear-gradient(90deg,#FFD700,#FF6B35,#FFD700);color:#000;text-align:center;padding:8px;font-weight:bold;font-size:0.85em;animation:powerPulse 1s infinite;display:none;}
+.full-power-banner.active{display:block;}
+@keyframes powerPulse{0%,100%{opacity:1;}50%{opacity:0.8;}}
+.battle-mana{display:flex;justify-content:center;gap:5px;margin:10px 0;}
+.mana-crystal{width:25px;height:30px;background:linear-gradient(135deg,#4a90d9,#1a5faa);clip-path:polygon(50% 0%,100% 25%,100% 75%,50% 100%,0% 75%,0% 25%);display:flex;align-items:center;justify-content:center;font-size:0.7em;font-weight:bold;color:#fff;transition:all 0.3s;}
+.mana-crystal.empty{background:#333;color:#666;}
+.mana-crystal.full{background:linear-gradient(135deg,var(--gold),var(--orange));color:#000;box-shadow:0 0 10px rgba(255,215,0,0.5);}
+</style>
+</head>
+<body>
+<div class="header">
+  <h1>⚔️ 卡灵战境</h1>
+  <div class="resources">
+    <div class="resource"><span>💎</span><span class="resource-val" id="gems">128</span></div>
+    <div class="resource"><span>🪙</span><span class="resource-val" id="coins">3850</span></div>
+    <div class="resource"><span>⚡</span><span class="resource-val" id="stamina">82</span></div>
+  </div>
+</div>
+<div class="tab-bar" id="tabBar">
+  <div class="tab active" data-tab="home">🏠 主页</div>
+  <div class="tab" data-tab="collection">🃏 收藏</div>
+  <div class="tab" data-tab="deck">📋 卡组</div>
+  <div class="tab" data-tab="battle">⚔️ 战斗</div>
+  <div class="tab" data-tab="shop">🏪 商店</div>
+  <div class="tab" data-tab="story">📖 剧情</div>
+  <div class="tab" data-tab="achievements">🏆 成就</div>
+</div>
+
+<div class="screen active" id="home">
+  <div style="text-align:center;padding:20px 0;">
+    <div style="font-size:3em;margin-bottom:10px;">⚔️</div>
+    <h2 style="color:var(--gold);margin-bottom:5px;">卡灵战境</h2>
+    <p style="color:#888;font-size:0.85em;">AR卡牌对战 · 万物成卡</p>
+    <div style="margin:20px 0;padding:15px;background:var(--card-bg);border-radius:12px;border:1px solid var(--border);">
+      <div style="display:flex;justify-content:space-around;text-align:center;">
+        <div><div style="font-size:1.5em;color:var(--gold);">12</div><div style="font-size:0.75em;color:#888;">卡组容量</div></div>
+        <div><div style="font-size:1.5em;color:var(--fire);">67%</div><div style="font-size:0.75em;color:#888;">胜率</div></div>
+        <div><div style="font-size:1.5em;color:var(--thunder);">5</div><div style="font-size:0.75em;color:#888;">连胜</div></div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="switchTab('battle')" style="width:100%;margin-bottom:10px;">⚔️ 开始对战</button>
+    <button class="btn btn-secondary" onclick="switchTab('story')" style="width:100%;margin-bottom:10px;">📖 剧情模式</button>
+    <button class="btn btn-secondary" onclick="switchTab('shop')" style="width:100%;">🏪 商店</button>
+    <div style="margin-top:20px;padding:12px;background:linear-gradient(90deg,#2a1a4a,#1a1a2e);border-radius:10px;border:1px solid var(--thunder);">
+      <div style="font-size:0.8em;color:var(--thunder);margin-bottom:5px;">🔥 每日任务</div>
+      <div style="font-size:0.85em;">完成3场对战 <span style="color:var(--gold);">0/3</span></div>
+      <div style="font-size:0.85em;margin-top:3px;">获得100次暴击 <span style="color:var(--gold);">23/100</span></div>
+    </div>
+  </div>
+</div>
+
+<div class="screen" id="collection">
+  <h3 style="color:var(--gold);margin-bottom:10px;">🃏 卡牌收藏 <span style="font-size:0.6em;color:#888;">(94/200)</span></h3>
+  <div style="display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;">
+    <button class="btn btn-secondary" style="padding:5px 12px;font-size:0.75em;" onclick="filterRarity('all')">全部</button>
+    <button class="btn btn-secondary" style="padding:5px 12px;font-size:0.75em;" onclick="filterRarity('N')">N</button>
+    <button class="btn btn-secondary" style="padding:5px 12px;font-size:0.75em;" onclick="filterRarity('R')">R</button>
+    <button class="btn btn-secondary" style="padding:5px 12px;font-size:0.75em;" onclick="filterRarity('SR')">SR</button>
+    <button class="btn btn-secondary" style="padding:5px 12px;font-size:0.75em;" onclick="filterRarity('SSR')">SSR</button>
+    <button class="btn btn-secondary" style="padding:5px 12px;font-size:0.75em;" onclick="filterRarity('UR')">UR</button>
+  </div>
+  <div class="card-grid" id="cardGrid"></div>
+</div>
+
+<div class="screen" id="deck">
+  <h3 style="color:var(--gold);margin-bottom:10px;">📋 我的卡组</h3>
+  <div class="deck-builder">
+    <div style="background:var(--card-bg);border-radius:10px;padding:10px;margin-bottom:10px;">
+      <div style="font-size:0.8em;color:#888;margin-bottom:5px;">卡组名称</div>
+      <input id="deckName" value="标准卡组" style="width:100%;background:#2a2a4a;border:1px solid var(--border);color:#fff;padding:8px;border-radius:6px;font-size:0.9em;">
+    </div>
+    <div style="font-size:0.8em;color:var(--gold);margin-bottom:5px;">卡组 (<span id="deckCount">12</span>/12)</div>
+    <div class="deck-slot" id="currentDeck"></div>
+    <button class="btn btn-primary" style="width:100%;" onclick="saveDeck()">💾 保存卡组</button>
+    <button class="btn btn-secondary" style="width:100%;margin-top:10px;" onclick="openCardSelector()">➕ 添加卡牌</button>
+  </div>
+</div>
+
+<div class="screen" id="battle">
+  <div class="full-power-banner" id="fullPowerBanner">⚡ 全力一击！本回合攻击+50%</div>
+  <div class="battle-arena">
+    <div id="enemyHpBar" class="hp-bar-container"><div class="hp-bar enemy" id="enemyHp" style="width:100%;"></div></div>
+    <div style="text-align:center;font-size:0.8em;color:#888;margin-bottom:10px;">敌方生命值 <span id="enemyHpText" style="color:#ff4444;">100</span></div>
+    <div class="enemy-zone" id="enemyZone"></div>
+    <div class="battle-info">
+      <div class="battle-mana" id="playerMana"></div>
+      <div style="font-size:0.85em;color:#888;">回合 <span id="turnNum" style="color:var(--gold);">1</span></div>
+    </div>
+    <div class="player-zone" id="playerZone"></div>
+    <div style="text-align:center;font-size:0.8em;color:#888;margin-top:10px;">我方生命值 <span id="playerHpText" style="color:#00ff88;">100</span></div>
+    <div id="playerHpBar" class="hp-bar-container" style="margin-top:5px;"><div class="hp-bar player" id="playerHp" style="width:100%;"></div></div>
+  </div>
+  <div class="battle-actions" style="margin-top:15px;">
+    <button class="btn btn-secondary" onclick="endTurn()">🔚 结束回合</button>
+    <button class="btn btn-primary" id="fullPowerBtn" onclick="activateFullPower()" disabled>⚡ 全力一击</button>
+  </div>
+  <div style="text-align:center;margin-top:10px;"><button class="btn btn-secondary" onclick="startBattle()">🔄 重新开始</button></div>
+  <div id="battleLog" style="margin-top:15px;font-size:0.75em;color:#888;max-height:100px;overflow-y:auto;"></div>
+</div>
+
+<div class="screen" id="shop">
+  <h3 style="color:var(--gold);margin-bottom:15px;">🏪 商店</h3>
+  <div class="shop-item"><div class="shop-icon">🔥</div><div class="shop-info"><div class="shop-name">卡牌制作次数包</div><div class="shop-desc">包含20次卡牌制作机会</div></div><div><div class="shop-price">💎 60</div><button class="btn btn-primary" style="padding:5px 12px;font-size:0.75em;margin-top:3px;" onclick="buyItem('制作次数包')">购买</button></div></div>
+  <div class="shop-item"><div class="shop-icon">👑</div><div class="shop-info"><div class="shop-name">月卡 · 黄金会员</div><div class="shop-desc">每日10次制作机会 + 专属卡框</div></div><div><div class="shop-price">¥25</div><button class="btn btn-primary" style="padding:5px 12px;font-size:0.75em;margin-top:3px;" onclick="buyItem('月卡')">购买</button></div></div>
+  <div class="shop-item"><div class="shop-icon">⚔️</div><div class="shop-info"><div class="shop-name">战令 · 第1赛季</div><div class="shop-desc">50级奖励，含限定SSR卡牌</div></div><div><div class="shop-price">¥45</div><button class="btn btn-primary" style="padding:5px 12px;font-size:0.75em;margin-top:3px;" onclick="buyItem('战令')">购买</button></div></div>
+  <div class="shop-item"><div class="shop-icon">💎</div><div class="shop-info"><div class="shop-name">钻石礼包</div><div class="shop-desc">💎500 + 额外💎50</div></div><div><div class="shop-price">¥68</div><button class="btn btn-primary" style="padding:5px 12px;font-size:0.75em;margin-top:3px;" onclick="buyItem('钻石')">购买</button></div></div>
+</div>
+
+<div class="screen" id="story">
+  <h3 style="color:var(--gold);margin-bottom:15px;">📖 故事模式</h3>
+  <div class="chapter-list" id="chapterList"></div>
+</div>
+
+<div class="screen" id="achievements">
+  <h3 style="color:var(--gold);margin-bottom:15px;">🏆 成就系统</h3>
+  <div style="font-size:0.8em;color:#888;margin-bottom:10px;">已解锁: 8/24</div>
+  <div id="achievementList"></div>
+</div>
+
+<div class="modal" id="modal">
+  <div class="modal-content">
+    <div class="modal-title" id="modalTitle">标题</div>
+    <div class="modal-body" id="modalBody">内容</div>
+    <div id="modalActions"></div>
+  </div>
+</div>
+
+<script>
+const CARDS=[
+{id:1,name:"炎龙",element:"fire",cost:3,atk:28,hp:32,rarity:"SR",art:"🐉"},
+{id:2,name:"冰魔",element:"water",cost:4,atk:35,hp:42,rarity:"SSR",art:"👹"},
+{id:3,name:"树精",element:"wood",cost:2,atk:15,hp:22,rarity:"N",art:"🌲"},
+{id:4,name:"雷鹰",element:"thunder",cost:5,atk:48,hp:38,rarity:"SSR",art:"🦅"},
+{id:5,name:"光之子",element:"light",cost:6,atk:55,hp:55,rarity:"UR",art:"👼"},
+{id:6,name:"暗骑士",element:"dark",cost:5,atk:42,hp:45,rarity:"SR",art:"🗡️"},
+{id:7,name:"巨石像",element:"earth",cost:4,atk:25,hp:55,rarity:"R",art:"🗿"},
+{id:8,name:"火焰狮",element:"fire",cost:3,atk:30,hp:25,rarity:"R",art:"🦁"},
+{id:9,name:"水灵龙",element:"water",cost:3,atk:22,hp:35,rarity:"R",art:"🐲"},
+{id:10,name:"风狼",element:"thunder",cost:2,atk:18,hp:15,rarity:"N",art:"🐺"},
+{id:11,name:"圣光龙",element:"light",cost:7,atk:65,hp:60,rarity:"UR",art:"✨"},
+{id:12,name:"深渊魔",element:"dark",cost:6,atk:58,hp:50,rarity:"SSR",art:"💀"},
+{id:13,name:"翠玉龟",element:"wood",cost:1,atk:8,hp:18,rarity:"N",art:"🐢"},
+{id:14,name:"岩浆巨人",element:"fire",cost:6,atk:50,hp:65,rarity:"SSR",art:"🌋"},
+{id:15,name:"潮汐鲸",element:"water",cost:5,atk:38,hp:52,rarity:"SR",art:"🐋"},
+{id:16,name:"雷电麒麟",element:"thunder",cost:7,atk:70,hp:55,rarity:"UR",art:"🦄"},
+{id:17,name:"暗影豹",element:"dark",cost:3,atk:26,hp:20,rarity:"R",art:"🐆"},
+{id:18,name:"翡翠龙",element:"wood",cost:5,atk:40,hp:48,rarity:"SR",art:"🐍"}
+];
+const ACHIEVEMENTS=[
+{id:1,name:"初出茅庐",desc:"完成第一场对战",icon:"🎯",reward:"100🪙",unlocked:true},
+{id:2,name:"连胜新星",desc:"达成3连胜",icon:"🔥",reward:"200🪙",unlocked:true},
+{id:3,name:"连胜大师",desc:"达成5连胜",icon:"⚡",reward:"500🪙",unlocked:false},
+{id:4,name:"元素使者",desc:"使用所有7种元素",icon:"🌈",reward:"300🪙",unlocked:true},
+{id:5,name:"暴击达人",desc:"累计100次暴击",icon:"💥",reward:"400🪙",unlocked:false},
+{id:6,name:"SSR猎手",desc:"获得10张SSR卡",icon:"🌟",reward:"💎50",unlocked:true},
+{id:7,name:"UR收藏家",desc:"获得1张UR卡",icon:"👑",reward:"💎100",unlocked:true},
+{id:8,name:"故事探索者",desc:"完成第一章剧情",icon:"📖",reward:"300🪙",unlocked:false}
+];
+const CHAPTERS=[
+{id:1,name:"卡灵觉醒",progress:"6/10",completed:false,current:true,icon:"⚡"},
+{id:2,name:"元素试炼",progress:"0/10",completed:false,current:false,icon:"🌈"},
+{id:3,name:"暗影来袭",progress:"0/10",completed:false,current:false,icon:"🌑"},
+{id:4,name:"光暗决战",progress:"0/8",completed:false,current:false,icon:"⚔️"},
+{id:5,name:"时空裂隙",progress:"0/8",completed:false,current:false,icon:"🌀"},
+{id:6,name:"终极试炼",progress:"0/5",completed:false,current:false,icon:"👹"}
+];
+let playerHp=100,enemyHp=100,mana=0,maxMana=0,turn=1;
+let playerHand=[],enemyField=[],playerField=[],selectedCard=null;
+let deck=[...CARDS.slice(0,12)],currentFilter='all';
+let currentStoryChapter=1,currentStoryNode=0;
+let fullPowerActive=false;
+
+function init(){
+  renderCards();renderDeck();renderChapters();renderAchievements();startBattle();
+}
+
+function switchTab(tab){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById(tab).classList.add('active');
+  document.querySelector(`[data-tab="${tab}"]`).classList.add('active');
+}
+
+document.getElementById('tabBar').addEventListener('click',e=>{
+  if(e.target.classList.contains('tab'))switchTab(e.target.dataset.tab);
+});
+
+function renderCards(){
+  const grid=document.getElementById('cardGrid');
+  const filtered=currentFilter==='all'?CARDS:CARDS.filter(c=>c.rarity===currentFilter);
+  grid.innerHTML=filtered.map(card=>`
+    <div class="card ${card.rarity}" onclick="showCardDetail(${card.id})">
+      <div class="card-cost">${card.cost}</div>
+      <div class="card-art element-${card.element}">${card.art}</div>
+      <div class="card-name">${card.name}</div>
+      <div class="card-stats"><span class="card-atk">⚔${card.atk}</span><span class="card-hp">❤${card.hp}</span></div>
+    </div>
+  `).join('');
+}
+
+function filterRarity(rarity){currentFilter=rarity;renderCards();}
+
+function showCardDetail(id){
+  const card=CARDS.find(c=>c.id===id);
+  document.getElementById('modalTitle').innerHTML=`<span class="element-${card.element}">${card.art}</span> ${card.name}<span style="font-size:0.6em;color:#888;margin-left:10px;">${card.rarity}</span>`;
+  document.getElementById('modalBody').innerHTML=`<div style="text-align:left;margin-top:10px;"><div>💎 费用: ${card.cost}</div><div style="color:var(--fire);">⚔️ 攻击: ${card.atk}</div><div style="color:var(--water);">❤ 生命: ${card.hp}</div><div>✨ 元素: <span class="element-${card.element}">${card.element}</span></div></div>`;
+  document.getElementById('modalActions').innerHTML=`<button class="btn btn-primary" onclick="closeModal()">关闭</button>`;
+  document.getElementById('modal').classList.add('active');
+}
+
+function closeModal(){document.getElementById('modal').classList.remove('active');}
+
+function renderDeck(){
+  const el=document.getElementById('currentDeck');
+  document.getElementById('deckCount').textContent=deck.length;
+  el.innerHTML=deck.length===0?'<div class="deck-slot-label">空卡组，点击下方添加卡牌</div>':
+  deck.map((card,i)=>`<div class="deck-card-mini" onclick="removeFromDeck(${i})"><div class="mini-art">${card.art}</div><div style="font-size:0.6em;">${card.cost}</div></div>`).join('');
+}
+
+function removeFromDeck(index){deck.splice(index,1);renderDeck();}
+
+function openCardSelector(){
+  if(deck.length>=12){showToast('卡组已满(12张)');return;}
+  const available=CARDS.filter(c=>!deck.find(d=>d.id===c.id));
+  document.getElementById('modalTitle').textContent='选择卡牌';
+  document.getElementById('modalBody').innerHTML=`<div class="card-grid" style="grid-template-columns:repeat(3,1fr);max-height:300px;overflow-y:auto;">${available.map(card=>`<div class="card ${card.rarity}" onclick="addToDeck(${card.id})" style="padding:8px;"><div class="card-cost">${card.cost}</div><div class="card-art" style="font-size:1.5em;">${card.art}</div><div class="card-name" style="font-size:0.65em;">${card.name}</div></div>`).join('')}</div>`;
+  document.getElementById('modalActions').innerHTML=`<button class="btn btn-secondary" onclick="closeModal()">取消</button>`;
+  document.getElementById('modal').classList.add('active');
+}
+
+function addToDeck(id){if(deck.length>=12)return;deck.push(CARDS.find(c=>c.id===id));closeModal();renderDeck();}
+function saveDeck(){showToast('💾 卡组已保存');}
+
+function startBattle(){
+  playerHp=enemyHp=100;mana=maxMana=0;turn=1;selectedCard=null;fullPowerActive=false;
+  playerHand=shuffle([...CARDS]).slice(0,4);
+  enemyField=shuffle([...CARDS]).slice(0,3).map(c=>({...c}));
+  playerField=[];
+  document.getElementById('battleLog').innerHTML='';
+  document.getElementById('fullPowerBanner').classList.remove('active');
+  document.getElementById('fullPowerBtn').disabled=true;
+  updateBattleUI();log('⚔️ 战斗开始！');
+}
+
+function shuffle(arr){for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;}
+
+function updateBattleUI(){
+  document.getElementById('enemyHp').style.width=(enemyHp/100*100)+'%';
+  document.getElementById('enemyHpText').textContent=Math.max(0,enemyHp);
+  document.getElementById('playerHp').style.width=(playerHp/100*100)+'%';
+  document.getElementById('playerHpText').textContent=Math.max(0,playerHp);
+  document.getElementById('turnNum').textContent=turn;
+  let manaHTML='';
+  for(let i=0;i<7;i++)manaHTML+=`<div class="mana-crystal ${i<mana?'full':i<maxMana?'':'empty'}">${i<mana?'◆':''}</div>`;
+  document.getElementById('playerMana').innerHTML=manaHTML;
+  document.getElementById('enemyZone').innerHTML=enemyField.map((card,i)=>`<div class="battle-card" id="enemy-${i}"><div class="battle-card art element-${card.element}">${card.art}</div><div class="mini-stats"><span class="card-atk">⚔${card.atk}</span><span class="card-hp">❤${card.hp}</span></div></div>`).join('');
+  const playerZoneCards=playerField.map((card,i)=>`<div class="battle-card ${selectedCard==='field-'+i?'selected':''}" id="player-field-${i}" onclick="selectFieldCard(${i})"><div class="battle-card art element-${card.element}">${card.art}</div><div class="mini-stats"><span class="card-atk">⚔${card.atk}</span><span class="card-hp">❤${card.hp}</span></div></div>`).join('');
+  const handCards=playerHand.map((card,i)=>`<div class="battle-card ${selectedCard==='hand-'+i?'selected':''}" id="player-hand-${i}" onclick="selectHandCard(${i})" style="cursor:pointer;"><div class="card-cost" style="position:static;width:18px;height:18px;font-size:0.65em;margin-bottom:3px;">${card.cost}</div><div class="battle-card art element-${card.element}" style="width:50px;height:60px;font-size:1.2em;">${card.art}</div><div class="mini-stats"><span class="card-atk">⚔${card.atk}</span></div></div>`).join('');
+  document.getElementById('playerZone').innerHTML=playerZoneCards+handCards;
+  document.getElementById('fullPowerBtn').disabled=!(mana===maxMana&&maxMana>=3&&playerHand.length>=1&&!fullPowerActive);
+  checkBattleEnd();
+}
+function selectHandCard(index){
+  const card=playerHand[index];
+  if(card.cost>mana){log('💤 法力不足！');return;}
+  selectedCard=selectedCard==='hand-'+index?null:'hand-'+index;
+  updateBattleUI();
+}
+function selectFieldCard(index){
+  if(selectedCard&&selectedCard.startsWith('field-')){
+    const attackerIdx=parseInt(selectedCard.split('-')[1]);
+    if(attackerIdx!==index&&playerField[attackerIdx]&&enemyField[index]){
+      performAttack(playerField[attackerIdx],enemyField[index],attackerIdx,index,'player');
+    }
+    selectedCard=null;
+  }else if(selectedCard&&selectedCard.startsWith('hand-')){
+    const card=playerHand.splice(parseInt(selectedCard.split('-')[1]),1)[0];
+    mana-=card.cost;
+    playerField.push({...card});
+    log(`📦 打出 ${card.art} ${card.name}`);
+    selectedCard=null;
+    enemyTurn();
+  }
+  updateBattleUI();
+}
+function performAttack(attacker,target,attackerIdx,targetIdx,side){
+  const attackerZone=side==='player'?'player':'enemy';
+  const targetZone=side==='player'?'enemy':'player';
+  const attackerEl=document.getElementById(`${attackerZone}-${attackerIdx}`);
+  if(attackerEl)attackerEl.classList.add('attacking');
+  setTimeout(()=>{if(attackerEl)attackerEl.classList.remove('attacking');},500);
+  let damage=attacker.atk;
+  const elements={fire:'wood',water:'fire',wood:'water',thunder:'wood',light:'dark',dark:'light',earth:'thunder'};
+  if(elements[attacker.element]===target.element)damage=Math.floor(damage*1.3);
+  target.hp-=damage;
+  log(`⚔️ ${attacker.name}攻击${target.name}，造成${damage}伤害`);
+  if(target.hp<=0){
+    if(side==='player')enemyField.splice(targetIdx,1);else playerField.splice(targetIdx,1);
+    log(`💀 ${target.name}被击倒！`);
+  }
+  updateBattleUI();
+}
+function endTurn(){
+  enemyField.forEach((card,i)=>{
+    if(playerField.length>0){
+      const targetIdx=Math.floor(Math.random()*playerField.length);
+      const target=playerField[targetIdx];
+      let damage=card.atk;
+      const elements={fire:'wood',water:'fire',wood:'water',thunder:'wood',light:'dark',dark:'light',earth:'thunder'};
+      if(elements[card.element]===target.element)damage=Math.floor(damage*1.3);
+      target.hp-=damage;
+      log(`⚔️ 敌方 ${card.name}攻击${target.name}，造成${damage}伤害`);
+      if(target.hp<=0){playerField.splice(targetIdx,1);log(`💀 你的 ${target.name}被击倒！`);}
+    }else{playerHp-=card.atk;log(`⚔️ 敌方 ${card.name}直接攻击你，造成${card.atk}伤害！`);}
+  });
+  enemyField=enemyField.filter(c=>c.hp>0);
+  turn++;maxMana=Math.min(7,maxMana+1);mana=maxMana;
+  if(playerHand.length<6&&CARDS.length>0){const draw=CARDS[Math.floor(Math.random()*CARDS.length)];playerHand.push(draw);log(`🃏 抽到 ${draw.name}`);}
+  if(enemyField.length<4&&Math.random()>0.3){const enemyCard=CARDS[Math.floor(Math.random()*CARDS.length)];enemyField.push({...enemyCard});log(`📦 敌方打出 ${enemyCard.name}`);}
+  selectedCard=null;fullPowerActive=false;
+  document.getElementById('fullPowerBanner').classList.remove('active');
+  updateBattleUI();checkBattleEnd();
+}
+function activateFullPower(){
+  if(mana<maxMana||playerField.length===0||fullPowerActive)return;
+  document.getElementById('fullPowerBanner').classList.add('active');
+  playerField.forEach(card=>{card.atk=Math.floor(card.atk*1.5);});
+  log('⚡ 全力一击！所有单位攻击+50%！');
+  mana=0;fullPowerActive=true;updateBattleUI();
+  setTimeout(()=>{
+    playerField.forEach((card,i)=>{
+      if(enemyField.length>0){
+        const targetIdx=Math.floor(Math.random()*enemyField.length);
+        performAttack(card,enemyField[targetIdx],i,targetIdx,'player');
+      }else{enemyHp-=card.atk;log(`⚔️ ${card.name}直接攻击敌方，造成${card.atk}伤害！`);}
+    });
+    updateBattleUI();checkBattleEnd();
+  },300);
+}
+function checkBattleEnd(){
+  if(playerHp<=0){
+    setTimeout(()=>{
+      document.getElementById('modalTitle').textContent='💀 战败';
+      document.getElementById('modalBody').innerHTML='你输了...但这只是开始！';
+      document.getElementById('modalActions').innerHTML=`<button class="btn btn-primary" onclick="closeModal();startBattle();">再来一局</button>`;
+      document.getElementById('modal').classList.add('active');
+    },500);
+  }else if(enemyHp<=0){
+    setTimeout(()=>{
+      document.getElementById('modalTitle').innerHTML='🏆 胜利！';
+      document.getElementById('modalBody').innerHTML='恭喜！你获得了胜利！<br>+100 🪙<br>+1 成就进度';
+      document.getElementById('modalActions').innerHTML=`<button class="btn btn-primary" onclick="closeModal();startBattle();">再来一局</button>`;
+      document.getElementById('modal').classList.add('active');
+    },500);
+  }
+}
+function enemyTurn(){}
+function log(msg){const logEl=document.getElementById('battleLog');logEl.innerHTML=`<div>${msg}</div>`+logEl.innerHTML;}
+function buyItem(item){showToast('已购买: '+item);}
+function renderChapters(){
+  const el=document.getElementById('chapterList');
+  el.innerHTML=CHAPTERS.map(ch=>`<div class="chapter ${ch.completed?'completed':''} ${ch.current?'current':''}" onclick="selectChapter(${ch.id})"><div class="chapter-num">${ch.icon}</div><div class="chapter-info"><div class="chapter-name">第${ch.id}章: ${ch.name}</div><div class="chapter-progress">进度: ${ch.progress}</div></div><div style="color:#666;">${ch.current?'▶':'>'}</div></div>`).join('');
+}
+function selectChapter(id){
+  currentStoryChapter=id;
+  const content=[
+    {avatar:'⚡',text:'你感到一股神秘的力量在体内涌动...',choices:[{text:'追寻这股力量',next:1},{text:'保持冷静',next:2}]},
+    {avatar:'🔮',text:'一道光芒闪过，你的眼中出现了奇异的光芒...',choices:[{text:'接受觉醒',next:2},{text:'抗拒它',next:0}]},
+    {avatar:'🐉',text:'卡灵觉醒！你的第一张卡灵伙伴出现了！',choices:[{text:'与它对话',next:0},{text:'继续前进',next:-1}]}
+  ];
+  showStoryNode(content[0]);
+}
+const storyContent=[
+  [{avatar:'⚡',text:'你感到一股神秘的力量在体内涌动...',choices:[{text:'追寻这股力量',next:1},{text:'保持冷静',next:2}]},
+   {avatar:'🔮',text:'一道光芒闪过，你的眼中出现了奇异的光芒...',choices:[{text:'接受觉醒',next:2},{text:'抗拒它',next:0}]},
+   {avatar:'🐉',text:'卡灵觉醒！你的第一张卡灵伙伴出现了！',choices:[{text:'与它对话',next:0},{text:'继续前进',next:-1}]}]
+];
+function showStoryNode(node){
+  document.getElementById('modalTitle').innerHTML=`<div class="story-avatar">${node.avatar}</div>`;
+  let choicesHTML=node.choices.map((c,i)=>`<button class="btn btn-secondary" style="width:100%;margin-bottom:8px;" onclick="if(${c.next}===-1){closeModal();}else{showStoryNode(storyContent[0][${c.next}%3]);}">${c.text}</button>`).join('');
+  document.getElementById('modalBody').innerHTML=`<div class="story-text">${node.text}</div>`;
+  document.getElementById('modalActions').innerHTML=choicesHTML;
+  document.getElementById('modal').classList.add('active');
+}
+function renderAchievements(){
+  const el=document.getElementById('achievementList');
+  el.innerHTML=ACHIEVEMENTS.map(a=>`<div class="achievement ${a.unlocked?'unlocked':'locked'}"><div class="achievement-icon">${a.unlocked?a.icon:'🔒'}</div><div class="achievement-info"><div class="achievement-name">${a.unlocked?a.name:'???'}</div><div class="achievement-desc">${a.unlocked?a.desc:'未解锁'}</div></div>${a.unlocked?`<div class="achievement-reward">${a.reward}</div>`:''}</div>`).join('');
+}
+function showToast(msg){const toast=document.createElement('div');toast.style='position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#333;border:1px solid var(--gold);padding:10px 20px;border-radius:20px;font-size:0.85em;z-index:300;';toast.textContent=msg;document.body.appendChild(toast);setTimeout(()=>{toast.style.opacity='0';setTimeout(()=>toast.remove(),300);},2000);}
+init();
+</script>
+</body>
+</html>

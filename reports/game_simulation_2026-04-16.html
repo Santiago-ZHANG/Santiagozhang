@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>卡灵战境 - 游戏模拟</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif; background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%); color: #e8e8e8; min-height: 100vh; }
+        .container { max-width: 1400px; margin: 0 auto; padding: 20px; }
+        .header { display: flex; justify-content: space-between; align-items: center; padding: 20px; background: rgba(0,0,0,0.3); border-radius: 16px; margin-bottom: 20px; flex-wrap: wrap; gap: 15px; }
+        .title { font-size: 2em; color: #ffd700; text-shadow: 0 0 20px rgba(255,215,0,0.5); }
+        .player-info { display: flex; gap: 20px; align-items: center; }
+        .info-box { text-align: center; }
+        .info-val { font-size: 1.3em; color: #ffd700; font-weight: bold; }
+        .info-label { font-size: 0.75em; color: #aaa; }
+        .nav { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+        .nav-btn { padding: 10px 16px; background: rgba(255,255,255,0.1); border: none; border-radius: 10px; color: #fff; cursor: pointer; font-size: 0.95em; transition: all 0.3s; }
+        .nav-btn:hover { background: rgba(255,215,0,0.2); }
+        .nav-btn.active { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #1a1a2e; font-weight: bold; }
+        .main { background: rgba(255,255,255,0.05); border-radius: 16px; padding: 25px; min-height: 500px; }
+        .screen { display: none; }
+        .screen.on { display: block; }
+        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+        .card { background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,140,0,0.1)); border: 2px solid rgba(255,215,0,0.3); border-radius: 14px; padding: 22px; text-align: center; cursor: pointer; transition: all 0.3s; }
+        .card:hover { transform: translateY(-4px); border-color: #ffd700; box-shadow: 0 8px 25px rgba(255,215,0,0.2); }
+        .card-icon { font-size: 2.5em; margin-bottom: 10px; }
+        .card-title { font-size: 1.1em; color: #ffd700; margin-bottom: 6px; }
+        .card-desc { color: #aaa; font-size: 0.85em; }
+        h2 { color: #ffd700; margin-bottom: 16px; font-size: 1.3em; }
+        .stats { display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap; }
+        .stat-box { background: rgba(0,0,0,0.3); padding: 10px 18px; border-radius: 10px; text-align: center; flex: 1; min-width: 90px; }
+        .stat-num { font-size: 1.6em; color: #ffd700; font-weight: bold; }
+        .stat-txt { color: #aaa; font-size: 0.75em; }
+        .filters { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+        .filter { padding: 5px 12px; background: rgba(255,255,255,0.1); border: none; border-radius: 16px; color: #fff; cursor: pointer; font-size: 0.8em; transition: all 0.3s; }
+        .filter.on, .filter:hover { background: #ffd700; color: #1a1a2e; }
+        .cards-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; }
+        .c-item { background: linear-gradient(145deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05)); border-radius: 8px; padding: 10px 6px; text-align: center; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; }
+        .c-item:hover { transform: scale(1.05); }
+        .c-item.owned { border-color: rgba(76,175,80,0.5); }
+        .el { font-size: 0.7em; padding: 2px 5px; border-radius: 6px; display: inline-block; margin-bottom: 5px; }
+        .el-fire { background: rgba(255,87,34,0.3); color: #ff5722; }
+        .el-water { background: rgba(33,150,243,0.3); color: #2196f3; }
+        .el-wood { background: rgba(76,175,80,0.3); color: #4caf50; }
+        .el-thunder { background: rgba(156,39,176,0.3); color: #9c27b0; }
+        .el-light { background: rgba(255,215,0,0.3); color: #ffd700; }
+        .el-dark { background: rgba(103,58,183,0.3); color: #673ab7; }
+        .el-earth { background: rgba(121,85,72,0.3); color: #8d6e63; }
+        .c-name { font-weight: bold; font-size: 0.8em; margin-bottom: 3px; }
+        .c-rarity { font-size: 0.7em; color: #aaa; }
+        .c-rarity.SSR { color: #ffd700; }
+        .c-rarity.SR { color: #e040fb; }
+        .c-stats { font-size: 0.7em; color: #7eb8da; margin-top: 4px; }
+        .deck-builder { display: grid; grid-template-columns: 1fr 260px; gap: 18px; }
+        @media (max-width: 850px) { .deck-builder { grid-template-columns: 1fr; } }
+        .deck-box { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 16px; }
+        .deck-slot { display: flex; align-items: center; padding: 7px; margin-bottom: 7px; background: rgba(255,255,255,0.05); border-radius: 7px; cursor: pointer; }
+        .deck-slot.filled { border-left: 3px solid #ffd700; }
+        .slot-n { width: 22px; color: #ffd700; font-weight: bold; font-size: 0.85em; }
+        .slot-c { flex: 1; font-size: 0.85em; }
+        .slot-x { color: #f44336; cursor: pointer; }
+        .deck-title { color: #ffd700; margin-bottom: 10px; font-size: 1em; }
+        .arena { background: linear-gradient(180deg, #1a1a2e 0%, #0d1b2a 100%); border-radius: 14px; padding: 18px; min-height: 380px; position: relative; overflow: hidden; }
+        .field { display: grid; grid-template-rows: 1fr 1fr; gap: 12px; height: 250px; }
+        .p-field, .e-field { background: rgba(255,255,255,0.05); border-radius: 8px; padding: 10px; display: flex; justify-content: center; align-items: center; gap: 7px; flex-wrap: wrap; }
+        .b-card { width: 65px; height: 88px; background: linear-gradient(135deg, rgba(255,215,0,0.2), rgba(255,140,0,0.2)); border-radius: 7px; display: flex; flex-direction: column; justify-content: center; align-items: center; border: 2px solid #ffd700; transition: all 0.3s; }
+        .b-card.atk { animation: atk 0.5s ease; }
+        .b-card.hit { animation: hit 0.3s ease; }
+        @keyframes atk { 0% { transform: translateY(0); } 50% { transform: translateY(-12px); } 100% { transform: translateY(0); } }
+        @keyframes hit { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+        .b-name { font-size: 0.5em; text-align: center; color: #fff; padding: 2px; line-height: 1.2; }
+        .b-atk, .b-hp { font-size: 0.7em; color: #ffd700; font-weight: bold; }
+        .hp-bar { position: absolute; left: 12px; width: 150px; }
+        .hp-label { font-size: 0.75em; font-weight: bold; }
+        .hp-track { height: 14px; background: rgba(255,255,255,0.1); border-radius: 7px; overflow: hidden; }
+        .hp-fill { height: 100%; background: linear-gradient(90deg, #f44336, #4caf50); transition: width 0.5s; border-radius: 7px; }
+        .hp-txt { display: flex; justify-content: space-between; font-size: 0.75em; margin-top: 3px; }
+        .mana { position: absolute; right: 12px; }
+        .mana-gems { display: flex; gap: 3px; }
+        .mana-gem { width: 18px; height: 18px; background: linear-gradient(135deg, #2196f3, #0d47a1); border-radius: 50%; border: 2px solid #64b5f6; }
+        .mana-gem.empty { background: rgba(255,255,255,0.1); border-color: #666; }
+        .mana-txt { text-align: center; margin-top: 3px; color: #7eb8da; font-size: 0.75em; }
+        .controls { margin-top: 15px; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+        .ctrl-btn { padding: 10px 20px; font-size: 0.95em; border: none; border-radius: 9px; cursor: pointer; font-weight: bold; transition: all 0.3s; }
+        .ctrl-btn:hover { transform: scale(1.05); }
+        .btn-atk { background: linear-gradient(135deg, #f44336, #d32f2f); color: #fff; }
+        .btn-def { background: linear-gradient(135deg, #2196f3, #1976d2); color: #fff; }
+        .btn-skill { background: linear-gradient(135deg, #9c27b0, #7b1fa2); color: #fff; }
+        .btn-special { background: linear-gradient(135deg, #ffd700, #ff8c00); color: #1a1a2e; }
+        .log { margin-top: 12px; background: rgba(0,0,0,0.5); border-radius: 7px; padding: 10px; max-height: 90px; overflow-y: auto; font-size: 0.8em; }
+        .log-entry { padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.1); }
+        .log-entry:last-child { border-bottom: none; }
+        .log-dmg { color: #f44336; }
+        .log-heal { color: #4caf50; }
+        .log-spec { color: #ffd700; }
+        .shop-g { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; }
+        .shop-item { background: rgba(0,0,0,0.3); border-radius: 12px; padding: 18px; text-align: center; border: 2px solid rgba(255,215,0,0.2); transition: all 0.3s; }
+        .shop-item:hover { border-color: #ffd700; transform: translateY(-3px); }
+        .shop-item.hot { border-color: #ffd700; background: linear-gradient(135deg, rgba(255,215,0,0.1), rgba(255,140,0,0.1)); }
+        .shop-icon { font-size: 2.2em; margin-bottom: 10px; }
+        .shop-name { font-size: 1.1em; color: #ffd700; margin-bottom: 6px; }
+        .shop-desc { color: #aaa; margin-bottom: 10px; font-size: 0.8em; }
+        .shop-price { font-size: 1.3em; color: #4caf50; font-weight: bold; }
+        .buy-btn { display: block; width: 100%; padding: 9px; margin-top: 10px; background: linear-gradient(135deg, #4caf50, #2e7d32); border: none; border-radius: 7px; color: #fff; font-size: 0.95em; cursor: pointer; transition: all 0.3s; }
+        .buy-btn:hover { transform: scale(1.02); }
+        .chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 16px; }
+        .ch-card { background: rgba(0,0,0,0.3); border-radius: 12px; overflow: hidden; cursor: pointer; transition: all 0.3s; }
+        .ch-card:hover { transform: translateY(-4px); box-shadow: 0 8px 20px rgba(0,0,0,0.3); }
+        .ch-head { background: linear-gradient(135deg, #ffd700, #ff8c00); padding: 16px; text-align: center; }
+        .ch-num { font-size: 0.8em; color: rgba(0,0,0,0.5); }
+        .ch-title { font-size: 1.1em; color: #1a1a2e; font-weight: bold; margin-top: 3px; }
+        .ch-body { padding: 16px; }
+        .ch-desc { color: #aaa; font-size: 0.8em; margin-bottom: 10px; }
+        .ch-progress { background: rgba(255,255,255,0.1); border-radius: 6px; height: 7px; overflow: hidden; }
+        .ch-fill { height: 100%; background: #4caf50; }
+        .ch-status { margin-top: 6px; font-size: 0.75em; color: #7eb8da; }
+        .ach-g { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+        .ach-card { background: rgba(0,0,0,0.3); border-radius: 9px; padding: 14px; display: flex; gap: 10px; align-items: center; border: 2px solid transparent; }
+        .ach-card.unlocked { border-color: rgba(255,215,0,0.5); }
+        .ach-card.locked { opacity: 0.5; }
+        .ach-icon { font-size: 1.8em; width: 45px; text-align: center; }
+        .ach-info { flex: 1; }
+        .ach-name { color: #ffd700; font-weight: bold; margin-bottom: 3px; font-size: 0.9em; }
+        .ach-desc { color: #aaa; font-size: 0.75em; margin-bottom: 5px; }
+        .ach-reward { color: #4caf50; font-size: 0.7em; }
+        .ach-check { font-size: 1.2em; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.8); z-index: 1000; justify-content: center; align-items: center; }
+        .modal.on { display: flex; }
+        .modal-content { background: linear-gradient(135deg, #1a1a2e, #16213e); border-radius: 16px; padding: 25px; max-width: 420px; width: 90%; text-align: center; border: 2px solid #ffd700; }
+        .modal-title { font-size: 1.5em; color: #ffd700; margin-bottom: 16px; }
+        .modal-text { color: #ccc; margin-bottom: 20px; line-height: 1.6; font-size: 0.9em; }
+        .modal-close { padding: 9px 25px; background: #ffd700; border: none; border-radius: 9px; color: #1a1a2e; font-size: 0.95em; cursor: pointer; font-weight: bold; }
+        .ladder { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+        @media (max-width: 700px) { .ladder { grid-template-columns: 1fr; } }
+        .rank-box { background: rgba(0,0,0,0.3); border-radius: 14px; padding: 20px; text-align: center; }
+        .rank-badge { font-size: 3em; margin-bottom: 10px; }
+        .rank-title { font-size: 1.5em; color: #ffd700; margin-bottom: 3px; }
+        .rank-stars { font-size: 1.2em; color: #ffd700; margin-bottom: 10px; }
+        .rank-mmr { color: #7eb8da; margin-bottom: 8px; }
+        .rank-track { background: rgba(255,255,255,0.1); border-radius: 7px; height: 10px; overflow: hidden; margin-top: 10px; }
+        .rank-fill { height: 100%; background: linear-gradient(90deg, #ffd700, #ff8c00); }
+        .dmg-num { position: absolute; font-size: 1.6em; font-weight: bold; color: #f44336; text-shadow: 0 0 8px rgba(244,67,54,0.8); animation: float 1s ease-out forwards; pointer-events: none; z-index: 100; }
+        .dmg-num.crit { color: #ffd700; font-size: 2em; }
+        @keyframes float { 0% { opacity: 1; transform: translateY(0); } 100% { opacity: 0; transform: translateY(-35px); } }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <div class="title">🎴 卡灵战境</div>
+        <div class="player-info">
+            <div class="info-box"><div class="info-val" id="gold">1,250</div><div class="info-label">金币</div></div>
+            <div class="info-box"><div class="info-val" id="gems">58</div><div class="info-label">钻石</div></div>
+            <div class="info-box"><div class="info-val">Lv.12</div><div class="info-label">等级</div></div>
+        </div>
+    </div>
+    <div class="nav">
+        <button class="nav-btn active" onclick="show('home')">🏠 首页</button>
+        <button class="nav-btn" onclick="show('collection')">🎴 收藏</button>
+        <button class="nav-btn" onclick="show('deck')">📚 卡组</button>
+        <button class="nav-btn" onclick="show('battle')">⚔️ 战斗</button>
+        <button class="nav-btn" onclick="show('shop')">🏪 商店</button>
+        <button class="nav-btn" onclick="show('story')">📖 剧情</button>
+        <button class="nav-btn" onclick="show('ach')">🏆 成就</button>
+        <button class="nav-btn" onclick="show('ladder')">🏅 天梯</button>
+    </div>
+    <div class="main">
+        <div id="home" class="screen on">
+            <div class="grid">
+                <div class="card" onclick="show('battle')"><div class="card-icon">⚔️</div><div class="card-title">快速对战</div><div class="card-desc">与AI对手展开激烈对决</div></div>
+                <div class="card" onclick="show('ladder')"><div class="card-icon">🏆</div><div class="card-title">天梯挑战</div><div class="card-desc">青铜到大师，证明实力</div></div>
+                <div class="card" onclick="show('story')"><div class="card-icon">📖</div><div class="card-title">故事模式</div><div class="card-desc">6章节史诗剧情</div></div>
+                <div class="card" onclick="show('deck')"><div class="card-icon">📚</div><div class="card-title">卡组构建</div><div class="card-desc">打造专属卡组</div></div>
+                <div class="card" onclick="show('shop')"><div class="card-icon">🏪</div><div class="card-title">商店</div><div class="card-desc">购买卡牌和道具</div></div>
+                <div class="card" onclick="show('collection')"><div class="card-icon">🎴</div><div class="card-title">我的收藏</div><div class="card-desc">查看已收集卡牌</div></div>
+            </div>
+        </div>
+        <div id="collection" class="screen">
+            <h2>🎴 卡牌收藏</h2>
+            <div class="stats">
+                <div class="stat-box"><div class="stat-num">87</div><div class="stat-txt">已拥有</div></div>
+                <div class="stat-box"><div class="stat-num">200+</div><div class="stat-txt">总卡牌</div></div>
+                <div class="stat-box"><div class="stat-num">12</div><div class="stat-txt">SSR</div></div>
+                <div class="stat-box"><div class="stat-num">35</div><div class="stat-txt">SR</div></div>
+            </div>
+            <div class="filters">
+                <button class="filter on" onclick="filterCards('all',this)">全部</button>
+                <button class="filter" onclick="filterCards('fire',this)">🔥</button>
+                <button class="filter" onclick="filterCards('water',this)">💧</button>
+                <button class="filter" onclick="filterCards('wood',this)">🌳</button>
+                <button class="filter" onclick="filterCards('thunder',this)">⚡</button>
+                <button class="filter" onclick="filterCards('light',this)">✨</button>
+                <button class="filter" onclick="filterCards('dark',this)">🌙</button>
+                <button class="filter" onclick="filterCards('earth',this)">🌍</button>
+                <button class="filter" onclick="filterCards('SSR',this)">SSR</button>
+                <button class="filter" onclick="filterCards('SR',this)">SR</button>
+            </div>
+            <div class="cards-g" id="cards-grid"></div>
+        </div>
+        <div id="deck" class="screen">
+            <h2>📚 卡组构建</h2>
+            <div class="deck-builder">
+                <div>
+                    <h3 style="color:#7eb8da;margin-bottom:10px;font-size:0.95em;">选择卡牌</h3>
+                    <div class="cards-g" id="deck-cards"></div>
+                </div>
+                <div class="deck-box">
+                    <div class="deck-title">当前卡组 (8/12)</div>
+                    <div id="deck-slots"></div>
+                    <button class="buy-btn" style="margin-top:12px;" onclick="saveDeck()">保存卡组</button>
+                </div>
+            </div>
+        </div>
+        <div id="battle" class="screen">
+            <h2>⚔️ 对战</h2>
+            <div class="arena" id="arena">
+                <div class="hp-bar" style="top:12px;">
+                    <div class="hp-label" style="color:#f44336;">敌方</div>
+                    <div class="hp-track"><div class="hp-fill" id="e-hp" style="width:100%;"></div></div>
+                    <div class="hp-txt"><span>HP</span><span id="e-hp-txt">100/100</span></div>
+                </div>
+                <div class="hp-bar" style="bottom:12px;">
+                    <div class="hp-label" style="color:#4caf50;">我方</div>
+                    <div class="hp-track"><div class="hp-fill" id="p-hp" style="width:100%;"></div></div>
+                    <div class="hp-txt"><span>HP</span><span id="p-hp-txt">100/100</span></div>
+                </div>
+                <div class="mana">
+                    <div class="mana-gems">
+                        <div class="mana-gem"></div><div class="mana-gem"></div><div class="mana-gem"></div>
+                        <div class="mana-gem empty"></div><div class="mana-gem empty"></div>
+                    </div>
+                    <div class="mana-txt"><span id="mana">3</span>/5</div>
+                </div>
+                <div class="field">
+                    <div class="e-field" id="enemy-field">
+                        <div class="b-card" id="ec1"><div class="b-name">暗影刺客</div><div class="b-atk">15</div><div class="b-hp">20</div></div>
+                        <div class="b-card" id="ec2"><div class="b-name">黑暗骑士</div><div class="b-atk">12</div><div class="b-hp">25</div></div>
+                    </div>
+                    <div class="p-field" id="player-field">
+                        <div class="b-card" id="pc1"><div class="b-name">烈焰狮王</div><div class="b-atk">18</div><div class="b-hp">22</div></div>
+                        <div class="b-card" id="pc2"><div class="b-name">水元素</div><div class="b-atk">10</div><div class="b-hp">20</div></div>
+                    </div>
+                </div>
+                <div class="log" id="battle-log"><div class="log-entry">⚔️ 战斗开始！</div></div>
+            </div>
+            <div class="controls">
+                <button class="ctrl-btn btn-atk" onclick="action('attack')">⚔️ 攻击</button>
+                <button class="ctrl-btn btn-def" onclick="action('defend')">🛡️ 防御</button>
+                <button class="ctrl-btn btn-skill" onclick="action('skill')">✨ 技能</button>
+                <button class="ctrl-btn btn-special" onclick="action('special')">💫 全力</button>
+            </div>
+        </div>
+        <div id="shop" class="screen">
+            <h2>🏪 商店</h2>
+            <div class="shop-g">
+                <div class="shop-item"><div class="shop-icon">💰</div><div class="shop-name">金币充值</div><div class="shop-desc">获得1000金币</div><div class="shop-price">¥6</div><button class="buy-btn" onclick="msg('功能即将上线')">立即购买</button></div>
+                <div class="shop-item"><div class="shop-icon">💎</div><div class="shop-name">钻石礼包</div><div class="shop-desc">获得100钻石</div><div class="shop-price">¥30</div><button class="buy-btn" onclick="msg('功能即将上线')">立即购买</button></div>
+                <div class="shop-item hot"><div class="shop-icon">👑</div><div class="shop-name">月卡</div><div class="shop-desc">每日10次制作+专属卡框</div><div class="shop-price">¥25/月</div><button class="buy-btn" onclick="msg('功能即将上线')">立即购买</button></div>
+                <div class="shop-item"><div class="shop-icon">🎫</div><div class="shop-name">战令</div><div class="shop-desc">4周专属奖励，50级</div><div class="shop-price">¥45</div><button class="buy-btn" onclick="msg('功能即将上线')">立即购买</button></div>
+                <div class="shop-item"><div class="shop-icon">🎰</div><div class="shop-name">10连召唤</div><div class="shop-desc">保底SR+，限时优惠</div><div class="shop-price">¥68</div><button class="buy-btn" onclick="msg('功能即将上线')">立即购买</button></div>
+                <div class="shop-item"><div class="shop-icon">⚡</div><div class="shop-name">体力礼包</div><div class="shop-desc">立即恢复满体力</div><div class="shop-price">¥12</div><button class="buy-btn" onclick="msg('功能即将上线')">立即购买</button></div>
+            </div>
+        </div>
+        <div id="story" class="screen">
+            <h2>📖 故事模式</h2>
+            <div class="chapters">
+                <div class="ch-card" onclick="msg('开始第一章：卡灵觉醒')">
+                    <div class="ch-head"><div class="ch-num">第一章</div><div class="ch-title">卡灵觉醒</div></div>
+                    <div class="ch-body"><div class="ch-desc">在古老的华夏大地，卡牌中的灵体开始觉醒...</div><div class="ch-progress"><div class="ch-fill" style="width:100%;"></div></div><div class="ch-status">已完成 ✅</div></div>
+                </div>
+                <div class="ch-card" onclick="msg('开始第二章：赤壁之战')">
+                    <div class="ch-head"><div class="ch-num">第二章</div><div class="ch-title">赤壁之战</div></div>
+                    <div class="ch-body"><div class="ch-desc">东风吹起，火烧连营...</div><div class="ch-progress"><div class="ch-fill" style="width:60%;"></div></div><div class="ch-status">进行中 6/10</div></div>
+                </div>
+                <div class="ch-card" onclick="msg('开始第三章：三国鼎立')">
+                    <div class="ch-head"><div class="ch-num">第三章</div><div class="ch-title">三国鼎立</div></div>
+                    <div class="ch-body"><div class="ch-desc">魏蜀吴三分天下...</div><div class="ch-progress"><div class="ch-fill" style="width:20%;"></div></div><div class="ch-status">进行中 2/10</div></div>
+                </div>
+                <div class="ch-card locked">
+                    <div class="ch-head"><div class="ch-num">第四章</div><div class="ch-title">未解锁</div></div>
+                    <div class="ch-body"><div class="ch-desc">完成第三章后解锁</div><div class="ch-progress"><div class="ch-fill" style="width:0%;"></div></div><div class="ch-status">🔒 锁定</div></div>
+                </div>
+            </div>
+        </div>
+        <div id="ach" class="screen">
+            <h2>🏆 成就系统</h2>
+            <div class="ach-g">
+                <div class="ach-card unlocked"><div class="ach-icon">⚔️</div><div class="ach-info"><div class="ach-name">首战告捷</div><div class="ach-desc">赢得第一场对战</div><div class="ach-reward">+100 金币</div></div><div class="ach-check">✅</div></div>
+                <div class="ach-card unlocked"><div class="ach-icon">🎴</div><div class="ach-info"><div class="ach-name">集卡者</div><div class="ach-desc">收集50张不同卡牌</div><div class="ach-reward">+500 金币</div></div><div class="ach-check">✅</div></div>
+                <div class="ach-card unlocked"><div class="ach-icon">🔥</div><div class="ach-info"><div class="ach-name">元素大师</div><div class="ach-desc">使用全部7种元素</div><div class="ach-reward">+200 金币</div></div><div class="ach-check">✅</div></div>
+                <div class="ach-card"><div class="ach-icon">🏆</div><div class="ach-info"><div class="ach-name">天梯新星</div><div class="ach-desc">达到白银段位</div><div class="ach-reward">+1000 金币 + SR卡</div></div><div class="ach-check">🔒</div></div>
+                <div class="ach-card"><div class="ach-icon">💫</div><div class="ach-info"><div class="ach-name">全力一击</div><div class="ach-desc">使用全力一击获胜</div><div class="ach-reward">+300 金币</div></div><div class="ach-check">🔒</div></div>
+                <div class="ach-card"><div class="ach-icon">📖</div><div class="ach-info"><div class="ach-name">故事探索</div><div class="ach-desc">完成全部6章节</div><div class="

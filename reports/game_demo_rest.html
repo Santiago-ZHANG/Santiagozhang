@@ -1,0 +1,176 @@
+<div class="hud-lbl">⚡ POWER LVL</div>
+<div class="hud-pwr">∞</div>
+<div class="hud-prog" id="scan-prog">87%</div>
+<div class="hud-slabel">SCANNING...</div>
+</div>
+<div class="scanner-bot">
+<div class="scanner-btn-row">
+<div class="sbtn p" onclick="runScan()">📷 拍照识别</div>
+<div class="sbtn s">🖼️ 相册选择</div>
+</div>
+</div>
+</div>
+
+<!-- CARD DETAIL -->
+<div id="screen-card" class="screen card-screen">
+<div class="cdetail">
+<div class="chdr">
+<div class="cart">👑</div>
+<div class="cinf">
+<h2>刘备 · 汉昭烈帝</h2>
+<div class="r">⭐⭐⭐⭐ UR · 典藏限定</div>
+<div class="t">🃏 单位灵影 · 蜀国</div>
+</div>
+</div>
+<div class="cstats">
+<div class="sbox at"><div class="sv">22</div><div class="sl">⚔️ 攻击</div></div>
+<div class="sbox hp"><div class="sv">60</div><div class="sl">❤️ 生命</div></div>
+<div class="sbox df"><div class="sv">15</div><div class="sl">🛡️ 防御</div></div>
+</div>
+<div class="cstats" style="padding-top:0">
+<div class="sbox spd"><div class="sv">18</div><div class="sl">⚡ 速度</div></div>
+<div class="sbox"><div class="sv" style="color:#ffd700">8</div><div class="sl">💠 费用</div></div>
+<div class="sbox"><div class="sv" style="color:#a855f7">5</div><div class="sl">💥 效果</div></div>
+</div>
+<div class="ktags">
+<div class="ktitle">技能词条</div>
+<div class="kwrap">
+<span class="ktag">桃园之誓</span><span class="ktag">号令全军</span><span class="ktag">仁德</span><span class="ktag">boss杀手</span>
+</div>
+</div>
+<div class="cgrade">
+<div class="gbadge">SSS</div>
+<div class="gdesc">超越 98% 同费用卡牌 · 顶级强度</div>
+</div>
+</div>
+</div>
+
+<!-- STORY -->
+<div id="screen-story" class="screen story-screen">
+<div class="sbg"></div>
+<div class="schapter">第一章 · 桃园结义</div>
+<div class="scontent">
+<div class="sdialog">
+<div class="savatar">👤</div>
+<div class="sspk">刘备</div>
+<div class="stext">今日黄道吉日，我与二位相遇，实乃天意。<span class="tcursor"></span></div>
+<div class="schoices">
+<button class="cbtn" onclick="this.style.background='rgba(108,99,255,.4)'">🙏 愿意！我等当同心协力，匡扶汉室！</button>
+<button class="cbtn" onclick="this.style.background='rgba(108,99,255,.4)'">🤝 愿意！但求兄弟情义，不问江山。</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SHOP -->
+<div id="screen-shop" class="screen shop-screen">
+<div class="shop-h">
+<h2>🏪 商店</h2>
+<p>制作次数 · 月卡 · 战令</p>
+</div>
+<div class="pgrid">
+<div class="pcard">
+<div class="pico">📦</div>
+<div class="pname">小包</div>
+<div class="pdesc">20次制作次数</div>
+<div class="pprice">¥6</div>
+<div class="pbenefit">零氪玩家首选</div>
+</div>
+<div class="pcard">
+<div class="pico">🎁</div>
+<div class="pname">中包</div>
+<div class="pdesc">120次 + 稀有卡框</div>
+<div class="pprice">¥30</div>
+<div class="pbenefit">性价比最高</div>
+</div>
+<div class="pcard ft">
+<div class="pico">👑</div>
+<div class="pname">月卡</div>
+<div class="pdesc">每日10次 + 专属卡框</div>
+<div class="pprice">¥25/月</div>
+<div class="pbenefit">每天不到1元</div>
+</div>
+<div class="pcard">
+<div class="pico">⚔️</div>
+<div class="pname">战令</div>
+<div class="pdesc">4周专属奖励 · 50级</div>
+<div class="pprice">¥45</div>
+<div class="pbenefit">限定SSR等你拿</div>
+</div>
+<div class="pcard">
+<div class="pico">🎯</div>
+<div class="pname">大包</div>
+<div class="pdesc">300次 + 技能槽解锁</div>
+<div class="pprice">¥68</div>
+<div class="pbenefit">重度玩家首选</div>
+</div>
+</div>
+</div>
+
+<!-- SUMMON OVERLAY -->
+<div class="summon-overlay" id="summon-overlay">
+<div class="burst" style="width:10px;height:10px;top:50%;left:50%;"></div>
+<div class="ring" style="top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+<div class="ctext">
+<div class="em">✨</div>
+<div class="lb">SSR 召唤成功！</div>
+</div>
+<div id="particles-container"></div>
+</div>
+
+<script>
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.querySelector(`.nav-btn[onclick="showScreen('${name}')"]`).classList.add('active');
+}
+
+function triggerAttack(){
+  const container=document.getElementById('beam-container');
+  if(!container) return;
+  // Create attack beam
+  const beam=document.createElement('div');
+  beam.style.cssText='position:absolute;height:3px;background:linear-gradient(90deg,transparent,#ff6b35,#ffd700);border-radius:2px;animation:beam-fire 0.4s ease-out forwards;top:220px;left:100px;width:180px;';
+  container.appendChild(beam);
+  // Create damage number
+  const dmg=document.createElement('div');
+  dmg.style.cssText='position:absolute;font-weight:900;font-size:1.8em;color:#ff4444;text-shadow:0 0 15px rgba(255,0,0,.9),2px 2px 0 #000;animation:dmg-pop .8s ease-out forwards;top:190px;left:280px;z-index:30;';
+  dmg.textContent='-27!';
+  container.appendChild(dmg);
+  setTimeout(()=>{beam.remove();dmg.remove();},1200);
+}
+
+function runScan(){
+  const prog=document.getElementById('scan-prog');
+  if(!prog) return;
+  let p=parseInt(prog.textContent)||0;
+  const iv=setInterval(()=>{
+    p+=5;
+    prog.textContent=p+'%';
+    if(p>=100){clearInterval(iv);prog.textContent='✓ 识别完成';prog.style.color='#4ade80';}
+  },60);
+}
+
+function triggerSummon(){
+  const overlay=document.getElementById('summon-overlay');
+  const pcon=document.getElementById('particles-container');
+  if(!overlay||!pcon) return;
+  // Generate 16 particles
+  for(let i=0;i<16;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const a=(i/16)*Math.PI*2;
+    const d=120+Math.random()*80;
+    p.style.cssText=`left:calc(50% + ${Math.cos(a)*d}px);top:calc(50% + ${Math.sin(a)*d}px);--tx:${-Math.cos(a)*d}px;--ty:${-Math.sin(a)*d}px;animation-delay:${Math.random()*.4}s;`;
+    pcon.appendChild(p);
+  }
+  overlay.classList.add('show');
+  setTimeout(()=>{overlay.classList.remove('show');pcon.innerHTML='';},1800);
+}
+
+// Auto summon demo after 2s
+setTimeout(triggerSummon,2000);
+</script>
+</body>
+</html>

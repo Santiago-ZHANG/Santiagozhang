@@ -1,0 +1,45 @@
+workflows:
+  android-workflow:
+    name: Android Build
+    max_build_duration: 120
+    environment:
+      flutter: stable
+      xcode: latest
+      android: latest
+    artifacts:
+      - build/app/outputs/flutter-apk/*.apk
+    scripts:
+      - name: Get dependencies
+        script: |
+          flutter pub get
+      - name: Build debug APK
+        script: |
+          flutter build apk --debug
+    publishing:
+      email:
+        recipients:
+          - YOUR_EMAIL@example.com
+        notify:
+          on_build_start: true
+          on_build_success: true
+          on_build_failure: true
+
+  ios-workflow:
+    name: iOS Build
+    max_build_duration: 180
+    environment:
+      flutter: stable
+      xcode: latest
+    artifacts:
+      - build/ios/iphoneos/*.ipa
+    scripts:
+      - name: Get dependencies
+        script: |
+          flutter pub get
+      - name: Build iOS (requires Xcode)
+        script: |
+          flutter build ios --release --no-codesign
+    publishing:
+      email:
+        recipients:
+          - YOUR_EMAIL@example.com

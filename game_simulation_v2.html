@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡灵战境 - 游戏模拟 v2.1</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#07070F;font-family:"Microsoft YaHei",sans-serif;color:#E0E0E0;height:100vh;overflow:hidden}
+#navbar{background:rgba(7,7,15,0.98);padding:8px 15px;display:flex;justify-content:space-between;align-items:center;position:fixed;top:0;left:0;right:0;z-index:100}
+#logo{font-size:16px;font-weight:900;background:linear-gradient(135deg,#6C63FF,#00D9FF);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.nav{display:flex;gap:4px;flex-wrap:wrap}
+.nav button{padding:5px 8px;border-radius:12px;background:rgba(108,99,255,0.1);border:1px solid rgba(108,99,255,0.3);color:#E0E0E0;font-size:9px;cursor:pointer}
+.nav button:hover,.nav button.active{background:linear-gradient(135deg,#6C63FF,#9C27B0)}
+#main{margin-top:42px;padding:8px;height:calc(100vh - 42px);overflow-y:auto}
+.page{display:none}
+.page.on{display:block}
+h1{font-size:16px;color:#fff;margin-bottom:6px}
+.sub{font-size:10px;color:rgba(255,255,255,0.5);margin-bottom:8px}
+.panel{background:rgba(13,13,28,0.8);border-radius:6px;padding:8px;margin-bottom:8px}
+.row{display:flex;justify-content:space-between;font-size:10px;margin-bottom:3px}
+.lbl{color:rgba(255,255,255,0.5)}
+.val{color:#fff;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(80px,1fr));gap:6px;margin-bottom:8px}
+.card{background:rgba(255,255,255,0.05);border-radius:5px;padding:5px;text-align:center;cursor:pointer;border:1px solid rgba(255,255,255,0.1);transition:all 0.2s}
+.card:hover{transform:translateY(-2px);box-shadow:0 3px 8px rgba(108,99,255,0.3);border-color:#6C63FF}
+.img{width:42px;height:56px;margin:0 auto 3px;border-radius:3px;background:linear-gradient(135deg,#6C63FF,#9C27B0);display:flex;align-items:center;justify-content:center;font-size:16px}
+.name{font-size:7px;font-weight:600;color:#fff}
+.rar{font-size:6px;color:rgba(255,255,255,0.5);text-transform:uppercase}
+.r-r{border-color:#4CAF50}
+.r-sr{border-color:#2196F3}
+.r-ssr{border-color:#9C27B0}
+.r-ur{border-color:#FF9800;box-shadow:0 0 8px rgba(255,152,0,0.4)}
+.btn{padding:5px 10px;border-radius:12px;border:none;font-size:9px;font-weight:600;cursor:pointer;margin-right:4px}
+.bp{background:linear-gradient(135deg,#6C63FF,#9C27B0);color:#fff}
+.bs{background:rgba(255,255,255,0.1);color:#E0E0E0;border:1px solid rgba(255,255,255,0.2)}
+.bw{background:linear-gradient(135deg,#FF9800,#FF5722);color:#fff}
+.bd{background:linear-gradient(135deg,#f87171,#ef4444);color:#fff}
+.shop-s{margin-bottom:10px}
+.shop-t{font-size:10px;font-weight:700;color:#fff;margin-bottom:5px;border-bottom:1px solid rgba(255,255,255,0.1);padding-bottom:3px}
+.shop-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:5px}
+.shop-i{background:rgba(13,13,28,0.8);border-radius:5px;padding:6px;border:1px solid rgba(255,255,255,0.05)}
+.shop-n{font-size:9px;font-weight:600;color:#fff;margin-bottom:1px}
+.shop-p{font-size:10px;font-weight:bold;color:#FFD700;margin-bottom:1px}
+.shop-d{font-size:7px;color:rgba(255,255,255,0.5);margin-bottom:4px}
+.chapter{display:flex;justify-content:space-between;align-items:center;background:rgba(13,13,28,0.8);border-radius:5px;padding:6px;margin-bottom:4px;cursor:pointer;border:1px solid rgba(255,255,255,0.05)}
+.chapter:hover{border-color:#6C63FF}
+.chapter.c{border-left:2px solid #4CAF50}
+.chapter.l{opacity:0.5;cursor:not-allowed}
+.ct{font-size:9px;font-weight:600;color:#fff;margin-bottom:1px}
+.cd{font-size:7px;color:rgba(255,255,255,0.5)}
+.cs{font-size:6px;padding:2px 4px;border-radius:4px;font-weight:600}
+.cs.d{background:rgba(76,175,80,0.2);color:#4CAF50}
+.cs.a{background:rgba(108,99,255,0.2);color:#6C63FF}
+.cs.l{background:rgba(255,255,255,0.1);color:rgba(255,255,255,0.3)}
+.ach{display:flex;gap:6px;background:rgba(13,13,28,0.8);border-radius:5px;padding:6px;border:1px solid rgba(255,255,255,0.05)}
+.ach.u{border-color:#FFD700}
+.ai{width:24px;height:24px;border-radius:50%;background:rgba(108,99,255,0.2);display:flex;align-items:center;justify-content:center;font-size:12px}
+.ach.u .ai{background:linear-gradient(135deg,#FFD700,#FF9800)}
+.ach-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:5px}
+.at{font-size:8px;font-weight:600;color:#fff;margin-bottom:1px}
+.ad{font-size:6px;color:rgba(255,255,255,0.5);margin-bottom:1px}
+.ap{font-size:6px;color:#6C63FF;font-weight:600}
+.bhdr{display:flex;justify-content:space-between;align-items:center;background:rgba(13,13,28,0.9);border-radius:6px;padding:6px 10px;margin-bottom:6px}
+.av{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px}
+.apg{background:linear-gradient(135deg,#6C63FF,#9C27B0)}
+.ae{background:linear-gradient(135deg,#f87171,#ef4444)}
+.n{font-size:9px;font-weight:600;color:#fff}
+.hb{width:55px;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;overflow:hidden;margin-top:2px}
+.bl{height:100%;background:linear-gradient(90deg,#4CAF50,#8BC34A);transition:width 0.3s}
+.bl.l{background:linear-gradient(90deg,#f87171,#ef4444)}
+.mc{display:flex;gap:2px;margin-top:2px}
+.cr{width:8px;height:8px;border-radius:2px;background:linear-gradient(135deg,#6C63FF,#00D9FF)}
+.cr.e{background:rgba(108,99,255,0.2)}
+.fp{display:none;align-items:center;gap:2px;padding:2px 6px;border-radius:6px;background:rgba(255,152,0,0.3);border:1px solid #FF9800}
+.fp.on{display:flex}
+.fp span{font-size:7px;font-weight:700;color:#FF9800}
+.bf{flex:1;background:linear-gradient(180deg,rgba(7,7,15,0.9),rgba(20,20,40,0.9));border-radius:6px;border:1px solid rgba(255,255,255,0.1);margin-bottom:6px;min-height:120px;display:flex;flex-direction:column;position:relative}
+.ti{text-align:center;padding:3px;background:rgba(108,99,255,0.2);font-size:9px;font-weight:600;color:#6C63FF}
+.ti.p{background:rgba(108,99,255,0.3);color:#00D9FF}
+.ti.e{background:rgba(248,113,113,0.2);color:#f87171}
+.lanes{flex:1;display:flex;flex-direction:column;padding:4px;gap:3px}
+.lane{display:flex;align-items:center;gap:4px;flex:1}
+.ll{width:10px;font-size:6px;color:rgba(255,255,255,0.3);text-align:center}
+.lc{flex:1;display:flex;gap:2px;justify-content:center;align-items:center;min-height:35px;background:rgba(255,255,255,0.02);border-radius:3px;border:1px dashed rgba(255,255,255,0.1)}
+.bc{width:28px;height:38px;border-radius:2px;background:linear-gradient(135deg,#6C63FF,#9C27B0);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:6px;cursor:pointer;border:1px solid rgba(255,255,255,0.2);position:relative}
+.bc:hover{transform:scale(1.1)}
+.bc .at{position:absolute;top:1px;left:1px;font-size:5px;color:#FF5722;font-weight:bold}
+.bc .hp{position:absolute;bottom:1px;right:1px;font-size:5px;color:#4CAF50;font-weight:bold}
+.dn{position:absolute;font-size:10px;font-weight:bold;animation:df 1s ease-out forwards;z-index:20;left:50%;top:50%;transform:translate(-50%,-50%)}
+.dn.c{color:#FF5722;font-size:13px}
+.dn.e{color:#FFD700}
+@keyframes df{0%{opacity:1;transform:translate(-50%,-50%) scale(1)}50%{opacity:1;transform:translate(-50%,calc(-50% - 8px)) scale(1.2)}100%{opacity:0;transform:translate(-50%,calc(-50% - 15px)) scale(0.8)}}
+.sa{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(0,0,0,0.8);z-index:50}
+.sa.h{display:none}
+.so{width:40px;height:40px;border-radius:50%;background:radial-gradient(circle,#9C27B0,#6C63FF);animation:sr 1.2s ease-in-out;box-shadow:0 0 12px rgba(156,39,176,0.8)}
+.sa.u .so{background:radial-gradient(circle,#FF9800,#FF5722);animation-duration:1.6s}
+@keyframes sr{0%{transform:scale(0) rotate(0deg);opacity:0}30%{transform:scale(1.2) rotate(180deg);opacity:1}60%{transform:scale(1) rotate(360deg)}80%{transform:scale(1.5)}100%{transform:scale(0);opacity:0}}
+.hc{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;padding:4px;background:rgba(7,7,15,0.8);border-radius:5px;margin-bottom:6px}
+.hc .c{width:32px;height:44px;border-radius:2px;background:linear-gradient(135deg,#6C63FF,#9C27B0);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:6px;cursor:grab;border:1px solid rgba(255,255,255,0.2);position:relative}
+.hc .c:hover{transform:translateY(-3px)}
+.hc .c .co{position:absolute;top:1px;left:1px;width:7px;height:7px;border-radius:50%;background:#00D9FF;font-size:5px;display:flex;align-items:center;justify-content:center}
+.bcs{display:flex;justify-content:center;gap:4px;flex-wrap:wrap;background:rgba(13,13,28,0.9);border-radius:5px;padding:5px}
+.bcs button{min-width:48px;font-size:8px;padding:4px 6px}
+.lsel{display:flex;gap:3px;justify-content:center;margin-bottom:4px}
+.lsel button{min-width:40px;font-size:7px;padding:3px 5px;border-radius:8px;border:1px solid rgba(108,99,255,0.3);background:rgba(108,99,255,0.1);color:#E0E0E0;cursor:pointer}
+.lsel button.sel{background:linear-gradient(135deg,#6C63FF,#9C27B0);border-color:#6C63FF}
+.ntf{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);background:rgba(13,13,28,0.98);border:2px solid #6C63FF;border-radius:12px;padding:16px 24px;text-align:center;z-index:200;min-width:200px;display:none}
+.ntf.on{display:block}
+.ntf h3{color:#ffd700;font-size:14px;margin-bottom:6px}
+.ntf p{color:#ccc;font-size:10px;margin-bottom:8px}
+</style>
+</head>
+<body>
+<nav id="navbar"><div id="logo">🎴卡灵战境 Kaling Battle</div>
+<div class="nav"><button class="active" onclick="sp('home')">🏠</button><button onclick="sp('battle')">⚔️</button><button onclick="sp('collection')">📚</button><button onclick="sp('deck')">📋</button><button onclick="sp('shop')">🛒</button><button onclick="sp('story')">📖</button><button onclick="sp('achievements')">🏆</button></div></nav>
+<div id="main">
+<div id="home" class="page on">
+<h1>⚔️ 卡灵战境 Kaling Battle</h1><p class="sub">AI+AR 集换式卡牌对战手游</p>
+<div class="panel">
+<div class="row"><span class="lbl">💰 金币</span><span class="val">12,580</span></div>
+<div class="row"><span class="lbl">💎 钻石</span><span class="val">280</span></div>
+<div class="row"><span class="lbl">📚 卡牌</span><span class="val">96/200</span></div>
+<div class="row"><span class="lbl">⚔️ 战斗</span><span class="val">128场</span></div>
+<div class="row"><span class="lbl">📊 胜率</span><span class="val" style="color:#4CAF50">67.2%</span></div>
+<div class="row"><span class="lbl">🔥 连胜</span><span class="val" style="color:#FF9800">3场</span></div>
+</div>
+<div class="grid">
+<div class="card" onclick="sp('battle')"><div class="img">⚔️</div><div class="name">竞技场</div><div class="rar">PVP</div></div>
+<div class="card" onclick="sp('story')"><div class="img">📖</div><div class="name">故事模式</div><div class="rar">PVE</div></div>
+<div class="card" onclick="sp('shop')"><div class="img">🛒</div><div class="name">卡牌商店</div><div class="rar">SHOP</div></div>
+<div class="card" onclick="sp('collection')"><div class="img">📚</div><div class="name">卡牌收藏</div><div class="rar">COL</div></div>
+<div class="card r-ssr" onclick="sp('deck')"><div class="img" style="background:linear-gradient(135deg,#9C27B0,#FFD700)">🐉</div><div class="name">我的卡组</div><div class="rar">DECK</div></div>
+<div class="card" onclick="sp('achievements')"><div class="img">🏆</div><div class="name">成就中心</div><div class="rar">ACH</div></div>
+</div>
+<button class="btn bp" onclick="sp('battle')">⚔️ 开始战斗</button>
+<button class="btn bs" onclick="sp('deck')">📋 管理卡组</button>
+</div>
+<div id="battle" class="page">
+<h1>⚔️ 战斗</h1><p class="sub">选择战斗模式</p>
+<div id="bms">
+<div class="grid">
+<div class="card r-ssr" onclick="sb('pvp')"><div class="img">🏆</div><div class="name">PVP竞技场</div><div class="rar">实时对战</div></div>
+<div class="card" onclick="sb('pve')"><div class="img">🤖</div><div class="name">PVE挑战</div><div class="rar">人机对战</div></div>
+<div class="card" onclick="sb('story')"><div class="img">📖</div><div class="name">故事战斗</div><div class="rar">剧情关卡</div></div>
+</div>
+<p class="sub">💡 选择模式后，系统将随机生成手牌进行战斗模拟</p>
+</div>
+<div id="bi" style="display:none">
+<div class="bhdr">
+<div style="display:flex;align-items:center;gap:6px"><div class="av apg">🎴</div><div><div class="n">玩家</div><div class="hb"><div class="bl" id="phb" style="width:100%"></div></div><div class="mc" id="pmc"></div></div></div>
+<div class="fp" id="fpi"><span>⚡</span><span>全力</span></div>
+<div style="display:flex;align-items:center;gap:6px"><div><div class="n">敌方</div><div class="hb"><div class="bl" id="ehb" style="width:100%"></div></div></div><div class="av ae">👹</div></div>
+</div>
+<div class="ti p" id="ti">第1回合 · 部署阶段</div>
+<div class="bf"><div class="lanes"><div class="lane"><div class="ll">左</div><div class="lc" id="l0"></div></div><div class="lane"><div class="ll">中</div><div class="lc" id="l1"></div></div><div class="lane"><div class="ll">右</div><div class="lc" id="l2"></div></div></div><div class="sa h" id="sa"><div class="so" id="so"></div></div></div>
+<div class="lsel" id="lsel"><button class="sel" onclick="sl(0)">左</button><button onclick="sl(1)">中</button><button onclick="sl(2)">右</button></div>
+<div class="hc" id="hc"></div>
+<div class="bcs"><button class="btn bp" id="bd" onclick="dp()" disabled>📤 部署</button><button class="btn bw" id="bf" onclick="afp()" disabled>⚡ 全力</button><button class="btn bp" id="ba" onclick="ap()" disabled>⚔️ 攻击</button><button class="btn bs" onclick="et()">⏭️ 结束</button><button class="btn bd" onclick="eb()">🚪 撤退</button></div>
+</div>
+</div>
+<div id="collection" class="page">
+<h1>📚 卡牌收藏</h1><p class="sub">管理你的卡牌收藏 (96张)</p>
+<div style="margin-bottom:6px"><button class="btn bp" onclick="fc('all')">全部</button><button class="btn bs" onclick="fc('r')">R</button><button class="btn bs" onclick="fc('sr')">SR</button><button class="btn bs" onclick="fc('ssr')">SSR</button><button class="btn bs" onclick="fc('ur')">UR</button></div>
+<div class="grid" id="cc"></div>
+</div>
+<div id="deck" class="page">
+<h1>📋 卡组管理</h1><p class="sub">构建和管理战斗卡组</p>
+<div class="panel">
+<div class="row"><span class="lbl">卡组名</span><span class="val">🔥 炎龙突击</span></div>
+<div class="row"><span class="lbl">卡牌数</span><span class="val">12/12</span></div>
+<div class="row"><span class="lbl">均费</span><span class="val">3.2</span></div>
+<div class="row"><span class="lbl">胜率</span><span class="val" style="color:#4CAF50">72%</span></div>
+</div>
+<div style="margin-bottom:6px"><button class="btn bp">➕ 新卡组</button><button class="btn bs">📥 导入</button><button class="btn bs">📤 导出</button></div>
+<div class="grid" id="dc"></div>
+</div>
+<div id="shop" class="page">
+<h1>🛒 卡牌商店</h1><p class="sub">购买卡牌包和特殊物品</p>
+<div class="shop-s"><div class="shop-t">📦 卡牌包</div><div class="shop-g"><div class="shop-i"><div class="shop-n">🌱 新手包</div><div class="shop-p">💰 100</div><div class="shop-d">5卡+1R保底</div><button class="btn bp" onclick="buy('novice')">购买</button></div><div class="shop-i"><div class="shop-n">⭐ 高级包</div><div class="shop-p">💰 500</div><div class="shop-d">5卡+1SR保底</div><button class="btn bp" onclick="buy('adv')">购买</button></div><div class="shop-i"><div class="shop-n">💎 传奇包</div><div class="shop-p">💎 100</div><div class="shop-d">5卡+1SSR</div><button class="btn bp" onclick="buy('legend')">购买</button></div><div class="shop-i" style="border-color:#FF9800"><div class="shop-n">👑 UR包</div><div class="shop-p">💎 300</div><div class="shop-d">5卡保1UR</div><button class="btn bw" onclick="buy('ur')">购买</button></div></div></div>
+<div class="shop-s"><div class="shop-t">🎁 月卡 & 战令</div><div class="shop-g"><div class="shop-i"><div class="shop-n">🌟 月卡</div><div class="shop-p">💎 25/月</div><div class="shop-d">每日10次+专属卡框</div><button class="btn bp">购买</button></div><div class="shop-i" style="border-color:#FF9800"><div class="shop-n">🏆 战令</div><div class="shop-p">💎 45/期</div><div class="shop-d">4周50级+限定SSR</div><button class="btn bw">购买</button></div></div></div>
+</div>
+<div id="story" class="page">
+<h1>📖 故事模式</h1><p class="sub">探索卡灵战境的世界观和剧情</p>
+<div class="chapter c" onclick="alert('开始第一章：桃园觉醒！')"><div><div class="ct">第一章：桃园觉醒</div><div class="cd">刘备、关羽、张飞桃园结义，共赴国难</div></div><span class="cs d">已完成</span></div>
+<div class="chapter c" onclick="alert('开始第二章：智取黄巾！')"><div><div class="ct">第二章：智取黄巾</div><div class="cd">参与黄巾起义，积累战斗经验</div></div><span class="cs d">已完成</span></div>
+<div class="chapter" onclick="alert('开始第三章：赤壁之战！')"><div><div class="ct">第三章：赤壁之战</div><div class="cd">孙刘联军，火烧曹营</div></div><span class="cs a">进行中</span></div>
+<div class="chapter l"><div><div class="ct">第四章：黑暗降临</div><div class="cd">黑暗势力崛起</div></div><span class="cs l">未解锁</span></div>
+<div class="chapter l"><div><div class="ct">第五章：梁山聚义</div><div class="cd">108好汉聚义</div></div><span class="cs l">未解锁</span></div>
+<div class="chapter l"><div><div class="ct">第六章：最终决战</div><div class="cd">三界命运</div></div><span class="cs l">未解锁</span></div>
+</div>
+<div id="achievements" class="page">
+<h1>🏆 成就系统</h1><p class="sub">完成挑战获得丰厚奖励</p>
+<div class="ach-g">
+<div class="ach u"><div class="ai">🏆</div><div><div class="at">初出茅庐</div><div class="ad">完成第一场战斗</div><div class="ap" style="color:#4CAF50">✅ 已完成</div></div></div>
+<div class="ach"><div class="ai">⚔️</div><div><div class="at">战斗大师</div><div class="ad">赢得100场战斗</div><div class="ap">48/100</div></div></div>
+<div class="ach"><div class="ai">📚</div><div><div class="at">收藏家</div><div class="ad">收集100张卡牌</div><div class="ap">96/100</div></div></div>
+<div class="ach"><div class="ai">🌟</div><div><div class="at">稀有猎人</div><div class="ad">获得20张超稀有</div><div class="ap">12/20</div></div></div>
+<div class="ach u"><div class="ai">⚡</div><div><div class="at">全力一击</div><div class="ad">使用全力一击获胜</div><div class="ap" style="color:#4CAF50">✅ 已完成</div></div></div>
+<div class="ach"><div class="ai">🐉</div><div><div class="at">龙之传人</div><div class="ad">收集10张UR龙族卡</div><div class="ap">3/10</div></div></div>
+<div class="ach"><div class="ai">📖</div><div><div class="at">故事爱好者</div><div class="ad">完成所有章节</div><div class="ap">2/6</div></div></div>
+<div class="ach"><div class="ai">🏅</div><div><div class="at">天梯钻石</div><div class="ad">达到钻石段位</div><div class="ap">未开始</div></div></div>
+<div class="ach"><div class="ai">🔥</div><div><div class="at">连胜达人</div><div class="ad">达成10连胜</div><div class="ap">3/10</div></div></div>
+<div class="ach"><div class="ai">👑</div><div><div class="at">全元素精通</div><div class="ad">使用所有7种元素</div><div class="ap">5/7</div></div></div>
+</div>
+</div>
+</div>
+<div class="ntf" id="ntf"><h3 id="nth">通知</h3><p id="ntp">内容</p><button class="btn bp" onclick="cn()">确定</button></div>
+<script>
+const ec={fire:'#FF6B35',water:'#4A90D9',wood:'#7CB342',thunder:'#9C27B0',light:'#FFD700',dark:'#6A1B9A',earth:'#8D6E63'};
+const db=[{n:'焰龙·赤帝',r:'ur',e:'fire',c:7,a:9,h:8,i:'🐉'},{n:'水龙·渊皇',r:'ssr',e:'water',c:6,a:7,h:7,i:'🌊'},{n:'雷狼·裂空',r:'sr',e:'thunder',c:5,a:6,h:5,i:'⚡'},{n:'妖狐·九尾',r:'sr',e:'dark',c:5,a:5,h:6,i:'🦊'},{n:'霜凤·冰羽',r:'sr',e:'water',c:4,a:4,h:5,i:'❄️'},{n:'风刃·幻影',r:'r',e:'thunder',c:3,a:3,h:3,i:'💨'},{n:'竹隐·禅师',r:'r',e:'wood',c:3,a:3,h:4,i:'🎋'},{n:'岩卫·镇山',r:'r',e:'earth',c:4,a:2,h:7,i:'🪨'},{n:'幽冥咒师',r:'r',e:'dark',c:3,a:4,h:3,i:'💀'},{n:'神圣骑士',r:'sr',e:'light',c:5,a:5,h:6,i:'⚔️'},{n:'炎龙术士',r:'r',e:'fire',c:4,a:4,h:4,i:'🔥'},{n:'木灵古树',r:'sr',e:'wood',c:6,a:3,h:10,i:'🌳'}];
+const g={php:30,phpm:30,ehp:30,ehpm:30,mn:1,mm:10,tn:1,ph:'deploy',fpa:true,fpc:false,sel:0,pf:[[],[],[]],ef:[[],[]],hd:[],sc:null,st:false};
+function sp(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('on'));document.getElementById(id).classList.add('on');document.querySelectorAll('nav button').forEach(b=>b.classList.remove('active'));event&&event.target&&event.target.classList.add('active');if(id==='collection')lc();if(id==='deck')ld()}
+function lc(){const c=document.getElementById('cc');c.innerHTML='';db.forEach(x=>{const e=document.createElement('div');e.className='card r-'+x.r;e.innerHTML='<div class="img" style="background:linear-gradient(135deg,'+ec[x.e]+',#9C27B0)">'+x.i+'</div><div class="name">'+x.n+'</div><div class="rar">'+x.r.toUpperCase()+'</div>';c.appendChild(e)})}
+function fc(r){const c=document.getElementById('cc');c.innerHTML='';const f=r==='all'?db:db.filter(x=>x.r===r);f.forEach(x=>{const e=document.createElement('div');e.className='card r-'+x.r;e.innerHTML='<div class="img" style="background:linear-gradient(135deg,'+ec[x.e]+',#9C27B0)">'+x.i+'</div><div class="name">'+x.n+'</div><div class="rar">'+x.r.toUpperCase()+'</div>';c.appendChild(e)})}
+function ld(){const c=document.getElementById('dc');c.innerHTML='';db.slice(0,12).forEach(x=>{const e=document.createElement('div');e.className='card r-'+x.r;e.innerHTML='<div class="img" style="background:linear-gradient(135deg,'+ec[x.e]+',#9C27B0)">'+x.i+'</div><div class="name">'+x.n+'</div><div class="rar">'+x.r.toUpperCase()+'</div>';c.appendChild(e)})}function sb(m){document.getElementById('bms').style.display='none';document.getElementById('bi').style.display='block';Object.assign(g,{php:30,ehp:30,mn:1,tn:1,ph:'deploy',fpa:true,fpc:false,pf:[[],[],[]],ef:[[],[]],hd:[],sc:null,st:true});g.hd=gh();ui();uti();rh();rf();ufpi()}function gh(){const h=[];const a=[...db];for(let i=0;i<4;i++){const j=Math.floor(Math.random()*a.length);h.push({...a[j],id:Date.now()+i})}return h}function ui(){const pp=(g.php/g.phpm)*100,ep=(g.ehp/g.ehpm)*100;document.getElementById('phb').style.width=pp+'%';document.getElementById('ehb').style.width=ep+'%';document.getElementById('phb').className='bl'+(pp<30?' l':'');document.getElementById('ehb').className='bl'+(ep<30?' l':'');const mc=document.getElementById('pmc');mc.innerHTML='';for(let i=0;i<g.mm;i++){const c=document.createElement('div');c.className='cr'+(i>=g.mn?' e':'');mc.appendChild(c)}document.getElementById('bf').disabled=!g.fpa||g.mn<g.mm||g.ph!=='deploy';document.getElementById('bd').disabled=g.ph!=='deploy';document.getElementById('ba').disabled=g.ph!=='attack'}function uti(){const t=document.getElementById('ti');t.textContent='第'+g.tn+'回合·'+(g.ph==='deploy'?'部署':'攻击');t.className='ti '+(g.ph==='deploy'?'p':'e')}function rh(){const hc=document.getElementById('hc');hc.innerHTML='';g.hd.forEach((x,i)=>{const c=document.createElement('div');c.className='c';c.style.borderColor=ec[x.e];c.innerHTML='<div class="co">'+x.c+'</div><div style="font-size:12px;margin-bottom:1px">'+x.i+'</div><div style="font-size:6px">'+x.n.substring(0,4)+'</div>';c.onclick=()=>schc(i);hc.appendChild(c)})}function schc(i){if(g.ph!=='deploy')return;const x=g.hd[i];if(x.c>g.mn){sdn(document.getElementById('hc'),'费用不足','c');return}g.sc={x,i};document.querySelectorAll('#lsel button').forEach((b,j)=>b.classList.toggle('sel',j===g.sel));sdn(document.getElementById('hc'),x.n+' 已选','e')}function sl(l){g.sel=l;document.querySelectorAll('#lsel button').forEach((b,j)=>b.classList.toggle('sel',j===l));if(g.sc){sdn(document.getElementById('hc'),'路线:'+['左','中','右'][l],'e')}}function rf(){for(let l=0;l<3;l++){const lc=document.getElementById('l'+l);lc.innerHTML='';g.pf[l].forEach(x=>{const c=document.createElement('div');c.className='bc';c.style.background='linear-gradient(135deg,'+ec[x.e]+',#9C27B0)';c.innerHTML='<div class="at">'+x.a+'</div><div class="hp">'+x.h+'</div>';lc.appendChild(c)});const le=document.createElement('div');le.style.cssText='width:28px;height:38px;border-radius:2px;background:rgba(248,113,113,0.2);border:1px dashed rgba(248,113,113,0.5);display:flex;align-items:center;justify-content:center;font-size:16px';le.innerHTML='👹';lc.appendChild(le)}}function sdn(p,t,s){const d=document.createElement('div');d.className='dn '+s;d.textContent=t;d.style.left='50%';d.style.top='50%';d.style.transform='translate(-50%,-50%)';p.appendChild(d);setTimeout(()=>d.remove(),1000)}function dp(){if(!g.sc){sdn(document.getElementById('hc'),'先选卡!','c');return}const x=g.sc.x;if(x.c>g.mn){sdn(document.getElementById('hc'),'费用不足','c');return}g.mn-=x.c;g.hd.splice(g.sc.i,1);g.pf[g.sel].push(x);g.sc=null;rh();ui();sdn(document.getElementById('l'+g.sel),x.n.substring(0,4),'e')}function afp(){if(!g.fpa||g.mn<g.mm)return;g.fpc=true;g.fpa=false;document.getElementById('fpi').classList.add('on');sdn(document.getElementById('bf'),'⚡ 全力! +50%','e')}function ap(){let tot=0;const mul=g.fpc?1.5:1;for(let l=0;l<3;l++){if(g.pf[l].length>0){const at=g.pf[l][0];if(g.ef[l].length>0){g.ef[l][0].h-=Math.floor(at.a*mul);tot+=Math.floor(at.a*mul);sdn(document.getElementById('l'+l),'-'+Math.floor(at.a*mul),'c')}else{g.ehp-=Math.floor(at.a*mul);tot+=Math.floor(at.a*mul);sdn(document.getElementById('l'+l),'-'+Math.floor(at.a*mul),'e')}}}g.pf=g.pf.map(l=>l.filter(c=>c.h>0));g.ef=g.ef.map(l=>l.filter(c=>c.h>0));rf();ui();if(g.ehp<=0){showWin();return}if(g.ehp<0)g.ehp=0;ui()}function showWin(){const sa=document.getElementById('sa');sa.classList.remove('h');setTimeout(()=>{sa.classList.add('h');alert('🎉 胜利! 获得: 💰500 金币, 💎50 钻石');eb()},1500)}function showLose(){alert('💀 战败... 获得: 💰100 金币');eb()}function et(){g.ph='enemy';document.getElementById('ti').textContent='第'+g.tn+'回合·敌方回合';document.getElementById('ti').className='ti e';document.getElementById('bd').disabled=true;document.getElementById('bf').disabled=true;document.getElementById('ba').disabled=true;setTimeout(()=>{for(let l=0;l<3;l++){if(g.ef[l].length>0){const at=g.ef[l][0];if(g.pf[l].length>0){g.pf[l][0].h-=at.a;sdn(document.getElementById('l'+l),'-'+at.a,'c')}else{g.php-=at.a;sdn(document.getElementById('l'+l),'-'+at.a,'e')}}}g.pf=g.pf.map(l=>l.filter(c=>c.h>0));g.ef=g.ef.map(l=>l.filter(c=>c.h>0));rf();g.hd=gh();g.mn=Math.min(g.mm,g.mn+1);g.tn++;g.ph='deploy';g.fpc=false;g.fpa=true;document.getElementById('fpi').classList.remove('on');rh();ui();uti();if(g.php<=0){showLose();return}if(g.php<0)g.php=0;ui()},800)}function eb(){document.getElementById('bms').style.display='block';document.getElementById('bi').style.display='none';g.st=false}function ufpi(){document.getElementById('fpi').classList.toggle('on',g.fpc)}function buy(t){const names={novice:'新手包',adv:'高级包',legend:'传奇包',ur:'UR包'};ntf('购买 '+names[t],'功能演示模式，购买未开放');}function ntf(t,p){document.getElementById('nth').textContent=t;document.getElementById('ntp').textContent=p;document.getElementById('ntf').classList.add('on')}function cn(){document.getElementById('ntf').classList.remove('on')}

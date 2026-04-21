@@ -1,0 +1,1303 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡灵战境 - 游戏交互综合展示</title>
+<style>
+:root {
+  --bg-dark: #0a0812;
+  --bg-card: #1a1425;
+  --bg-card-hover: #251d35;
+  --purple: #8b5cf6;
+  --purple-light: #a78bfa;
+  --purple-dark: #6d28d9;
+  --gold: #f59e0b;
+  --gold-light: #fbbf24;
+  --gold-dark: #d97706;
+  --text-primary: #f3e8ff;
+  --text-secondary: #a78bfa;
+  --text-muted: #6b5a8a;
+  --border: #2d1f4a;
+  --success: #10b981;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body {
+  font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  background-image:
+    radial-gradient(ellipse at 20% 0%, rgba(139,92,246,0.15) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 100%, rgba(245,158,11,0.1) 0%, transparent 50%);
+}
+.nav {
+  position: fixed; top: 0; left: 0; right: 0;
+  height: 60px;
+  background: rgba(10,8,18,0.95);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; padding: 0 20px;
+  z-index: 100; backdrop-filter: blur(10px);
+}
+.nav-logo {
+  font-size: 18px; font-weight: 700;
+  background: linear-gradient(135deg, var(--purple), var(--gold));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; letter-spacing: 2px;
+}
+.nav-tabs { display: flex; gap: 4px; margin-left: 30px; flex: 1; }
+.nav-tab {
+  padding: 8px 16px; border-radius: 8px; cursor: pointer;
+  font-size: 13px; color: var(--text-muted); transition: all 0.3s;
+  border: 1px solid transparent; white-space: nowrap;
+}
+.nav-tab:hover { color: var(--text-secondary); background: rgba(139,92,246,0.1); }
+.nav-tab.active { color: var(--gold); background: rgba(245,158,11,0.1); border-color: rgba(245,158,11,0.3); }
+.nav-resources { display: flex; gap: 12px; align-items: center; }
+.resource-badge {
+  display: flex; align-items: center; gap: 6px;
+  padding: 6px 12px; background: var(--bg-card); border-radius: 20px;
+  font-size: 13px; border: 1px solid var(--border);
+}
+.resource-badge.gold { color: var(--gold); }
+.resource-badge.gem { color: var(--purple-light); }
+.main {
+  padding-top: 70px; min-height: 100vh; max-width: 1200px;
+  margin: 0 auto; padding-left: 20px; padding-right: 20px;
+}
+.page { display: none; padding: 20px 0; }
+.page.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.home-hero {
+  text-align: center; padding: 60px 20px;
+  position: relative;
+}
+.home-hero::before {
+  content: ''; position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+  width: 200px; height: 200px;
+  background: radial-gradient(circle, rgba(139,92,246,0.3), transparent 70%);
+  border-radius: 50%; filter: blur(40px);
+}
+.home-title {
+  font-size: 42px; font-weight: 900;
+  background: linear-gradient(135deg, var(--purple-light), var(--gold-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; letter-spacing: 4px; position: relative;
+}
+.home-subtitle { font-size: 16px; color: var(--text-muted); margin-top: 10px; letter-spacing: 6px; }
+.home-cards-preview { display: flex; justify-content: center; gap: 16px; margin-top: 40px; perspective: 800px; }
+.preview-card {
+  width: 120px; height: 170px; background: var(--bg-card);
+  border: 2px solid var(--border); border-radius: 12px;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; font-size: 48px; cursor: pointer;
+  transition: all 0.4s; position: relative; overflow: hidden;
+}
+.preview-card:nth-child(1) { transform: rotateY(-15deg) translateY(-10px); z-index: 1; }
+.preview-card:nth-child(2) { transform: translateY(-20px); z-index: 2; }
+.preview-card:nth-child(3) { transform: rotateY(15deg) translateY(-10px); z-index: 1; }
+.preview-card:hover:nth-child(1) { transform: rotateY(-15deg) translateY(-25px) scale(1.1); }
+.preview-card:hover:nth-child(2) { transform: translateY(-35px) scale(1.1); }
+.preview-card:hover:nth-child(3) { transform: rotateY(15deg) translateY(-25px) scale(1.1); }
+.preview-card::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(135deg, rgba(139,92,246,0.2), rgba(245,158,11,0.1));
+}
+.preview-card .card-name { font-size: 11px; color: var(--text-secondary); margin-top: 8px; text-align: center; z-index: 1; }
+.quick-actions { display: flex; justify-content: center; gap: 16px; margin-top: 40px; flex-wrap: wrap; }
+.btn {
+  padding: 12px 28px; border-radius: 12px; cursor: pointer;
+  font-size: 14px; font-weight: 600; border: none; transition: all 0.3s;
+  font-family: inherit; position: relative; overflow: hidden;
+}
+.btn-primary {
+  background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+  color: white; box-shadow: 0 4px 20px rgba(139,92,246,0.4);
+}
+.btn-primary:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(139,92,246,0.5); }
+.btn-gold {
+  background: linear-gradient(135deg, var(--gold), var(--gold-dark));
+  color: #1a1000; box-shadow: 0 4px 20px rgba(245,158,11,0.4);
+}
+.btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 30px rgba(245,158,11,0.5); }
+.btn-outline {
+  background: transparent; color: var(--purple-light); border: 1px solid var(--purple);
+}
+.btn-outline:hover { background: rgba(139,92,246,0.15); }
+.btn:active { transform: scale(0.97); }
+.stats-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px; margin-top: 40px;
+}
+.stat-card {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px; text-align: center; transition: all 0.3s;
+}
+.stat-card:hover { border-color: var(--purple); transform: translateY(-2px); }
+.stat-value {
+  font-size: 28px; font-weight: 900;
+  background: linear-gradient(135deg, var(--purple-light), var(--gold-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.stat-label { font-size: 12px; color: var(--text-muted); margin-top: 4px; text-transform: uppercase; letter-spacing: 1px; }
+.section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.section-title { font-size: 24px; font-weight: 700; color: var(--text-primary); }
+.filter-bar { display: flex; gap: 8px; flex-wrap: wrap; }
+.filter-btn {
+  padding: 6px 14px; border-radius: 20px; font-size: 12px; cursor: pointer;
+  border: 1px solid var(--border); background: var(--bg-card);
+  color: var(--text-muted); transition: all 0.3s; font-family: inherit;
+}
+.filter-btn:hover, .filter-btn.active {
+  background: rgba(139,92,246,0.2); border-color: var(--purple); color: var(--purple-light);
+}
+.cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 16px; }
+.card-item {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 14px; padding: 14px; cursor: pointer;
+  transition: all 0.3s; position: relative; overflow: hidden;
+}
+.card-item:hover { transform: translateY(-4px); border-color: var(--purple); box-shadow: 0 8px 30px rgba(139,92,246,0.2); }
+.card-item.owned { border-color: var(--success); }
+.card-item.locked { opacity: 0.5; }
+.card-item .card-emoji { font-size: 42px; text-align: center; padding: 10px 0; }
+.card-item .card-title { font-size: 13px; font-weight: 600; text-align: center; margin-top: 6px; }
+.card-item .card-type { font-size: 11px; color: var(--text-muted); text-align: center; margin-top: 2px; }
+.card-item .card-stats { display: flex; justify-content: space-around; margin-top: 8px; font-size: 11px; }
+.card-item .card-stats .atk { color: var(--danger); }
+.card-item .card-stats .hp { color: var(--success); }
+.card-item .rarity-bar { position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.rarity-N { background: #6b7280; }
+.rarity-R { background: linear-gradient(90deg, #6b7280, #9ca3af); }
+.rarity-SR { background: linear-gradient(90deg, var(--purple), var(--purple-light)); }
+.rarity-SSR { background: linear-gradient(90deg, var(--gold-dark), var(--gold), var(--gold-light)); }
+.card-owned-badge { position: absolute; top: 8px; right: 8px; font-size: 16px; }
+.deck-layout { display: grid; grid-template-columns: 1fr 320px; gap: 20px; }
+.deck-builder {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px; min-height: 500px;
+}
+.deck-slots { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 12px; margin-top: 16px; }
+.deck-slot {
+  background: var(--bg-dark); border: 2px dashed var(--border);
+  border-radius: 10px; height: 160px; display: flex;
+  flex-direction: column; align-items: center; justify-content: center;
+  cursor: pointer; transition: all 0.3s; font-size: 36px;
+  color: var(--text-muted); position: relative;
+}
+.deck-slot:hover { border-color: var(--purple); color: var(--purple-light); }
+.deck-slot.filled { border-style: solid; border-color: var(--purple); background: var(--bg-card); }
+.deck-slot.filled:hover { border-color: var(--danger); }
+.deck-slot .slot-name { font-size: 11px; margin-top: 4px; color: var(--text-secondary); text-align: center; padding: 0 6px; }
+.deck-slot .slot-type { font-size: 10px; color: var(--text-muted); }
+.deck-slot .slot-hp { position: absolute; bottom: 6px; right: 6px; font-size: 10px; background: rgba(0,0,0,0.6); padding: 2px 6px; border-radius: 6px; color: var(--success); }
+.deck-slot .slot-remove {
+  position: absolute; top: 4px; right: 4px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: var(--danger); color: white;
+  font-size: 12px; display: none; align-items: center; justify-content: center;
+  cursor: pointer;
+}
+.deck-slot.filled:hover .slot-remove { display: flex; }
+.deck-info {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px; position: sticky; top: 80px;
+}
+.deck-info h3 { color: var(--gold); margin-bottom: 16px; font-size: 16px; }
+.deck-info .deck-count { font-size: 13px; color: var(--text-secondary); margin-bottom: 8px; }
+.deck-info .deck-cost { font-size: 13px; color: var(--text-muted); margin-bottom: 16px; }
+.deck-card-mini { display: flex; flex-direction: column; gap: 6px; }
+.deck-mini-item {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg-dark); padding: 8px 12px;
+  border-radius: 8px; font-size: 12px; cursor: pointer;
+  transition: all 0.2s;
+}
+.deck-mini-item:hover { background: rgba(239,68,68,0.1); }
+.deck-mini-item .dm-emoji { font-size: 22px; }
+.deck-mini-item .dm-info { flex: 1; }
+.deck-mini-item .dm-name { color: var(--text-secondary); font-size: 12px; }
+.deck-mini-item .dm-cost { color: var(--purple-light); font-size: 11px; }
+.deck-mini-item .dm-atk { color: var(--danger); font-size: 11px; }
+.deck-mini-item .dm-hp { color: var(--success); font-size: 11px; }
+.deck-presets { display: flex; flex-direction: column; gap: 6px; margin-top: 16px; }
+.deck-preset-btn {
+  padding: 10px 14px; background: var(--bg-dark); border: 1px solid var(--border);
+  border-radius: 10px; color: var(--text-secondary); cursor: pointer;
+  font-size: 13px; text-align: left; transition: all 0.3s; font-family: inherit;
+}
+.deck-preset-btn:hover, .deck-preset-btn.active {
+  border-color: var(--gold); color: var(--gold); background: rgba(245,158,11,0.1);
+}
+.battle-arena {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 20px; overflow: hidden; min-height: 600px; position: relative;
+}
+.battle-bg {
+  position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(139,92,246,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse at 50% 100%, rgba(245,158,11,0.1) 0%, transparent 60%);
+}
+.battle-field { position: relative; z-index: 1; padding: 20px; }
+.enemy-zone {
+  background: rgba(239,68,68,0.05); border: 1px solid rgba(239,68,68,0.2);
+  border-radius: 16px; padding: 16px; margin-bottom: 12px;
+}
+.enemy-zone h4 { color: var(--danger); font-size: 13px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.enemy-cards { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+.battle-card {
+  width: 100px; height: 140px; background: var(--bg-card);
+  border: 2px solid var(--border); border-radius: 10px;
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; font-size: 36px; cursor: pointer;
+  transition: all 0.3s; position: relative;
+}
+.battle-card.can-attack { border-color: var(--danger); box-shadow: 0 0 15px rgba(239,68,68,0.3); }
+.battle-card.attacking { animation: attackPulse 0.5s ease; }
+.battle-card.damaged { animation: damaged 0.4s ease; }
+.battle-card.dead { opacity: 0.2; filter: grayscale(1); pointer-events: none; }
+@keyframes attackPulse {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.15) rotate(5deg); box-shadow: 0 0 30px rgba(239,68,68,0.6); }
+  100% { transform: scale(1); }
+}
+@keyframes damaged {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-8px); }
+  60% { transform: translateX(8px); }
+}
+.battle-card .b-hp {
+  position: absolute; bottom: 4px; font-size: 11px;
+  font-weight: 700; color: var(--success);
+  background: rgba(0,0,0,0.6); padding: 2px 6px; border-radius: 8px;
+}
+.battle-card .b-atk {
+  position: absolute; top: 4px; right: 4px; font-size: 10px;
+  font-weight: 700; color: var(--danger);
+  background: rgba(0,0,0,0.6); padding: 2px 5px; border-radius: 6px;
+}
+.battle-card .b-cost {
+  position: absolute; top: 4px; left: 4px;
+  font-size: 10px; background: var(--purple-dark);
+  color: white; width: 18px; height: 18px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}
+.center-zone {
+  display: flex; align-items: center; justify-content: center;
+  gap: 20px; padding: 12px;
+  background: rgba(139,92,246,0.05);
+  border: 1px solid rgba(139,92,246,0.15);
+  border-radius: 12px; margin-bottom: 12px;
+}
+.vs-badge {
+  width: 50px; height: 50px;
+  background: linear-gradient(135deg, var(--purple), var(--gold));
+  border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-weight: 900; font-size: 16px;
+  color: white; box-shadow: 0 0 20px rgba(139,92,246,0.4);
+  animation: vsPulse 2s infinite;
+}
+@keyframes vsPulse {
+  0%, 100% { box-shadow: 0 0 20px rgba(139,92,246,0.4); }
+  50% { box-shadow: 0 0 35px rgba(245,158,11,0.6); }
+}
+.turn-info { font-size: 13px; color: var(--text-secondary); text-align: center; margin-bottom: 10px; }
+.player-zone {
+  background: rgba(16,185,129,0.05); border: 1px solid rgba(16,185,129,0.2);
+  border-radius: 16px; padding: 16px;
+}
+.player-zone h4 { color: var(--success); font-size: 13px; margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+.player-info-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.player-hp-bar {
+  flex: 1; height: 8px; background: rgba(255,255,255,0.1); border-radius: 4px; overflow: hidden; margin-right: 12px;
+}
+.player-hp-fill { height: 100%; background: linear-gradient(90deg, var(--danger), var(--success)); border-radius: 4px; transition: width 0.5s; }
+.player-mana { display: flex; gap: 4px; }
+.mana-gem {
+  width: 14px; height: 14px; border-radius: 50%;
+  background: var(--purple); border: 1px solid var(--purple-light);
+}
+.mana-gem.empty { background: var(--bg-dark); border-color: var(--border); }
+.player-hand { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; justify-content: center; flex-wrap: wrap; }
+.battle-card.hand-card {
+  width: 90px; height: 125px; font-size: 30px;
+  cursor: pointer; flex-shrink: 0;
+}
+.battle-card.hand-card:hover {
+  transform: translateY(-15px); border-color: var(--success);
+  box-shadow: 0 8px 25px rgba(16,185,129,0.3);
+}
+.battle-card.hand-card.selected {
+  border-color: var(--gold); box-shadow: 0 0 20px rgba(245,158,11,0.5);
+  transform: translateY(-15px);
+}
+.battle-card.hand-card.unplayable { opacity: 0.4; cursor: not-allowed; }
+.battle-actions { display: flex; justify-content: center; gap: 12px; margin-top: 16px; }
+.battle-log {
+  margin-top: 16px; background: var(--bg-dark); border-radius: 10px;
+  padding: 12px; max-height: 120px; overflow-y: auto; font-size: 12px; color: var(--text-muted);
+}
+.log-entry { padding: 3px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+.log-entry.damage { color: var(--danger); }
+.log-entry.heal { color: var(--success); }
+.log-entry.special { color: var(--gold); }
+.shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+.shop-item {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px; transition: all 0.3s; position: relative; overflow: hidden;
+}
+.shop-item:hover { transform: translateY(-3px); border-color: var(--purple); }
+.shop-item.featured { border-color: var(--gold); background: linear-gradient(135deg, var(--bg-card), rgba(245,158,11,0.05)); }
+.shop-item .item-emoji { font-size: 48px; text-align: center; padding: 10px 0; }
+.shop-item .item-name { font-size: 15px; font-weight: 600; text-align: center; margin-bottom: 4px; }
+.shop-item .item-desc { font-size: 12px; color: var(--text-muted); text-align: center; margin-bottom: 12px; line-height: 1.5; }
+.shop-item .item-price { text-align: center; font-size: 14px; font-weight: 700; color: var(--gold); margin-bottom: 12px; }
+.shop-item .item-price del { color: var(--text-muted); font-weight: 400; font-size: 12px; margin-right: 4px; }
+.shop-item .hot-badge { position: absolute; top: 10px; right: 10px; background: var(--danger); color: white; font-size: 10px; padding: 2px 8px; border-radius: 10px; }
+.shop-tabs { display: flex; gap: 8px; margin-bottom: 24px; }
+.shop-tab {
+  padding: 8px 20px; border-radius: 10px; cursor: pointer; font-size: 13px;
+  color: var(--text-muted); background: var(--bg-card); border: 1px solid var(--border);
+  transition: all 0.3s; font-family: inherit;
+}
+.shop-tab.active, .shop-tab:hover { background: rgba(139,92,246,0.2); border-color: var(--purple); color: var(--purple-light); }
+.story-container { max-width: 700px; margin: 0 auto; }
+.story-dialogue {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 30px; margin-bottom: 16px; position: relative;
+}
+.story-character { display: flex; align-items: flex-start; gap: 16px; }
+.char-avatar {
+  width: 60px; height: 60px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--purple), var(--gold));
+  display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0;
+}
+.char-bubble { flex: 1; }
+.char-name { font-size: 13px; font-weight: 700; color: var(--gold); margin-bottom: 8px; }
+.char-text { font-size: 14px; line-height: 1.8; color: var(--text-primary); }
+.story-choices { display: flex; flex-direction: column; gap: 8px; }
+.story-choice {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 14px 20px; cursor: pointer;
+  font-size: 13px; color: var(--text-secondary); transition: all 0.3s;
+  font-family: inherit; text-align: left;
+}
+.story-choice:hover {
+  border-color: var(--purple); background: rgba(139,92,246,0.1);
+  color: var(--purple-light); transform: translateX(4px);
+}
+.story-progress { height: 4px; background: var(--border); border-radius: 2px; margin-bottom: 20px; overflow: hidden; }
+.story-progress-fill { height: 100%; background: linear-gradient(90deg, var(--purple), var(--gold)); border-radius: 2px; transition: width 0.5s ease; }
+.story-chapter { text-align: center; color: var(--text-muted); font-size: 12px; margin-bottom: 16px; }
+.achievements-stats { display: flex; gap: 16px; margin-bottom: 24px; }
+.ach-stat { background: var(--bg-card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 24px; text-align: center; }
+.ach-stat .ach-num { font-size: 24px; font-weight: 900; color: var(--gold); }
+.ach-stat .ach-label { font-size: 11px; color: var(--text-muted); margin-top: 4px; }
+.achievements-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.achievement-item {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 16px; padding: 20px; display: flex; gap: 16px;
+  align-items: center; transition: all 0.3s;
+}
+.achievement-item.unlocked { border-color: var(--gold); background: linear-gradient(135deg, var(--bg-card), rgba(245,158,11,0.05)); }
+.achievement-item.locked { opacity: 0.6; }
+.achievement-item:hover { transform: translateY(-2px); }
+.achievement-icon {
+  width: 50px; height: 50px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--purple-dark), var(--gold-dark));
+  display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0;
+}
+.achievement-item.unlocked .achievement-icon { background: linear-gradient(135deg, var(--purple), var(--gold)); box-shadow: 0 0 20px rgba(245,158,11,0.3); }
+.achievement-info h4 { font-size: 14px; font-weight: 600; margin-bottom: 4px; }
+.achievement-info p { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+.achievement-reward { font-size: 11px; color: var(--gold); margin-top: 4px; }
+.modal-overlay {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.7);
+  z-index: 200; display: none; align-items: center;
+  justify-content: center; backdrop-filter: blur(4px);
+}
+.modal-overlay.show { display: flex; animation: fadeIn 0.2s ease; }
+.modal {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 20px; padding: 30px; max-width: 500px; width: 90%;
+  max-height: 80vh; overflow-y: auto; position: relative;
+}
+.modal-close {
+  position: absolute; top: 14px; right: 14px;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--bg-dark); border: 1px solid var(--border);
+  color: var(--text-muted); cursor: pointer; font-size: 16px;
+  display: flex; align-items: center; justify-content: center; transition: all 0.3s;
+}
+.modal-close:hover { border-color: var(--danger); color: var(--danger); }
+.modal h2 {
+  font-size: 20px;
+  background: linear-gradient(135deg, var(--purple-light), var(--gold-light));
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text; margin-bottom: 20px;
+}
+.modal-card-view { text-align: center; }
+.modal-card-view .big-emoji { font-size: 80px; margin: 20px 0; }
+.modal-card-view .modal-card-name { font-size: 22px; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; }
+.modal-card-view .modal-card-type { font-size: 13px; color: var(--text-muted); margin-bottom: 20px; }
+.modal-card-stats { display: flex; justify-content: center; gap: 30px; margin-bottom: 20px; }
+.modal-stat { text-align: center; }
+.modal-stat .ms-val { font-size: 24px; font-weight: 900; }
+.modal-stat .ms-val.atk { color: var(--danger); }
+.modal-stat .ms-val.hp { color: var(--success); }
+.modal-stat .ms-val.def { color: var(--purple-light); }
+.modal-stat .ms-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; }
+.modal-card-desc { font-size: 13px; color: var(--text-secondary); line-height: 1.7; text-align: left; padding: 16px; background: var(--bg-dark); border-radius: 12px; }
+.notifications { position: fixed; top: 70px; right: 20px; z-index: 300; display: flex; flex-direction: column; gap: 8px; }
+.toast {
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: 12px; padding: 12px 16px; font-size: 13px;
+  min-width: 240px; animation: slideIn 0.3s ease, fadeOut 0.3s ease 2.7s forwards;
+  display: flex; align-items: center; gap: 10px;
+}
+.toast.success { border-color: var(--success); }
+.toast.error { border-color: var(--danger); }
+.toast.gold { border-color: var(--gold); }
+@keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fadeOut { to { opacity: 0; transform: translateX(100%); } }
+@media (max-width: 768px) {
+  .nav-tabs { display: none; }
+  .mobile-tabs { display: flex !important; position: fixed; bottom: 0; left: 0; right: 0; background: rgba(10,8,18,0.95); border-top: 1px solid var(--border); padding: 8px; z-index: 100; gap: 4px; justify-content: space-around; }
+  .mobile-tab { display: flex; flex-direction: column; align-items: center; font-size: 10px; padding: 6px; cursor: pointer; color: var(--text-muted); gap: 3px; transition: all 0.3s; }
+  .mobile-tab.active { color: var(--gold); }
+  .mobile-tab span { font-size: 18px; }
+  .main { padding-bottom: 70px; }
+  .deck-layout { grid-template-columns: 1fr; }
+  .home-title { font-size: 28px; }
+  .preview-card { width: 90px; height: 130px; font-size: 36px; }
+  .cards-grid { grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); }
+  .battle-card { width: 80px; height: 110px; font-size: 28px; }
+  .battle-card.hand-card { width: 70px; height: 100px; font-size: 24px; }
+}
+.mobile-tabs { display: none; }
+</style>
+</head>
+<body>
+
+<!-- 导航栏 -->
+<div class="nav">
+  <div class="nav-logo">卡灵战境</div>
+  <div class="nav-tabs">
+    <div class="nav-tab active" data-page="home">首页</div>
+    <div class="nav-tab" data-page="collection">卡牌收藏</div>
+    <div class="nav-tab" data-page="deck">卡组管理</div>
+    <div class="nav-tab" data-page="battle">战斗模拟</div>
+    <div class="nav-tab" data-page="shop">商店</div>
+    <div class="nav-tab" data-page="story">故事模式</div>
+    <div class="nav-tab" data-page="achievements">成就系统</div>
+  </div>
+  <div class="nav-resources">
+    <div class="resource-badge gold">💰 10000</div>
+    <div class="resource-badge gem">💎 1000</div>
+  </div>
+</div>
+
+<!-- 移动端导航 -->
+<div class="mobile-tabs">
+  <div class="mobile-tab active" data-page="home"><span>🏠</span> 首页</div>
+  <div class="mobile-tab" data-page="collection"><span>🃏</span> 收藏</div>
+  <div class="mobile-tab" data-page="battle"><span>⚔️</span> 战斗</div>
+  <div class="mobile-tab" data-page="shop"><span>🛒</span> 商店</div>
+  <div class="mobile-tab" data-page="story"><span>📖</span> 故事</div>
+</div>
+
+<!-- 主内容区 -->
+<div class="main">
+  <!-- 首页 -->
+  <div class="page active" id="home">
+    <div class="home-hero">
+      <h1 class="home-title">卡灵战境</h1>
+      <p class="home-subtitle">卡牌策略 · 幻想冒险</p>
+      <div class="home-cards-preview">
+        <div class="preview-card" onclick="showCardDetails('tiger')">🐯<div class="card-name">白虎</div></div>
+        <div class="preview-card" onclick="showCardDetails('dragon')">🐉<div class="card-name">青龙</div></div>
+        <div class="preview-card" onclick="showCardDetails('phoenix')">🔥<div class="card-name">朱雀</div></div>
+      </div>
+      <div class="quick-actions">
+        <button class="btn btn-primary" onclick="goToPage('battle')">开始战斗</button>
+        <button class="btn btn-gold" onclick="goToPage('collection')">收集卡牌</button>
+        <button class="btn btn-outline" onclick="goToPage('shop')">商店</button>
+      </div>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value">50+</div>
+        <div class="stat-label">卡牌数量</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">10+</div>
+        <div class="stat-label">卡组预设</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">5+</div>
+        <div class="stat-label">游戏模式</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">100%</div>
+        <div class="stat-label">完成度</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卡牌收藏 -->
+  <div class="page" id="collection">
+    <div class="section-header">
+      <h2 class="section-title">卡牌收藏</h2>
+      <div class="filter-bar">
+        <button class="filter-btn active" data-filter="all">全部</button>
+        <button class="filter-btn" data-filter="owned">已拥有</button>
+        <button class="filter-btn" data-filter="N">N级</button>
+        <button class="filter-btn" data-filter="R">R级</button>
+        <button class="filter-btn" data-filter="SR">SR级</button>
+        <button class="filter-btn" data-filter="SSR">SSR级</button>
+      </div>
+    </div>
+    <div class="cards-grid" id="cardsGrid">
+      <!-- 卡牌将通过JS动态生成 -->
+    </div>
+  </div>
+
+  <!-- 卡组管理 -->
+  <div class="page" id="deck">
+    <div class="section-header">
+      <h2 class="section-title">卡组管理</h2>
+    </div>
+    <div class="deck-layout">
+      <div class="deck-builder">
+        <h3>卡组构建</h3>
+        <div class="deck-slots" id="deckSlots">
+          <!-- 卡组槽位将通过JS动态生成 -->
+        </div>
+      </div>
+      <div class="deck-info">
+        <h3>卡组信息</h3>
+        <div class="deck-count">卡牌数量: <span id="deckCount">0</span>/8</div>
+        <div class="deck-cost">总费用: <span id="deckCost">0</span></div>
+        <div class="deck-card-mini" id="deckCardMini">
+          <!-- 卡组迷你卡片将通过JS动态生成 -->
+        </div>
+        <div class="deck-presets">
+          <h4 style="font-size: 13px; color: var(--text-muted); margin-top: 16px; margin-bottom: 8px;">预设卡组</h4>
+          <button class="deck-preset-btn" onclick="loadPreset('balanced')">平衡卡组</button>
+          <button class="deck-preset-btn" onclick="loadPreset('aggressive')">攻击卡组</button>
+          <button class="deck-preset-btn" onclick="loadPreset('defensive')">防御卡组</button>
+          <button class="deck-preset-btn" onclick="loadPreset('special')">特殊卡组</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 战斗模拟 -->
+  <div class="page" id="battle">
+    <div class="section-header">
+      <h2 class="section-title">战斗模拟</h2>
+    </div>
+    <div class="battle-arena">
+      <div class="battle-bg"></div>
+      <div class="battle-field">
+        <div class="enemy-zone">
+          <h4>🎮 敌人</h4>
+          <div class="enemy-cards" id="enemyCards">
+            <!-- 敌人卡牌将通过JS动态生成 -->
+          </div>
+        </div>
+        <div class="center-zone">
+          <div class="vs-badge">VS</div>
+        </div>
+        <div class="turn-info" id="turnInfo">回合: 1 / 玩家回合</div>
+        <div class="player-zone">
+          <div class="player-info-bar">
+            <div class="player-hp-bar">
+              <div class="player-hp-fill" style="width: 100%;" id="playerHpBar"></div>
+            </div>
+            <div class="player-mana" id="playerMana">
+              <!-- 法力水晶将通过JS动态生成 -->
+            </div>
+          </div>
+          <h4>👤 玩家</h4>
+          <div class="player-hand" id="playerHand">
+            <!-- 玩家手牌将通过JS动态生成 -->
+          </div>
+          <div class="battle-actions">
+            <button class="btn btn-primary" onclick="endTurn()">结束回合</button>
+            <button class="btn btn-outline" onclick="restartBattle()">重新开始</button>
+          </div>
+          <div class="battle-log" id="battleLog">
+            <!-- 战斗日志将通过JS动态生成 -->
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 商店 -->
+  <div class="page" id="shop">
+    <div class="section-header">
+      <h2 class="section-title">商店</h2>
+    </div>
+    <div class="shop-tabs">
+      <button class="shop-tab active" data-shop="cards">卡牌包</button>
+      <button class="shop-tab" data-shop="items">道具</button>
+      <button class="shop-tab" data-shop="boosters"> boosters</button>
+    </div>
+    <div class="shop-grid" id="shopGrid">
+      <!-- 商店物品将通过JS动态生成 -->
+    </div>
+  </div>
+
+  <!-- 故事模式 -->
+  <div class="page" id="story">
+    <div class="section-header">
+      <h2 class="section-title">故事模式</h2>
+    </div>
+    <div class="story-container">
+      <div class="story-chapter">第一章: 觉醒</div>
+      <div class="story-progress">
+        <div class="story-progress-fill" style="width: 33%;"></div>
+      </div>
+      <div class="story-dialogue" id="storyDialogue">
+        <!-- 故事对话将通过JS动态生成 -->
+      </div>
+      <div class="story-choices" id="storyChoices">
+        <!-- 故事选项将通过JS动态生成 -->
+      </div>
+    </div>
+  </div>
+
+  <!-- 成就系统 -->
+  <div class="page" id="achievements">
+    <div class="section-header">
+      <h2 class="section-title">成就系统</h2>
+    </div>
+    <div class="achievements-stats">
+      <div class="ach-stat">
+        <div class="ach-num" id="totalAchievements">12</div>
+        <div class="ach-label">总成就</div>
+      </div>
+      <div class="ach-stat">
+        <div class="ach-num" id="unlockedAchievements">5</div>
+        <div class="ach-label">已解锁</div>
+      </div>
+      <div class="ach-stat">
+        <div class="ach-num" id="achievementProgress">42%</div>
+        <div class="ach-label">完成度</div>
+      </div>
+    </div>
+    <div class="achievements-grid" id="achievementsGrid">
+      <!-- 成就将通过JS动态生成 -->
+    </div>
+  </div>
+</div>
+
+<!-- 卡牌详情模态框 -->
+<div class="modal-overlay" id="cardModal">
+  <div class="modal">
+    <div class="modal-close" onclick="closeModal()">×</div>
+    <div class="modal-card-view" id="modalCardView">
+      <!-- 卡牌详情将通过JS动态生成 -->
+    </div>
+  </div>
+</div>
+
+<!-- 通知系统 -->
+<div class="notifications" id="notifications"></div>
+
+<script>
+// 游戏数据
+const gameData = {
+  cards: [
+    { id: 'tiger', name: '白虎', emoji: '🐯', type: '神兽', rarity: 'SSR', atk: 8, hp: 12, cost: 5, desc: '上古四大神兽之一，拥有强大的攻击力和防御力' },
+    { id: 'dragon', name: '青龙', emoji: '🐉', type: '神兽', rarity: 'SSR', atk: 10, hp: 8, cost: 5, desc: '东方守护之神，掌控风雷之力' },
+    { id: 'phoenix', name: '朱雀', emoji: '🔥', type: '神兽', rarity: 'SSR', atk: 7, hp: 10, cost: 4, desc: '不死鸟，能够涅槃重生' },
+    { id: 'turtle', name: '玄武', emoji: '🐢', type: '神兽', rarity: 'SSR', atk: 5, hp: 15, cost: 4, desc: '北方之神，拥有极强的防御力' },
+    { id: 'lion', name: '雄狮', emoji: '🦁', type: '野兽', rarity: 'SR', atk: 6, hp: 8, cost: 3, desc: '草原之王，勇猛善战' },
+    { id: 'eagle', name: '雄鹰', emoji: '🦅', type: '飞禽', rarity: 'SR', atk: 7, hp: 6, cost: 3, desc: '天空的霸主，速度极快' },
+    { id: 'wolf', name: '灰狼', emoji: '🐺', type: '野兽', rarity: 'R', atk: 4, hp: 6, cost: 2, desc: '群居动物，擅长团队作战' },
+    { id: 'fox', name: '狐狸', emoji: '🦊', type: '野兽', rarity: 'R', atk: 3, hp: 5, cost: 2, desc: '聪明狡猾，善于迷惑敌人' },
+    { id: 'rabbit', name: '白兔', emoji: '🐰', type: '野兽', rarity: 'N', atk: 2, hp: 4, cost: 1, desc: '可爱的小动物，速度较快' },
+    { id: 'mouse', name: '老鼠', emoji: '🐭', type: '野兽', rarity: 'N', atk: 1, hp: 3, cost: 1, desc: '小巧灵活，难以捕捉' }
+  ],
+  shopItems: [
+    { id: 'pack1', name: '新手卡包', emoji: '🎁', price: 100, originalPrice: 150, desc: '包含5张随机卡牌，必有1张R级以上', category: 'cards', featured: true },
+    { id: 'pack2', name: '高级卡包', emoji: '💎', price: 500, originalPrice: 600, desc: '包含10张随机卡牌，必有2张SR级以上', category: 'cards' },
+    { id: 'item1', name: '体力药水', emoji: '❤️', price: 50, desc: '恢复5点体力', category: 'items' },
+    { id: 'item2', name: '金币加成', emoji: '💰', price: 200, desc: '战斗金币获得+50%，持续1小时', category: 'items' },
+    { id: 'booster1', name: '攻击力提升', emoji: '⚔️', price: 300, desc: '所有卡牌攻击力+1，持续1场战斗', category: 'boosters' },
+    { id: 'booster2', name: '生命值提升', emoji: '🛡️', price: 300, desc: '所有卡牌生命值+1，持续1场战斗', category: 'boosters' }
+  ],
+  achievements: [
+    { id: 'first_win', name: '初战告捷', desc: '赢得第一场战斗', unlocked: true, icon: '🏆', reward: '金币 x 100' },
+    { id: 'collect_10', name: '卡牌收集者', desc: '收集10张不同的卡牌', unlocked: true, icon: '🃏', reward: '钻石 x 50' },
+    { id: 'win_10', name: '常胜将军', desc: '赢得10场战斗', unlocked: true, icon: '⚔️', reward: '金币 x 500' },
+    { id: 'deck_master', name: '卡组大师', desc: '创建一个完整的卡组', unlocked: true, icon: '📋', reward: '高级卡包 x 1' },
+    { id: 'story_beginner', name: '故事开启', desc: '完成第一章故事', unlocked: true, icon: '📖', reward: '钻石 x 100' },
+    { id: 'collect_all', name: '卡牌收藏家', desc: '收集所有卡牌', unlocked: false, icon: '💎', reward: '钻石 x 1000' },
+    { id: 'win_50', name: '战斗大师', desc: '赢得50场战斗', unlocked: false, icon: '🏅', reward: 'SSR卡包 x 1' },
+    { id: 'perfect_deck', name: '完美卡组', desc: '创建一个8张SSR卡牌的卡组', unlocked: false, icon: '🌟', reward: '钻石 x 2000' },
+    { id: 'story_master', name: '故事大师', desc: '完成所有故事章节', unlocked: false, icon: '📚', reward: '限定卡牌 x 1' },
+    { id: 'achievement_hunter', name: '成就猎人', desc: '解锁所有成就', unlocked: false, icon: '🎯', reward: '传说卡牌 x 1' }
+  ],
+  story: [
+    {
+      id: 1,
+      character: '神秘老人',
+      avatar: '👴',
+      text: '年轻人，你终于来了。这个世界正面临着巨大的危机，古老的封印正在松动，邪恶势力即将苏醒。',
+      choices: [
+        { text: '我愿意承担这个责任', next: 2 },
+        { text: '我还没有准备好', next: 3 }
+      ]
+    },
+    {
+      id: 2,
+      character: '神秘老人',
+      avatar: '👴',
+      text: '很好，你的勇气令人钦佩。这是你的第一副卡牌，它将成为你战斗的伙伴。',
+      choices: [
+        { text: '谢谢前辈', next: 4 },
+        { text: '我会好好使用它们', next: 4 }
+      ]
+    },
+    {
+      id: 3,
+      character: '神秘老人',
+      avatar: '👴',
+      text: '没关系，勇气需要时间培养。但记住，当你准备好的时候，这个世界需要你。',
+      choices: [
+        { text: '我会回来的', next: 4 },
+        { text: '我需要更多时间', next: 4 }
+      ]
+    },
+    {
+      id: 4,
+      character: '神秘老人',
+      avatar: '👴',
+      text: '现在，你需要通过第一场考验来证明自己的实力。去吧，年轻的勇士！',
+      choices: [
+        { text: '我准备好了', next: 'end' },
+        { text: '让我再准备一下', next: 'end' }
+      ]
+    }
+  ]
+};
+
+// 游戏状态
+let gameState = {
+  playerHp: 30,
+  playerMana: 1,
+  maxMana: 1,
+  turn: 1,
+  playerTurn: true,
+  playerHand: [],
+  playerField: [],
+  enemyField: [],
+  selectedCard: null,
+  battleLog: []
+};
+
+// 初始化游戏
+function initGame() {
+  renderCards();
+  renderShop();
+  renderAchievements();
+  renderStory();
+  initBattle();
+  setupEventListeners();
+}
+
+// 页面导航
+function goToPage(pageId) {
+  document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(tab => tab.classList.remove('active'));
+  document.querySelectorAll('.mobile-tab').forEach(tab => tab.classList.remove('active'));
+  
+  document.getElementById(pageId).classList.add('active');
+  document.querySelector(`[data-page="${pageId}"]`).classList.add('active');
+  document.querySelector(`.mobile-tab[data-page="${pageId}"]`).classList.add('active');
+}
+
+// 渲染卡牌收藏
+function renderCards() {
+  const cardsGrid = document.getElementById('cardsGrid');
+  cardsGrid.innerHTML = '';
+  
+  gameData.cards.forEach(card => {
+    const cardElement = document.createElement('div');
+    cardElement.className = `card-item owned`;
+    cardElement.innerHTML = `
+      <div class="rarity-bar rarity-${card.rarity}"></div>
+      <div class="card-emoji">${card.emoji}</div>
+      <div class="card-title">${card.name}</div>
+      <div class="card-type">${card.type} · ${card.rarity}</div>
+      <div class="card-stats">
+        <span class="atk">⚔️ ${card.atk}</span>
+        <span class="hp">❤️ ${card.hp}</span>
+      </div>
+      <div class="card-owned-badge">✓</div>
+    `;
+    cardElement.onclick = () => showCardDetails(card.id);
+    cardsGrid.appendChild(cardElement);
+  });
+}
+
+// 渲染商店
+function renderShop() {
+  const shopGrid = document.getElementById('shopGrid');
+  shopGrid.innerHTML = '';
+  
+  gameData.shopItems.forEach(item => {
+    const itemElement = document.createElement('div');
+    itemElement.className = `shop-item ${item.featured ? 'featured' : ''}`;
+    itemElement.innerHTML = `
+      ${item.featured ? '<div class="hot-badge">热门</div>' : ''}
+      <div class="item-emoji">${item.emoji}</div>
+      <div class="item-name">${item.name}</div>
+      <div class="item-desc">${item.desc}</div>
+      <div class="item-price">${item.originalPrice ? `<del>${item.originalPrice}</del>` : ''} ${item.price} 💰</div>
+      <button class="btn btn-primary" onclick="buyItem('${item.id}')">购买</button>
+    `;
+    shopGrid.appendChild(itemElement);
+  });
+}
+
+// 渲染成就
+function renderAchievements() {
+  const achievementsGrid = document.getElementById('achievementsGrid');
+  const totalAchievements = document.getElementById('totalAchievements');
+  const unlockedAchievements = document.getElementById('unlockedAchievements');
+  const achievementProgress = document.getElementById('achievementProgress');
+  
+  achievementsGrid.innerHTML = '';
+  
+  let unlockedCount = 0;
+  gameData.achievements.forEach(achievement => {
+    if (achievement.unlocked) unlockedCount++;
+    
+    const achievementElement = document.createElement('div');
+    achievementElement.className = `achievement-item ${achievement.unlocked ? 'unlocked' : 'locked'}`;
+    achievementElement.innerHTML = `
+      <div class="achievement-icon">${achievement.icon}</div>
+      <div class="achievement-info">
+        <h4>${achievement.name}</h4>
+        <p>${achievement.desc}</p>
+        <div class="achievement-reward">${achievement.reward}</div>
+      </div>
+    `;
+    achievementsGrid.appendChild(achievementElement);
+  });
+  
+  totalAchievements.textContent = gameData.achievements.length;
+  unlockedAchievements.textContent = unlockedCount;
+  achievementProgress.textContent = `${Math.round((unlockedCount / gameData.achievements.length) * 100)}%`;
+}
+
+// 渲染故事
+function renderStory() {
+  const storyDialogue = document.getElementById('storyDialogue');
+  const storyChoices = document.getElementById('storyChoices');
+  
+  const currentStory = gameData.story[0];
+  storyDialogue.innerHTML = `
+    <div class="story-character">
+      <div class="char-avatar">${currentStory.avatar}</div>
+      <div class="char-bubble">
+        <div class="char-name">${currentStory.character}</div>
+        <div class="char-text">${currentStory.text}</div>
+      </div>
+    </div>
+  `;
+  
+  storyChoices.innerHTML = '';
+  currentStory.choices.forEach(choice => {
+    const choiceElement = document.createElement('button');
+    choiceElement.className = 'story-choice';
+    choiceElement.textContent = choice.text;
+    choiceElement.onclick = () => selectStoryChoice(choice.next);
+    storyChoices.appendChild(choiceElement);
+  });
+}
+
+// 选择故事选项
+function selectStoryChoice(nextId) {
+  if (nextId === 'end') {
+    showToast('故事章节完成！', 'success');
+    return;
+  }
+  
+  const nextStory = gameData.story.find(s => s.id === nextId);
+  if (nextStory) {
+    const storyDialogue = document.getElementById('storyDialogue');
+    const storyChoices = document.getElementById('storyChoices');
+    
+    storyDialogue.innerHTML = `
+      <div class="story-character">
+        <div class="char-avatar">${nextStory.avatar}</div>
+        <div class="char-bubble">
+          <div class="char-name">${nextStory.character}</div>
+          <div class="char-text">${nextStory.text}</div>
+        </div>
+      </div>
+    `;
+    
+    storyChoices.innerHTML = '';
+    nextStory.choices.forEach(choice => {
+      const choiceElement = document.createElement('button');
+      choiceElement.className = 'story-choice';
+      choiceElement.textContent = choice.text;
+      choiceElement.onclick = () => selectStoryChoice(choice.next);
+      storyChoices.appendChild(choiceElement);
+    });
+  }
+}
+
+// 初始化战斗
+function initBattle() {
+  gameState = {
+    playerHp: 30,
+    playerMana: 1,
+    maxMana: 1,
+    turn: 1,
+    playerTurn: true,
+    playerHand: [],
+    playerField: [],
+    enemyField: [],
+    selectedCard: null,
+    battleLog: []
+  };
+  
+  // 初始化玩家手牌
+  for (let i = 0; i < 3; i++) {
+    const randomCard = gameData.cards[Math.floor(Math.random() * gameData.cards.length)];
+    gameState.playerHand.push({ ...randomCard, id: `${randomCard.id}_${Date.now()}_${i}` });
+  }
+  
+  // 初始化敌人场上卡牌
+  for (let i = 0; i < 2; i++) {
+    const randomCard = gameData.cards[Math.floor(Math.random() * gameData.cards.length)];
+    gameState.enemyField.push({ ...randomCard, id: `${randomCard.id}_enemy_${i}` });
+  }
+  
+  renderBattle();
+}
+
+// 渲染战斗
+function renderBattle() {
+  const enemyCards = document.getElementById('enemyCards');
+  const playerHand = document.getElementById('playerHand');
+  const playerMana = document.getElementById('playerMana');
+  const turnInfo = document.getElementById('turnInfo');
+  const playerHpBar = document.getElementById('playerHpBar');
+  const battleLog = document.getElementById('battleLog');
+  
+  // 渲染敌人卡牌
+  enemyCards.innerHTML = '';
+  gameState.enemyField.forEach(card => {
+    const cardElement = document.createElement('div');
+    cardElement.className = 'battle-card';
+    cardElement.innerHTML = `
+      <div class="b-atk">⚔️ ${card.atk}</div>
+      <div>${card.emoji}</div>
+      <div class="b-hp">❤️ ${card.hp}</div>
+    `;
+    if (gameState.playerTurn) {
+      cardElement.classList.add('can-attack');
+      cardElement.onclick = () => attackEnemy(card.id);
+    }
+    enemyCards.appendChild(cardElement);
+  });
+  
+  // 渲染玩家手牌
+  playerHand.innerHTML = '';
+  gameState.playerHand.forEach(card => {
+    const cardElement = document.createElement('div');
+    cardElement.className = `battle-card hand-card ${card.cost > gameState.playerMana ? 'unplayable' : ''}`;
+    cardElement.innerHTML = `
+      <div class="b-cost">${card.cost}</div>
+      <div>${card.emoji}</div>
+      <div class="b-atk">⚔️ ${card.atk}</div>
+      <div class="b-hp">❤️ ${card.hp}</div>
+    `;
+    if (card.cost <= gameState.playerMana) {
+      cardElement.onclick = () => playCard(card.id);
+    }
+    playerHand.appendChild(cardElement);
+  });
+  
+  // 渲染法力水晶
+  playerMana.innerHTML = '';
+  for (let i = 0; i < 10; i++) {
+    const manaGem = document.createElement('div');
+    manaGem.className = `mana-gem ${i < gameState.playerMana ? '' : 'empty'}`;
+    playerMana.appendChild(manaGem);
+  }
+  
+  // 渲染回合信息
+  turnInfo.textContent = `回合: ${gameState.turn} / ${gameState.playerTurn ? '玩家回合' : '敌人回合'}`;
+  
+  // 渲染玩家生命值
+  const hpPercentage = (gameState.playerHp / 30) * 100;
+  playerHpBar.style.width = `${hpPercentage}%`;
+  
+  // 渲染战斗日志
+  battleLog.innerHTML = '';
+  gameState.battleLog.forEach(log => {
+    const logElement = document.createElement('div');
+    logElement.className = `log-entry ${log.type}`;
+    logElement.textContent = log.text;
+    battleLog.appendChild(logElement);
+  });
+  battleLog.scrollTop = battleLog.scrollHeight;
+}
+
+// 攻击敌人
+function attackEnemy(enemyCardId) {
+  if (!gameState.playerTurn || gameState.playerField.length === 0) return;
+  
+  const playerCard = gameState.playerField[0]; // 简单起见，使用第一张玩家卡牌
+  const enemyCard = gameState.enemyField.find(card => card.id === enemyCardId);
+  
+  if (enemyCard) {
+    // 计算伤害
+    const playerDamage = playerCard.atk;
+    const enemyDamage = enemyCard.atk;
+    
+    // 应用伤害
+    enemyCard.hp -= playerDamage;
+    playerCard.hp -= enemyDamage;
+    
+    // 添加战斗日志
+    gameState.battleLog.push({ text: `${playerCard.name} 攻击了 ${enemyCard.name}，造成 ${playerDamage} 点伤害`, type: 'damage' });
+    gameState.battleLog.push({ text: `${enemyCard.name} 反击，造成 ${enemyDamage} 点伤害`, type: 'damage' });
+    
+    // 移除死亡的卡牌
+    if (enemyCard.hp <= 0) {
+      gameState.enemyField = gameState.enemyField.filter(card => card.id !== enemyCardId);
+      gameState.battleLog.push({ text: `${enemyCard.name} 被击败了！`, type: 'special' });
+    }
+    
+    if (playerCard.hp <= 0) {
+      gameState.playerField = gameState.playerField.filter(card => card.id !== playerCard.id);
+      gameState.battleLog.push({ text: `${playerCard.name} 被击败了！`, type: 'special' });
+    }
+    
+    // 检查战斗结束
+    if (gameState.enemyField.length === 0) {
+      gameState.battleLog.push({ text: '战斗胜利！', type: 'special' });
+      showToast('战斗胜利！', 'success');
+    }
+    
+    renderBattle();
+  }
+}
+
+// 出牌
+function playCard(cardId) {
+  if (!gameState.playerTurn) return;
+  
+  const cardIndex = gameState.playerHand.findIndex(card => card.id === cardId);
+  if (cardIndex === -1) return;
+  
+  const card = gameState.playerHand[cardIndex];
+  if (card.cost > gameState.playerMana) return;
+  
+  // 消耗法力
+  gameState.playerMana -= card.cost;
+  
+  // 将卡牌从手牌移到场上
+  gameState.playerHand.splice(cardIndex, 1);
+  gameState.playerField.push(card);
+  
+  // 添加战斗日志
+  gameState.battleLog.push({ text: `你打出了 ${card.name}`, type: 'special' });
+  
+  renderBattle();
+  showToast(`打出了 ${card.name}`, 'success');
+}
+
+// 结束回合
+function endTurn() {
+  if (!gameState.playerTurn) return;
+  
+  // 敌人回合逻辑
+  gameState.playerTurn = false;
+  gameState.battleLog.push({ text: '敌人回合开始', type: 'special' });
+  
+  // 简单的敌人AI
+  if (gameState.enemyField.length > 0) {
+    const enemyCard = gameState.enemyField[0];
+    if (gameState.playerField.length > 0) {
+      const playerCard = gameState.playerField[0];
+      
+      // 敌人攻击
+      const enemyDamage = enemyCard.atk;
+      playerCard.hp -= enemyDamage;
+      
+      // 玩家反击
+      const playerDamage = playerCard.atk;
+      enemyCard.hp -= playerDamage;
+      
+      gameState.battleLog.push({ text: `${enemyCard.name} 攻击了 ${playerCard.name}，造成 ${enemyDamage} 点伤害`, type: 'damage' });
+      gameState.battleLog.push({ text: `${playerCard.name} 反击，造成 ${playerDamage} 点伤害`, type: 'damage' });
+      
+      // 移除死亡的卡牌
+      if (playerCard.hp <= 0) {
+        gameState.playerField = gameState.playerField.filter(card => card.id !== playerCard.id);
+        gameState.battleLog.push({ text: `${playerCard.name} 被击败了！`, type: 'special' });
+      }
+      
+      if (enemyCard.hp <= 0) {
+        gameState.enemyField = gameState.enemyField.filter(card => card.id !== enemyCard.id);
+        gameState.battleLog.push({ text: `${enemyCard.name} 被击败了！`, type: 'special' });
+      }
+    } else {
+      // 敌人直接攻击玩家
+      gameState.playerHp -= enemyCard.atk;
+      gameState.battleLog.push({ text: `${enemyCard.name} 直接攻击了你，造成 ${enemyCard.atk} 点伤害`, type: 'damage' });
+      
+      if (gameState.playerHp <= 0) {
+        gameState.battleLog.push({ text: '你被击败了！', type: 'special' });
+        showToast('战斗失败！', 'error');
+      }
+    }
+  }
+  
+  // 回合结束，进入下一回合
+  setTimeout(() => {
+    gameState.playerTurn = true;
+    gameState.turn++;
+    gameState.maxMana = Math.min(gameState.maxMana + 1, 10);
+    gameState.playerMana = gameState.maxMana;
+    
+    // 抽牌
+    if (gameState.playerHand.length < 5) {
+      const randomCard = gameData.cards[Math.floor(Math.random() * gameData.cards.length)];
+      gameState.playerHand.push({ ...randomCard, id: `${randomCard.id}_${Date.now()}_${Math.random()}` });
+      gameState.battleLog.push({ text: '你抽了一张牌', type: 'special' });
+    }
+    
+    gameState.battleLog.push({ text: `回合 ${gameState.turn} 开始`, type: 'special' });
+    renderBattle();
+  }, 1000);
+  
+  renderBattle();
+}
+
+// 重新开始战斗
+function restartBattle() {
+  initBattle();
+  showToast('战斗重新开始', 'success');
+}
+
+// 显示卡牌详情
+function showCardDetails(cardId) {
+  const card = gameData.cards.find(c => c.id === cardId);
+  if (!card) return;
+  
+  const modalCardView = document.getElementById('modalCardView');
+  modalCardView.innerHTML = `
+    <h2>卡牌详情</h2>
+    <div class="big-emoji">${card.emoji}</div>
+    <div class="modal-card-name">${card.name}</div>
+    <div class="modal-card-type">${card.type} · ${card.rarity}</div>
+    <div class="modal-card-stats">
+      <div class="modal-stat">
+        <div class="ms-val atk">${card.atk}</div>
+        <div class="ms-label">攻击力</div>
+      </div>
+      <div class="modal-stat">
+        <div class="ms-val hp">${card.hp}</div>
+        <div class="ms-label">生命值</div>
+      </div>
+      <div class="modal-stat">
+        <div class="ms-val def">${card.cost}</div>
+        <div class="ms-label">费用</div>
+      </div>
+    </div>
+    <div class="modal-card-desc">${card.desc}</div>
+  `;
+  
+  document.getElementById('cardModal').classList.add('show');
+}
+
+// 关闭模态框
+function closeModal() {
+  document.getElementById('cardModal').classList.remove('show');
+}
+
+// 购买物品
+function buyItem(itemId) {
+  const item = gameData.shopItems.find(i => i.id === itemId);
+  if (!item) return;
+  
+  // 简单的购买逻辑
+  showToast(`购买了 ${item.name}`, 'gold');
+}
+
+// 加载预设卡组
+function loadPreset(presetType) {
+  // 简单的预设卡组加载逻辑
+  showToast(`加载了 ${presetType === 'balanced' ? '平衡' : presetType === 'aggressive' ? '攻击' : presetType === 'defensive' ? '防御' : '特殊'}卡组`, 'success');
+}
+
+// 显示通知
+function showToast(message, type = 'info') {
+  const notifications = document.getElementById('notifications');
+  const toast = document.createElement('div');
+  toast.className = `toast ${type}`;
+  toast.textContent = message;
+  notifications.appendChild(toast);
+  
+  setTimeout(() => {
+    toast.remove();
+  }, 3000);
+}
+
+// 设置事件监听器
+function setupEventListeners() {
+  // 导航标签点击事件
+  document.querySelectorAll('.nav-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const pageId = tab.dataset.page;
+      goToPage(pageId);
+    });
+  });
+  
+  // 移动端导航点击事件
+  document.querySelectorAll('.mobile-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      const pageId = tab.dataset.page;
+      goToPage(pageId);
+    });
+  });
+  
+  // 商店标签点击事件
+  document.querySelectorAll('.shop-tab').forEach(tab => {
+    tab.addEventListener('click', () => {
+      document.querySelectorAll('.shop-tab').forEach(t => t.classList.remove('active'));
+      tab.classList.add('active');
+      // 这里可以添加商店分类切换逻辑
+    });
+  });
+  
+  // 过滤按钮点击事件
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      // 这里可以添加卡牌过滤逻辑
+    });
+  });
+}
+
+// 页面加载完成后初始化游戏
+document.addEventListener('DOMContentLoaded', initGame);

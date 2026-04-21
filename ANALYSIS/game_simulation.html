@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>卡灵战境 - 游戏模拟</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC',sans-serif;background:#0a0a14;color:#e0e0f0;min-height:100vh}
+.gc{max-width:1200px;margin:0 auto;padding:20px}
+.gh{background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:16px;padding:20px;margin-bottom:20px;display:flex;justify-content:space-between;align-items:center;border:1px solid #2a2a4a}
+.gt{font-size:28px;color:#ffd700;text-shadow:0 0 20px rgba(255,215,0,.4)}
+.pi{display:flex;gap:20px}
+.st{text-align:center}
+.sv{font-size:20px;color:#ffd700;font-weight:bold}
+.sl{font-size:11px;color:#8888aa}
+.nt{display:flex;gap:8px;margin-bottom:20px;flex-wrap:wrap}
+.nb{padding:12px 24px;background:#1a1a2e;border:1px solid #2a2a4a;border-radius:8px;cursor:pointer;color:#8888aa;transition:all .3s;font-size:14px}
+.nb:hover{background:#2a2a4a;color:#ffd700}
+.na{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a1a2e;font-weight:bold;border-color:#ffd700}
+.pl{display:none;background:#1a1a2e;border-radius:16px;padding:24px;border:1px solid #2a2a4a}
+.ps{display:block}
+.pt{font-size:20px;color:#ffd700;margin-bottom:20px;padding-bottom:10px;border-bottom:1px solid #2a2a4a}
+.cg{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
+.cd{background:linear-gradient(145deg,#252540,#1e1e38);border-radius:12px;padding:12px;cursor:pointer;transition:all .3s;border:2px solid #3a3a5a;position:relative;overflow:hidden}
+.cd:hover{transform:translateY(-8px) scale(1.05);border-color:#ffd700;box-shadow:0 10px 30px rgba(255,215,0,.3)}
+.cb{position:absolute;top:0;left:0;right:0;height:60%;background:linear-gradient(180deg,rgba(255,215,0,.1),transparent)}
+.cc{position:absolute;top:-8px;left:-8px;width:32px;height:32px;background:linear-gradient(135deg,#2196f3,#1976d2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:bold;font-size:14px;border:2px solid #fff}
+.ce{position:absolute;top:8px;right:8px;font-size:20px}
+.cn{font-size:13px;font-weight:bold;color:#fff;margin-bottom:6px;margin-top:20px;text-align:center}
+.cs{display:flex;justify-content:space-between;font-size:12px;color:#aaa}
+.ca{color:#ff6b6b}.ch{color:#4caf50}
+.cr{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);font-size:10px;padding:2px 8px;border-radius:10px}
+.rN{background:#888}.rR{background:#2196f3}.rSR{background:#9c27b0}.rSSR{background:#ff9800}.rUR{background:linear-gradient(90deg,#ffd700,#ff8c00);color:#1a1a2e}
+.ba{background:linear-gradient(180deg,#0f0f1a 0%,#1a1a2e 50%,#0f0f1a 100%);border-radius:16px;padding:20px;min-height:500px}
+.bf{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.bs,.be{width:45%;text-align:center}
+.si{font-size:14px;color:#888;margin-bottom:10px}
+.bc{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.bd{width:80px;height:110px;background:linear-gradient(145deg,#252540,#1e1e38);border-radius:8px;border:2px solid #3a3a5a;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;transition:all .3s}
+.bd.ca{border-color:#ff6b6b;animation:pa 1s infinite}
+@keyframes pa{0%,100%{box-shadow:0 0 10px rgba(255,107,107,.5)}50%{box-shadow:0 0 25px rgba(255,107,107,.8)}}
+.bd .bn{font-size:10px;color:#fff;margin-bottom:4px}
+.bd .bcst{font-size:12px;color:#ffd700;font-weight:bold}
+.bd .bat{position:absolute;bottom:4px;left:4px;font-size:11px;color:#ff6b6b}
+.bd .bhp{position:absolute;bottom:4px;right:4px;font-size:11px;color:#4caf50}
+.bd .bel{position:absolute;top:2px;right:2px;font-size:14px}
+.vd{font-size:36px;color:#ffd700;text-shadow:0 0 20px rgba(255,215,0,.5)}
+.bk{display:flex;justify-content:center;gap:16px;margin-top:20px;flex-wrap:wrap}
+.btn{padding:12px 28px;border:none;border-radius:8px;font-size:14px;font-weight:bold;cursor:pointer;transition:all .3s}
+.bp{background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a1a2e}
+.bp:hover{transform:scale(1.05);box-shadow:0 5px 20px rgba(255,215,0,.4)}
+.bs2{background:#2a2a4a;color:#ffd700;border:1px solid #ffd700}
+.bdng{background:linear-gradient(135deg,#f44336,#d32f2f);color:#fff}
+.bl{margin-top:20px;background:#0f0f1a;border-radius:8px;padding:12px;max-height:120px;overflow-y:auto;font-size:12px}
+.le{padding:4px 0;border-bottom:1px solid #1a1a2e}
+.ld{color:#ff6b6b}.lh{color:#4caf50}.ls{color:#ffd700}
+.hc{width:100%;height:20px;background:#2a2a4a;border-radius:10px;overflow:hidden;margin:10px 0}
+.hb{height:100%;background:linear-gradient(90deg,#4caf50,#8bc34a);border-radius:10px;transition:width .5s}
+.hb.lw{background:linear-gradient(90deg,#f44336,#ff5722)}
+.hb.mw{background:linear-gradient(90deg,#ff9800,#ffc107}
+.mc{display:flex;gap:6px;justify-content:center;margin:10px 0}
+.mc2{width:30px;height:30px;background:#1a1a2e;border:2px solid #2196f3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;color:#2196f3;transition:all .3s}
+.mc2.fl{background:linear-gradient(135deg,#2196f3,#1976d2);color:#fff;box-shadow:0 0 15px rgba(33,150,243,.6)}
+.si2{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:20px}
+.sit{background:linear-gradient(145deg,#252540,#1e1e38);border-radius:12px;padding:20px;border:1px solid #3a3a5a;text-align:center;transition:all .3s}
+.sit:hover{border-color:#ffd700;transform:translateY(-5px)}
+.sit .ic{font-size:48px;margin-bottom:10px}
+.sit .in{color:#fff;font-weight:bold;margin-bottom:8px}
+.sit .id{color:#8888aa;font-size:12px;margin-bottom:12px}
+.sit .ip{color:#ffd700;font-size:18px;font-weight:bold}
+.sc{max-width:700px;margin:0 auto}
+.sd{background:linear-gradient(145deg,#1e1e38,#252540);border-radius:16px;padding:30px;border:1px solid #3a3a5a}
+.ss{color:#ffd700;font-weight:bold;margin-bottom:15px;font-size:16px;display:flex;align-items:center;gap:10px}
+.sa{width:40px;height:40px;background:linear-gradient(135deg,#ffd700,#ff8c00);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px}
+.st2{color:#e0e0f0;line-height:1.8;font-size:15px;min-height:60px}
+.sch{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.sch2{padding:12px 20px;background:#1a1a2e;border:1px solid #3a3a5a;border-radius:8px;cursor:pointer;color:#c8c8d8;transition:all .3s;text-align:left}
+.sch2:hover{background:#2a2a4a;border-color:#ffd700;color:#ffd700}
+.db{display:grid;grid-template-columns:1fr 300px;gap:20px}
+.dl{display:flex;flex-direction:column;gap:8px}
+.dci{display:flex;align-items:center;gap:10px;padding:10px;background:#16213e;border-radius:8px;cursor:pointer;transition:all .3s}
+.dci:hover{background:#1e2a4a}
+.dci.in{border:1px solid #4caf50}
+.dci .cc2{width:28px;height:28px;background:#2196f3;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:bold}
+.dci .cn2{flex:1;font-size:13px}
+.dci .coc{color:#8888aa;font-size:12px}
+.cdk{background:#16213e;border-radius:12px;padding:16px;position:sticky;top:20px}
+.dt{color:#ffd700;margin-bottom:12px;font-size:16px}
+.dcc{color:#8888aa;font-size:12px;margin-bottom:12px}
+.dcl{display:flex;flex-direction:column;gap:6px;max-height:400px;overflow-y:auto}
+.ag{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:16px}
+.ach{background:linear-gradient(145deg,#1e1e38,#252540);border-radius:12px;padding:16px;border:1px solid #3a3a5a;display:flex;gap:16px;align-items:center;transition:all .3s}
+.ach.un{border-color:#ffd700;background:linear-gradient(145deg,#2a2a4a,#1e1e38)}
+.ach.lk{opacity:.5}
+.ach .ai{font-size:36px;width:60px;height:60px;background:#1a1a2e;border-radius:12px;display:flex;align-items:center;justify-content:center}
+.ach.un .ai{background:linear-gradient(135deg,#ffd700,#ff8c00)}
+.ach .an{color:#fff;font-weight:bold;margin-bottom:4px}
+.ach .ad{color:#8888aa;font-size:12px}
+.ach .ar{color:#4caf50;font-size:11px;margin-top:4px}
+.cf{display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap}
+.fb{padding:8px 16px;background:#1a1a2e;border:1px solid #2a2a4a;border-radius:20px;color:#8888aa;cursor:pointer;font-size:12px;transition:all .3s}
+.fb:hover,.fb.ac{background:#ffd700;color:#1a1a2e;border-color:#ffd700}
+.to{position:fixed;bottom:30px;left:50%;transform:translateX(-50%) translateY(100px);background:linear-gradient(135deg,#ffd700,#ff8c00);color:#1a1a2e;padding:16px 32px;border-radius:30px;font-weight:bold;opacity:0;transition:all .5s;z-index:1000}
+.to.sh{opacity:1;transform:translateX(-50%) translateY(0)}
+.br{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.9);display:none;align-items:center;justify-content:center;z-index:100;flex-direction:column}
+.br.sh{display:flex}
+.rt{font-size:64px;font-weight:bold;margin-bottom:30px;text-shadow:0 0 50px currentColor}
+.rv{color:#ffd700}.rd{color:#f44336}
+.hcd{display:flex;justify-content:center;margin-top:20px;position:relative;height:140px}
+.hc2{width:90px;height:120px;background:linear-gradient(145deg,#252540,#1e1e38);border-radius:10px;border:2px solid #3a3a5a;position:absolute;transition:all .4s;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.hc2:hover{transform:translateY(-30px) scale(1.1);z-index:10;border-color:#ffd700}
+.hc2.pl{border-color:#4caf50}
+.hc2 .hcc{font-size:16px;color:#ffd700;font-weight:bold;margin-bottom:4px}
+.hc2 .hcn{font-size:10px;color:#fff;text-align:center}
+@media(max-width:768px){.db{grid-template-columns:1fr}.gh{flex-direction:column;gap:15px}.bf{flex-direction:column;gap:20px}.vd{transform:rotate(90deg)}}
+</style>
+</head>
+<body>
+<div class="gc">
+<div class="gh">
+<div class="gt">🎴 卡灵战境</div>
+<div class="pi">
+<div class="st"><div class="sv">1,280</div><div class="sl">💰 金币</div></div>
+<div class="st"><div class="sv">58</div><div class="sl">💎 钻石</div></div>
+<div class="st"><div class="sv">12</div><div class="sl">⭐ 等级</div></div>
+</div>
+</div>
+<div class="nt">
+<div class="nb na" data-p="home">🏠 首页</div>
+<div class="nb" data-p="collection">🃏 收藏</div>
+<div class="nb" data-p="deck">📚 卡组</div>
+<div class="nb" data-p="battle">⚔️ 战斗</div>
+<div class="nb" data-p="shop">🛒 商店</div>
+<div class="nb" data-p="story">📖 剧情</div>
+<div class="nb" data-p="achievements">🏆 成就</div>
+</div>
+
+<div class="pl ps" id="panel-home">
+<div class="pt">🎮 欢迎来到卡灵战境</div>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px">
+<div style="background:linear-gradient(135deg,#1a237e,#0d47a1);padding:24px;border-radius:12px;text-align:center;cursor:pointer" onclick="switchP('battle')"><div style="font-size:48px;margin-bottom:10px">⚔️</div><div style="color:#fff;font-weight:bold">开始战斗</div><div style="color:#90caf9;font-size:12px;margin-top:5px">挑战AI对手</div></div>
+<div style="background:linear-gradient(135deg,#4a148c,#7b1fa2);padding:24px;border-radius:12px;text-align:center;cursor:pointer" onclick="switchP('story')"><div style="font-size:48px;margin-bottom:10px">📖</div><div style="color:#fff;font-weight:bold">故事模式</div><div style="color:#ce93d8;font-size:12px;margin-top:5px">第3章进行中</div></div>
+<div style="background:linear-gradient(135deg,#e65100,#f57c00);padding:24px;border-radius:12px;text-align:center;cursor:pointer" onclick="switchP('shop')"><div style="font-size:48px;margin-bottom:10px">🛒</div><div style="color:#fff;font-weight:bold">商店</div><div style="color:#ffcc80;font-size:12px;margin-top:5px">限时特惠中!</div></div>
+<div style="background:linear-gradient(135deg,#00695c,#00897b);padding:24px;border-radius:12px;text-align:center;cursor:pointer" onclick="switchP('deck')"><div style="font-size:48px;margin-bottom:10px">📚</div><div style="color:#fff;font-weight:bold">卡组管理</div><div style="color:#80cbc4;font-size:12px;margin-top:5px">当前: 3套卡组</div></div>
+</div>
+<div style="margin-top:24px">
+<h3 style="color:#ffd700;margin-bottom:12px">📊 今日数据</h3>
+<div style="display:flex;gap:16px;flex-wrap:wrap">
+<div style="flex:1;min-width:120px;background:#16213e;padding:16px;border-radius:8px;text-align:center"><div style="color:#4caf50;font-size:24px;font-weight:bold">3</div><div style="color:#888;font-size:12px">胜场</div></div>
+<div style="flex:1;min-width:120px;background:#16213e;padding:16px;border-radius:8px;text-align:center"><div style="color:#f44336;font-size:24px;font-weight:bold">1</div><div style="color:#888;font-size:12px">负场</div></div>
+<div style="flex:1;min-width:120px;background:#16213e;padding:16px;border-radius:8px;text-align:center"><div style="color:#ffd700;font-size:24px;font-weight:bold">75%</div><div style="color:#888;font-size:12px">胜率</div></div>
+<div style="flex:1;min-width:120px;background:#16213e;padding:16px;border-radius:8px;text-align:center"><div style="color:#2196f3;font-size:24px;font-weight:bold">2</div><div style="color:#888;font-size:12px">连胜</div></div>
+</div>
+</div>
+</div>
+
+<div class="pl" id="panel-collection">
+<div class="pt">🃏 卡牌收藏 <span style="color:#888;font-size:14px">(98/120)</span></div>
+<div class="cf">
+<div class="fb ac">全部</div><div class="fb">N</div><div class="fb">R</div><div class="fb">SR</div><div class="fb">SSR</div><div class="fb">UR</div><div class="fb">🔥</div><div class="fb">💧</div><div class="fb">🌿</div>
+</div>
+<div class="cg" id="colG"></div>
+</div>
+
+<div class="pl" id="panel-deck">
+<div class="pt">📚 卡组构建</div>
+<div class="db">
+<div><h3 style="color:#888;margin-bottom:12px;font-size:14px">选择卡牌 (点击添加/移除)</h3>
+<div class="dl" id="deckL"></div>
+</div>
+<div class="cdk">
+<div class="dt">⚔️ 当前卡组</div>
+<div class="dcc">0/12 张卡牌</div>
+<div class="dcl" id="curD"></div>
+<div style="margin-top:16px;display:flex;gap:8px">
+<button class="btn bs2" style="flex:1;font-size:12px;padding:10px" onclick="saveDeck()">保存卡组</button>
+<button class="btn bdng" style="flex:1;font-size:12px;padding:10px" onclick="clearDeck()">清空</button>
+</div>
+</div>
+</div>
+</div>
+
+<div class="pl" id="panel-battle">
+<div class="pt">⚔️ 战斗模拟</div>
+<div class="ba">
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+<div style="flex:1">
+<div style="color:#888;font-size:12px;margin-bottom:4px">👤 玩家</div>
+<div class="hc"><div class="hb" id="pHPb" style="width:100%"></div></div>
+<div style="color:#ffd700;font-size:14px" id="pHPt">30/30 HP</div>
+</div>
+<div style="width:80px;text-align:center"><div style="color:#ffd700;font-size:24px">VS</div></div>
+<div style="flex:1">
+<div style="text-align:right">
+<div style="color:#888;font-size:12px;margin-bottom:4px">🤖 AI对手</div>
+<div class="hc"><div class="hb" id="eHPb" style="width:100%"></div></div>
+<div style="color:#f44336;font-size:14px" id="eHPt">30/30 HP</div>
+</div>
+</div>
+</div>
+<div class="mc" id="manaC"></div>
+<div style="text-align:center;color:#2196f3;font-size:12px;margin-bottom:10px">法力: <span id="curM">0</span>/<span id="maxM">10</span></div>
+<div class="bf">
+<div class="bs"><div class="si">你的战场</div><div class="bc" id="pF"></div></div>
+<div class="vd">⚔️</div>
+<div class="be"><div class="si">敌方战场</div><div class="bc" id="eF"></div></div>
+</div>
+<div class="hcd" id="hand"></div>
+<div class="bk">
+<button class="btn bp" onclick="deploy()">部署选中的牌</button>
+<button class="btn bs2" onclick="endTurn()">结束回合</button>
+<button class="btn bdng" onclick="retreat()">撤退</button>
+</div>
+<div class="bl" id="log"><div class="le" style="color:#888">战斗开始! 点击手牌选中，然后点击部署。</div></div>
+</div>
+</div>
+
+<div class="pl" id="panel-shop">
+<div class="pt">🛒 商店</div>
+<h3 style="color:#ffd700;margin-bottom:16px">🔥 限时特惠</h3>
+<div class="si2">
+<div class="sit"><div class="ic">🎁</div><div class="in">新手礼包</div><div class="id">包含10张R卡 + 100金币</div><div class="ip">¥6</div><button class="btn bp" style="margin-top:10px;width:100%">购买</button></div>
+<div class="sit" style="border-color:#ff9800"><div class="ic">👑</div><div class="in">月卡</div><div class="id">每日10次抽卡 + 专属卡框</div><div style="color:#ff9800;font-size:12px;text-decoration:line-through">¥30</div><div class="ip">¥25</div><button class="btn bp" style="margin-top:10px;width:100%">购买</button></div>
+<div class="sit"><div class="ic">⚔️</div><div class="in">战令 (本季)</div><div class="id">50级奖励，含限定SSR卡牌</div><div class="ip">¥45</div><button class="btn bs2" style="margin-top:10px;width:100%">购买</button></div>
+<div class="sit"><div class="ic">💰</div><div class="in">金币礼包</div><div class="id">500金币</div><div class="ip">¥6</div><button class="btn bs2" style="margin-top:10px;width:100%">购买</button></div>
+<div class="sit"><div class="ic">💎</div><div class="in">钻石礼包</div><div class="id">100钻石 + 10连抽券</div><div class="ip">¥68</div><button class="btn bs2" style="margin-top:10px;width:100%">购买</button></div>
+<div class="sit"><div class="ic">🎯</div><div class="in">抽卡次数包</div><div class="id">20次抽卡机会</div><div class="ip">¥30</div><button class="btn bs2" style="margin-top:10px;width:100%">购买</button></div>
+</div>
+</div>
+
+<div class="pl" id="panel-story">
+<div class="pt">📖 故事模式</div>
+<div style="display:flex;justify-content:center;gap:10px;margin-bottom:20px;flex-wrap:wrap">
+<div style="padding:8px 16px;background:#4caf50;border-radius:20px;color:#fff;font-size:12px">第1章 ✓</div>
+<div style="padding:8px 16px;background:#4caf50;border-radius:20px;color:#fff;font-size:12px">第2章 ✓</div>
+<div style="padding:8px 16px;background:linear-gradient(135deg,#ffd700,#ff8c00);border-radius:20px;color:#1a1a2e;font-size:12px;font-weight:bold">第3章 ●</div>
+<div style="padding:8px 16px;background:#2a2a4a;border-radius:20px;color:#666;font-size:12px">第4章</div>
+<div style="padding:8px 16px;background:#2a2a4a;border-radius:20px;color:#666;font-size:12px">第5章</div>
+<div style="padding:8px 16px;background:#2a2a4a;border-radius:20px;color:#666;font-size:12px">第6章</div>
+</div>
+<div class="sc">
+<div class="sd">
+<div class="ss"><div class="sa">👤</div><span>刘备</span></div>
+<div class="st2" id="stT">"二位贤弟，今日我们在此桃园结为异姓兄弟，如何？"</div>
+<div class="sch" id="stC">
+<div class="sch2" onclick="advSt()">"愿意！能与你二位结为兄弟，是我一生的荣幸。"</div>
+<div class="sch2" onclick="advSt()">"此事重大，容我三思。"</div>
+</div>
+</div>
+</div>
+</div>
+
+<div class="pl" id="panel-achievements">
+<div class="pt">🏆 成就系统 <span style="color:#888;font-size:14px">(12/24 已解锁)</span></div>
+<div class="ag" id="achG"></div>
+</div>
+</div>
+
+<div class="br" id="br">
+<div class="rt" id="rt">🏆 胜利!</div>
+<div style="color:#888;font-size:18px;margin-bottom:20px" id="rd">+20 金币 | +1 经验</div>
+<button class="btn bp" onclick="closeBr()">返回主页</button>
+</div>
+
+<div class="to" id="to"></div>
+
+<script>
+var EL={fire:'🔥',water:'💧',wood:'🌿',thunder:'⚡',light:'✨',dark:'🌑',earth:'🪨'};
+var CA=[
+{id:1,name:'火焰战士',co:2,at:15,hp:20,el:'fire',ra:'R'},
+{id:2,name:'水流护卫',co:2,at:12,hp:25,el:'water',ra:'R'},
+{id:3,name:'森林德鲁伊',co:3,at:18,hp:22,el:'wood',ra:'R'},
+{id:4,name:'雷电法师',co:4,at:25,hp:15,el:'thunder',ra:'SR'},
+{id:5,name:'圣光骑士',co:5,at:22,hp:30,el:'light',ra:'SR'},
+{id:6,name:'暗影刺客',co:3,at:28,hp:12,el:'dark',ra:'SR'},
+{id:7,name:'大地巨人',co:6,at:20,hp:45,el:'earth',ra:'R'},
+{id:8,name:'龙焰领主',co:7,at:35,hp:35,el:'fire',ra:'SSR'},
+{id:9,name:'海皇波塞冬',co:8,at:30,hp:40,el:'water',ra:'SSR'},
+{id:10,name:'永恒橡树',co:6,at:15,hp:50,el:'wood',ra:'SSR'},
+{id:11,name:'天罚之眼',co:9,at:50,hp:25,el:'thunder',ra:'UR'},
+{id:12,name:'炽天使长',co:10,at:40,hp:50,el:'light',ra:'UR'},
+{id:13,name:'炎魔领主',co:4,at:20,hp:18,el:'fire',ra:'R'},
+{id:14,name:'潮汐之子',co:3,at:14,hp:20,el:'water',ra:'R'},
+{id:15,name:'丛林虎',co:5,at:24,hp:22,el:'wood',ra:'SR'},
+{id:16,name:'小火苗',co:1,at:8,hp:10,el:'fire',ra:'N'},
+{id:17,name:'水珠',co:1,at:6,hp:12,el:'water',ra:'N'},
+{id:18,name:'嫩芽',co:1,at:5,hp:14,el:'wood',ra:'N'}
+];
+var ACH=[
+{id:1,name:'初出茅庐',desc:'赢得第一场战斗',rew:'100金币',ic:'🎖️',un:true},
+{id:2,name:'连胜战士',desc:'达成3连胜',rew:'200金币',ic:'🔥',un:true},
+{id:3,name:'连胜大师',desc:'达成5连胜',rew:'SSR卡牌',ic:'⚡',un:false},
+{id:4,name:'收藏家',desc:'收集50张不同卡牌',rew:'500金币',ic:'📚',un:true},
+{id:5,name:'传说猎人',desc:'获得一张UR卡牌',rew:'UR卡自选',ic:'👑',un:false},
+{id:6,name:'章节完成者',desc:'通关第一章',rew:'300金币',ic:'📖',un:true},
+{id:7,name:'元素大师',desc:'使用所有7种元素各获胜10次',rew:'限定卡框',ic:'🎨',un:false},
+{id:8,name:'10级晋升',desc:'达到10级',rew:'500钻石',ic:'⭐',un:true},
+{id:9,name:'首次十连',desc:'进行第一次十连抽卡',rew:'10连抽券',ic:'🎁',un:false},
+{id:10,name:'卡组构建师',desc:'创建3套不同卡组',rew:'卡组栏位+1',ic:'🛠️',un:true},
+{id:11,name:'每日活跃',desc:'每天登录并完成3场战斗',rew:'50金币',ic:'📅',un:false},
+{id:12,name:'月卡用户',desc:'购买月卡',rew:'专属月卡卡框',ic:'💳',un:false}
+];
+var S={pH:30,pMx:30,eH:30,eMx:30,ma:0,mxM:10,tr:1,myT:true,hd:[],fld:[],efld:[],sel:null,dk:[],str:2};
+
+function switchP(id){
+document.querySelectorAll('.pl').forEach(function(p){p.classList.remove('ps')});
+document.querySelectorAll('.nb').forEach(function(t){t.classList.remove('na')});
+document.getElementById('panel-'+id).classList.add('ps');
+document.querySelector('[data-p="'+id+'"]').classList.add('na');
+if(id==='collection')rCol();
+if(id==='deck')rDeck();
+if(id==='achievements')rAch();
+if(id==='battle')initB();
+}
+document.querySelectorAll('.nb').forEach(function(t){t.addEventListener('click',function(){switchP(this.dataset.p)})});
+
+function rCol(){
+var g=document.getElementById('colG');
+g.innerHTML=CA.map(function(c){return'<div class="cd" onclick="toas(\''+c.name+' - '+EL[c.el]+' '+c.ra+'\')"><div class="cb"></div><div class="cc">'+c.co+'</div><div class="ce">'+EL[c.el]+'</div><div class="cn">'+c.name+'</div><div class="cs"><span class="ca">⚔️'+c.at+'</span><span class="ch">❤️'+c.hp+'</span></div><div class="cr r'+c.ra+'">'+c.ra+'</div></div>'}).join('');
+}
+
+function rDeck(){
+var l=document.getElementById('deckL');
+l.innerHTML=CA.map(function(c){return'<div class="dci '+(S.dk.includes(c.id)?'in':'')+'" onclick="tdD('+c.id+')"><div class="cc2">'+c.co+'</div><div class="cn2">'+EL[c.el]+' '+c.name+'</div><div class="coc">'+(S.dk.filter(function(x){return x===c.id}).length)+'x</div></div>'}).join('');
+rCurD();
+}
+function tdD(id){
+var i=S.dk.indexOf(id);
+if(i>-1){S.dk.splice(i,1)}else if(S.dk.length<12){S.dk.push(id)}else{toas('卡组已满！(12张)');return;}
+rDeck();
+}
+function rCurD(){
+var l=document.getElementById('curD');
+var cnt={};
+S.dk.forEach(function(id

@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡灵战境 - 上线目标紧急更新</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: linear-gradient(135deg, #1a0a0a 0%, #2a0a1a 100%); color: #e0e0f0; min-height: 100vh; padding: 20px; }
+.container { max-width: 900px; margin: 0 auto; }
+header { text-align: center; padding: 30px 0; border-bottom: 2px solid rgba(255, 50, 50, 0.4); margin-bottom: 30px; background: rgba(255,30,30,0.08); border-radius: 16px; }
+h1 { font-size: 28px; color: #ff5050; text-shadow: 0 0 20px rgba(255, 80, 80, 0.5); margin-bottom: 10px; }
+.subtitle { color: #ffaa00; font-size: 16px; font-weight: bold; }
+.days-left { font-size: 48px; font-weight: 900; color: #ffd700; text-shadow: 0 0 30px rgba(255,215,0,0.6); margin: 16px 0; }
+.section { background: rgba(255,255,255,0.05); border-radius: 16px; padding: 24px; margin-bottom: 20px; border: 1px solid rgba(255,100,100,0.2); }
+.section.urgent { border-color: rgba(255,50,50,0.4); background: rgba(255,50,50,0.05); }
+.section.warning { border-color: rgba(255,150,0,0.4); background: rgba(255,150,0,0.05); }
+.section.ok { border-color: rgba(0,200,100,0.4); background: rgba(0,200,100,0.05); }
+h2 { font-size: 18px; margin-bottom: 16px; padding-left: 12px; }
+.urgent h2 { color: #ff7070; border-left: 4px solid #ff5050; }
+.warning h2 { color: #ffaa00; border-left: 4px solid #ff9600; }
+.ok h2 { color: #00c864; border-left: 4px solid #00a050; }
+.list-item { padding: 12px 0; border-bottom: 1px solid rgba(255,255,255,0.05); display: flex; justify-content: space-between; align-items: center; }
+.list-item:last-child { border-bottom: none; }
+.item-name { color: #d0d0e0; }
+.tag { padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: bold; }
+.tag-critical { background: rgba(255,50,50,0.3); color: #ff5050; }
+.tag-blocked { background: rgba(255,150,0,0.3); color: #ff9600; }
+.tag-available { background: rgba(0,200,100,0.3); color: #00c864; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.card { background: rgba(255,255,255,0.08); border-radius: 12px; padding: 16px; border: 1px solid rgba(255,255,255,0.1); text-align: center; }
+.card-value { font-size: 32px; font-weight: 900; color: #ffd700; }
+.card-label { font-size: 13px; color: #aaa; margin-top: 4px; }
+.timeline { display: flex; gap: 8px; margin-top: 16px; }
+.timeline-item { flex: 1; background: rgba(255,255,255,0.05); border-radius: 8px; padding: 12px 8px; text-align: center; font-size: 11px; }
+.timeline-item .day { font-size: 18px; font-weight: bold; color: #ffd700; }
+.timeline-item .label { color: #888; margin-top: 4px; }
+.timeline-item.done { background: rgba(0,200,100,0.15); border: 1px solid rgba(0,200,100,0.3); }
+.timeline-item.done .day { color: #00c864; }
+.timeline-item.current { background: rgba(255,215,0,0.15); border: 1px solid rgba(255,215,0,0.3); }
+.timeline-item.current .day { color: #ffd700; }
+.timeline-item.future { background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.08); }
+footer { text-align: center; padding: 20px; color: #666; font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="container">
+<header>
+  <h1>🚨 上线目标紧急更新</h1>
+  <p class="subtitle">卡灵战境 · Kaling Battle</p>
+  <div class="days-left">4天</div>
+  <p class="subtitle">目标日期：2026年4月15日</p>
+</header>
+
+<section class="section urgent">
+  <h2>⚠️ 剩余工作量评估</h2>
+  <div class="grid">
+    <div class="card">
+      <div class="card-value">4项</div>
+      <div class="card-label">P1待完成</div>
+    </div>
+    <div class="card">
+      <div class="card-value">95%</div>
+      <div class="card-label">当前完成度</div>
+    </div>
+    <div class="card">
+      <div class="card-value">4天</div>
+      <div class="card-label">剩余时间</div>
+    </div>
+    <div class="card">
+      <div class="card-value">5%</div>
+      <div class="card-label">剩余工作量</div>
+    </div>
+  </div>
+</section>
+
+<section class="section warning">
+  <h2>🎯 P1待完成项（4项）</h2>
+  <div class="list-item">
+    <span class="item-name">天梯段位系统（青铜→大师）</span>
+    <span class="tag tag-blocked">4天</span>
+  </div>
+  <div class="list-item">
+    <span class="item-name">卡池扩充至200+（当前~100）</span>
+    <span class="tag tag-blocked">4天</span>
+  </div>
+  <div class="list-item">
+    <span class="item-name">正式音效文件（15个P0）</span>
+    <span class="tag tag-blocked">4天</span>
+  </div>
+  <div class="list-item">
+    <span class="item-name">护盾破碎特效+暴击特写</span>
+    <span class="tag tag-blocked">4天</span>
+  </div>
+</section>
+
+<section class="section ok">
+  <h2>✅ 已完成（核心功能）</h2>
+  <div class="list-item">
+    <span class="item-name">ML Kit AR扫描集成</span>
+    <span class="tag tag-available">完成</span>
+  </div>
+  <div class="list-item">
+    <span class="item-name">音效框架（ProceduralSoundGenerator）</span>
+    <span class="tag tag-available">完成</span>
+  </div>
+  <div class="list-item">
+    <span class="item-name">战斗系统（粒子/光线/三段式动画）</span>
+    <span class="tag tag-available">完成</span>
+  </div>
+  <div class="list-item">
+    <span class="item-name">全部UI界面</span>
+    <span class="tag tag-available">完成</span>
+  </div>
+  <div class="list-item">
+    <span class="item-name">SSR召唤演出（SNAP风格）</span>
+    <span class="tag tag-available">完成</span>
+  </div>
+</section>
+
+<section class="section">
+  <h2>📅 倒计时时间线</h2>
+  <div class="timeline">
+    <div class="timeline-item done">
+      <div class="day">今天</div>
+      <div class="label">4月11日</div>
+    </div>
+    <div class="timeline-item current">
+      <div class="day">明天</div>
+      <div class="label">4月12日</div>
+    </div>
+    <div class="timeline-item future">
+      <div class="day">第3天</div>
+      <div class="label">4月13日</div>
+    </div>
+    <div class="timeline-item future">
+      <div class="day">第4天</div>
+      <div class="label">4月14日</div>
+    </div>
+    <div class="timeline-item future">
+      <div class="day">🚀 上线</div>
+      <div class="label">4月15日</div>
+    </div>
+  </div>
+</section>
+
+<section class="section urgent">
+  <h2>⚡ 4天冲刺建议</h2>
+  <div class="list-item">
+    <span class="item-name">🔥 天梯系统 → 精简版（只做5级段位框架）</span>
+  </div>
+  <div class="list-item">
+    <span class="item-name">🔥 卡池 → 程序化生成批量N/R卡快速填充</span>
+  </div>
+  <div class="list-item">
+    <span class="item-name">🔥 音效 → 继续用ProceduralSoundGenerator</span>
+  </div>
+  <div class="list-item">
+    <span class="item-name">🔥 护盾暴击 → Flame粒子快速实现</span>
+  </div>
+  <div class="list-item">
+    <span class="item-name">🔥 exec受限问题 → 必须先解决</span>
+  </div>
+</section>
+
+<section class="section urgent">
+  <h2>🔴 关键阻塞</h2>
+  <div class="list-item">
+    <span class="item-name">exec权限受限（allowlist miss，约110小时）</span>
+    <span class="tag tag-critical">致命</span>
+  </div>
+  <div class="card" style="margin-top:12px; text-align:left">
+    <div class="card-label" style="color:#ff7070;font-weight:bold;margin-bottom:8px">必须立即执行：</div>
+    <div style="color:#ccc;font-size:13px;line-height:1.8">
+      在Mac mini终端执行：<br>
+      <code style="background:rgba(255,80,80,0.2);padding:4px 8px;border-radius:4px;color:#ff7070">openclaw gateway restart</code><br><br>
+      4天上线目标，exec受限将导致无法编译构建！
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>卡灵战境 · Kaling Battle · AI+AR卡牌对战手游</p>
+  <p style="margin-top:4px;color:#ff7070">🚨 紧急：上线倒计时4天</p>
+</footer>
+</div>
+</body>
+</html>

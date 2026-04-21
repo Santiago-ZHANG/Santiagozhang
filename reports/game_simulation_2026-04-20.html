@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡灵战境 · 游戏模拟器 2026-04-20</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;background:#0a0a18;color:#e0e0f0;min-height:100vh;user-select:none}
+::-webkit-scrollbar{width:4px}::-webkit-scrollbar-thumb{background:#6C63FF;border-radius:2px}
+.screen{display:none;min-height:100vh}.screen.active{display:block}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#12122a;border-top:1px solid #2a2a4a;display:flex;z-index:200;padding-bottom:env(safe-area-inset-bottom,0)}
+.nav-btn{flex:1;padding:10px 4px;text-align:center;cursor:pointer;border:none;background:none;color:#555570;font-size:11px;transition:color .2s}
+.nav-btn.active{color:#6C63FF}.nav-btn .icon{display:block;font-size:20px;margin-bottom:2px}
+#home{background:linear-gradient(180deg,#0a0a18 0%,#1a1a2e 100%);padding:16px 16px 90px}
+.logo{font-size:20px;font-weight:900;background:linear-gradient(135deg,#6C63FF,#AB47BC,#FF6D00);-webkit-background-clip:text;-webkit-text-fill-color:transparent;letter-spacing:1px;margin-bottom:14px}
+.user-card{background:linear-gradient(135deg,#1a1a2e,#16213e);border-radius:16px;padding:18px;border:1px solid #2a2a4a;margin-bottom:14px;position:relative;overflow:hidden}
+.user-card::before{content:'';position:absolute;top:-40%;right:-10%;width:180px;height:180px;background:radial-gradient(circle,rgba(108,99,255,0.12),transparent 70%);pointer-events:none}
+.user-top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.avatar{width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,#6C63FF,#9C27B0);display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.user-info{flex:1}.user-info h3{font-size:16px;font-weight:700;color:#fff}.user-info .lv{font-size:11px;color:#6C63FF;margin-top:2px}
+.rank-badge{display:inline-flex;align-items:center;gap:3px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-top:3px}
+.rb{background:rgba(205,127,50,0.2);color:#CD7F32;border:1px solid #CD7F32}
+.rg{background:rgba(255,215,0,0.2);color:#FFD700;border:1px solid #FFD700}
+.coins{font-size:18px;font-weight:800;color:#FFD700;white-space:nowrap}
+.stats{display:flex;gap:14px;margin-top:8px}.stat{text-align:center}.stat .v{font-size:16px;font-weight:800;color:#6C63FF}.stat .l{font-size:10px;color:#666}
+.star-bar{margin-top:8px}.star-row{font-size:10px;color:#888;margin-bottom:3px}.pbar{background:#2a2a4a;height:5px;border-radius:5px;margin-top:4px}
+.pfill{height:5px;border-radius:5px;background:linear-gradient(90deg,#6C63FF,#AB47B0);width:60%}
+.act-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.act{background:#1a1a2e;border-radius:14px;padding:14px;cursor:pointer;border:1px solid #2a2a4a;transition:all .15s;position:relative;overflow:hidden}
+.act:active{transform:scale(0.97)}.act .t{font-size:15px;font-weight:800;color:#fff;margin-bottom:3px}.act .s{font-size:11px;color:#888}.act .ar{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:18px;color:#333}
+.battle{background:linear-gradient(135deg,#FF3D00,#FF6D00)!important;border-color:#FF6D00!important}
+.pve{background:linear-gradient(135deg,#6C63FF,#9C27B0)!important;border-color:#9C27B0!important}
+.deck{background:linear-gradient(135deg,#2196F3,#03DAC6)!important;border-color:#03DAC6!important}
+.ar{background:linear-gradient(135deg,#388E3C,#8BC34A)!important;border-color:#8BC34A!important}
+.ladder-card{background:#1a1a2e;border-radius:14px;padding:14px;border:1px solid #2a2a4a}
+.lc-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.lc-title{font-size:14px;font-weight:700;color:#fff}.lc-rank{font-size:20px;font-weight:900;color:#FFD700}.lc-sub{font-size:11px;color:#888}
+#cards,#deck,#shop,#story,#achievements{padding:14px;padding-bottom:90px}
+.ft{display:flex;gap:6px;overflow-x:auto;padding:12px 0;flex-shrink:0}
+.fc{padding:5px 13px;border-radius:20px;font-size:11px;border:1px solid #2a2a4a;background:#1a1a2e;color:#8888aa;cursor:pointer;white-space:nowrap;transition:all .15s}
+.fc.active{background:#6C63FF;color:#fff;border-color:#6C63FF}
+.cg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gc{border-radius:8px;overflow:hidden;cursor:pointer;transition:transform .15s}
+.gc:active{transform:scale(0.94)}.gc .art{height:100px;display:flex;align-items:center;justify-content:center;font-size:32px;position:relative}
+.gc .cost{position:absolute;top:4px;left:4px;width:20px;height:20px;border-radius:50%;background:rgba(0,0,0,0.75);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;color:#FFD700;border:2px solid #FFD700}
+.gc .strip{height:3px}.gc .inf{background:#1a1a2e;padding:6px 8px}
+.gc .nm{font-size:11px;font-weight:700;color:#e0e0f0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gc .el{font-size:10px;color:#888;margin-top:1px}
+.gc .sts{display:flex;gap:4px;margin-top:3px}
+.st{font-size:9px;padding:1px 5px;border-radius:3px}
+.sa{background:rgba(244,67,54,0.2);color:#F44336}.sh{background:rgba(76,175,80,0.2);color:#4CAF50}.sd{background:rgba(33,150,243,0.2);color:#2196F3}
+.rn .strip{background:#9e9e9e}.rr .strip{background:#2196F3}.rsr .strip{background:#9C27B0}.rssr .strip{background:#FF9800}.rur .strip{background:#F44336}
+.rn,.rr,.rsr,.rssr,.rur{border:1px solid}
+.cf .art,.cFire .art{background:linear-gradient(135deg,#FF5722,#FF9800)}
+.cw .art,.cWater .art{background:linear-gradient(135deg,#1976D2,#03A9F4)}
+.cb .art,.cWood .art{background:linear-gradient(135deg,#388E3C,#8BC34A)}
+.ct .art,.cThunder .art{background:linear-gradient(135deg,#7B1FA2,#E040FB)}
+.cl .art,.cLight .art{background:linear-gradient(135deg,#FFC107,#FFD700)}
+.cd .art,.cDark .art{background:linear-gradient(135deg,#212121,#424242)}
+.ce .art,.cEarth .art{background:linear-gradient(135deg,#795548,#A1887F)}
+.dk-card{background:#1a1a2e;border-radius:12px;padding:12px;border:1px solid #2a2a4a;display:flex;gap:10px;align-items:center;margin-bottom:8px;cursor:pointer;transition:all .15s}
+.dk-card:active{transform:scale(0.98)}.dk-card.sel{border-color:#6C63FF!important;background:#1e1e3a!important}
+.di{width:36px;height:50px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.di-info{flex:1}.di-info .dn{font-size:14px;font-weight:700;color:#e0e0f0}.di-info .ds{font-size:11px;color:#888;margin-top:1px}
+.di-info .de{font-size:10px;padding:1px 6px;border-radius:8px;margin-top:3px;display:inline-block}
+.deck-count{text-align:center;padding:12px;background:#1a1a2e;border-radius:12px;border:1px solid #2a2a4a;font-size:13px;color:#888}
+#battle{background:#0a0a18}
+.ba{min-height:calc(100vh - 60px);display:flex;flex-direction:column}
+.ez{height:38%;background:linear-gradient(180deg,#1a0505,#0a0a18);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px}
+.ez-label{font-size:10px;color:#FF5252;margin-bottom:4px}
+.pz{flex:1;background:linear-gradient(180deg,#0a0a18,#0a0a18);display:flex;flex-direction:column}
+.hud{display:flex;justify-content:space-between;align-items:center;padding:10px 16px}
+.hb{background:rgba(0,0,0,0.5);border-radius:10px;padding:7px 14px;text-align:center}
+.hl{font-size:9px;color:#888}.hv{font-size:18px;font-weight:800}.hv.p{color:#4FC3F7}.hv.e{color:#FF5252}
+.mana{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;padding:6px}
+.mg{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:800;border:2px solid}
+.mg.f{background:linear-gradient(135deg,#6C63FF,#AB47B0);border-color:#9C27B0;color:#fff;box-shadow:0 0 8px rgba(108,99,255,0.5)}
+.mg.e{background:#1a1a2e;border-color:#333;color:#444}
+.lanes{flex:1;display:flex;flex-direction:column;gap:6px;padding:0 14px}
+.lane{background:rgba(255,255,255,0.03);border-radius:8px;padding:8px;display:flex;gap:6px;min-height:64px;align-items:center;flex-wrap:wrap}
+.bc{width:48px;height:62px;border-radius:6px;overflow:hidden;position:relative;flex-shrink:0}
+.bc-cost{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:rgba(0,0,0,0.8);font-size:9px;display:flex;align-items:center;justify-content:center;color:#FFD700;font-weight:800}
+.bc-art{height:100%;display:flex;align-items:center;justify-content:center;font-size:22px}
+.bc-hp{position:absolute;bottom:2px;right:2px;font-size:9px;font-weight:700;color:#4CAF50;background:rgba(0,0,0,0.8);padding:1px 4px;border-radius:3px}
+.hand{display:flex;gap:6px;overflow-x:auto;padding:8px 14px;justify-content:center;flex-wrap:wrap}
+.hc{width:58px;height:76px;border-radius:8px;overflow:hidden;cursor:grab;flex-shrink:0;position:relative;border:2px solid transparent;transition:all .15s}
+.hc:active,.hc.sel{border-color:#FFD700;transform:scale(1.08);z-index:5}
+.hc .hc-cost{position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:rgba(0,0,0,0.8);font-size:9px;display:flex;align-items:center;justify-content:center;color:#FFD700;font-weight:800}
+.hc-art{height:100%;display:flex;align-items:center;justify-content:center;font-size:26px}
+.bacts{display:flex;gap:8px;padding:8px 14px 14px}
+.btn{flex:1;padding:11px;border-radius:10px;font-size:13px;font-weight:700;border:none;cursor:pointer;transition:all .15s;text-align:center}
+.btn:active{transform:scale(0.96)}
+.btn-eot{background:linear-gradient(135deg,#4CAF50,#2E7D32);color:#fff}.btn-eot:disabled{opacity:0.4}
+.btn-fp{background:linear-gradient(135deg,#FF9800,#FF5722);color:#fff}.btn-fp:disabled{opacity:0.4}
+.blog{background:rgba(0,0,0,0.4);margin:0 14px 8px;border-radius:8px;padding:8px;max-height:56px;overflow-y:auto;font-size:11px;color:#8888aa}
+.le{padding:1px 0}.ld{color:#F44336}.lh{color:#4CAF50}.lc{color:#FF9800;font-weight:bold}
+.shc{text-align:center;padding:14px;background:linear-gradient(135deg,#1a1a2e,#2a1a3e);border-radius:14px;margin-bottom:14px;border:1px solid #2a2a4a}
+.shc .sc{font-size:26px;font-weight:900;color:#FFD700}
+.pc{background:#1a1a2e;border-radius:14px;padding:16px;margin-bottom:10px;border:1px solid #2a2a4a;cursor:pointer;transition:all .15s;position:relative;overflow:hidden}
+.pc:active{transform:scale(0.98)}.pc.fea{border-color:#6C63FF}
+.pc .ftag{position:absolute;top:10px;right:10px;font-size:10px;background:#6C63FF;color:#fff;padding:2px 8px;border-radius:8px}
+.pc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px}
+.pc-title{font-size:15px;font-weight:800;color:#fff}.pc-price{font-size:17px;font-weight:900;color:#FFD700}
+.pc-desc{font-size:12px;color:#8888aa;margin-bottom:6px}
+.pc-rewards{display:flex;gap:5px;flex-wrap:wrap}
+.pc-reward{font-size:10px;padding:2px 8px;border-radius:8px;background:rgba(108,99,255,0.2);color:#6C63FF;border:1px solid #6C63FF}
+.pc-benefit{font-size:11px;color:#4CAF50;margin-top:4px}
+.ch{background:#1a1a2e;border-radius:14px;padding:14px;margin-bottom:10px;border:1px solid #2a2a4a;cursor:pointer;transition:all .15s;position:relative}
+.ch:active{transform:scale(0.98)}.ch.locked{opacity:0.5}
+.ch-num{font-size:10px;color:#6C63FF;font-weight:600;margin-bottom:2px}
+.ch-title{font-size:16px;font-weight:800;color:#fff;margin-bottom:4px}.ch-desc{font-size:12px;color:#8888aa}
+.ch-stars{font-size:11px;color:#888;margin-top:4px}
+.ch .pbar{background:#2a2a4a;height:3px;border-radius:3px;margin-top:6px}.ch .pfill{height:3px;border-radius:3px}
+.ch .lock{position:absolute;top:10px;right:10px;font-size:16px}
+.agrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ac{background:#1a1a2e;border-radius:12px;padding:12px;border:1px solid #2a2a4a;display:flex;gap:8px;align-items:flex-start}
+.ac.done{border-color:#4CAF50;background:rgba(76,175,80,0.04)}
+.ai{font-size:24px;flex-shrink:0}.an{font-size:12px;font-weight:700;color:#e0e0f0}.ad{font-size:10px;color:#888;margin-top:1px}.ar{font-size:10px;color:#FFD700;margin-top:3px}
+.ack{margin-left:auto;font-size:16px;flex-shrink:0}.done .ack{color:#4CAF50}.lock .ack{color:#333}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,0.85);display:none;align-items:center;justify-content:center;z-index:300;padding:14px}
+.mo.show{display:flex}
+.mc{background:#1a1a2e;border-radius:18px;max-width:340px;width:100%;overflow:hidden;animation:mi .25s}
+@keyframes mi{from{opacity:0;transform:scale(0.9)}}
+.mart{height:180px;display:flex;align-items:center;justify-content:center;font-size:72px;position:relative}
+.mcost{position:absolute;top:10px;left:10px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:800;color:#FFD700;border:3px solid #FFD700}
+.melem{position:absolute;top:10px;right:10px;font-size:20px}
+.mbody{padding:18px}.mname{font-size:20px;font-weight:900;color:#fff;margin-bottom:3px}
+.mrar{display:inline-block;font-size:10px;padding:2px 9px;border-radius:8px;margin-bottom:10px}
+.mst{display:flex;gap:8px;margin-bottom:12px}
+.ms{flex:1;background:#222238;border-radius:8px;padding:8px;text-align:center}
+.msv{font-size:18px;font-weight:800}.msl{font-size:9px;color:#888;margin-top:1px}
+.msk{background:#222238;border-radius:8px;padding:10px;border-left:3px solid #6C63FF;margin-bottom:10px}
+.mskn{font-size:12px;font-weight:700;color:#6C63FF;margin-bottom:2px}.mskd{font-size:11px;color:#c8c8d8}.mkw{display:flex;gap:5px;flex-wrap:wrap}
+.mcclose{width:100%;padding:12px;background:#2a2a4a;border:none;color:#8888aa;font-size:13px;cursor:pointer}
+.ro{position:fixed;inset:0;background:rgba(0,0,0,0.9);display:none;align-items:center;justify-content:center;z-index:400;flex-direction:column;gap:18px}
+.ro.show{display:flex}
+.rt{font-size:44px;font-weight:900;animation:fa .4s}
+.rw{background:linear-gradient(135deg,#FFD700,#FF9800);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.rl{background:linear-gradient(135deg,#F44336,#FF5252);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.rstars{font-size:26px;color:#FFD700;animation:fa .5s .1s both}
+.rrewards{background:#1a1a2e;border-radius:14px;padding:18px;text-align:center;animation:fa .5s .2s both}
+.rrewards .rt2{font-size:11px;color:#888;margin-bottom:6px}.rrewards .rv{font-size:22px;font-weight:800;color:#FFD700}
+.rbtn{padding:13px 36px;border-radius:12px;background:linear-gradient(135deg,#6C63FF,#9C27B0);color:#fff;font-size:15px;font-weight:700;border:none;cursor:pointer;animation:fa .5s .3s both}
+@keyframes fa{from{opacity:0;transform:translateY(16px)}}
+</style>
+</head>
+<body>
+<div class="nav">
+  <button class="nav-btn active" onclick="showScreen('home')"><span class="icon">🏠</span>首页</button>
+  <button class="nav-btn" onclick="showScreen('cards')"><span class="icon">🃏</span>卡牌</button>
+  <button class="nav-btn" onclick="showScreen('deck')"><span class="icon">📚</span>卡组</button>
+  <button class="nav-btn" onclick="showScreen('battle')"><span class="icon">⚔️</span>对战</button>
+  <button class="nav-btn" onclick="showScreen('shop')"><span class="icon">🏪</span>商店</button>
+</div>
+
+<!-- HOME -->
+<div id="home" class="screen active">
+  <div class="logo">⚔️ 卡灵战境 CardRealm</div>
+  <div class="user-card">
+    <div class="user-top">
+      <div class="avatar">🧙</div>
+      <div class="user-info">
+        <h3>天辉骑士</h3>
+        <div class="lv">Lv.24 · 1420 EXP</div>
+        <div class="rank-badge rg">🥇 黄金 · <span id="hstars">★★☆☆☆</span></div>
+      </div>
+      <div class="coins">💰 888</div>
+    </div>
+    <div class="stats">
+      <div class="stat"><div class="v">67</div><div class="l">胜场</div></div>
+      <div class="stat"><div class="v">33</div><div class="l">负场</div></div>
+      <div class="stat"><div class="v">67%</div><div class="l">胜率</div></div>
+      <div class="stat"><div class="v">12</div><div class="l">连胜</div></div>
+    </div>
+    <div class="star-bar">
+      <div class="star-row">距离晋升钻石：<span id="hstarPct">3/5 ★</span></div>
+      <div class="pbar"><div class="pfill" id="hProgress" style="width:60%"></div></div>
+    </div>
+  </div>
+  <div class="act-grid">
+    <div class="act battle" onclick="showScreen('battle')"><div class="t">⚔️ PVP对战</div><div class="s">匹配真实玩家</div><div class="ar">›</div></div>
+    <div class="act pve" onclick="showScreen('story')"><div class="t">📖 故事模式</div><div class="s">第3章 · 5/10关</div><div class="ar">›</div></div>
+    <div class="act deck" onclick="showScreen('deck')"><div class="t">🃏 我的卡组</div><div class="s">4套卡组</div><div class="ar">›</div></div>
+    <div class="act ar" onclick="showScreen('achievements')"><div class="t">🏆 成就系统</div><div class="s">24成就 · 8已解锁</div><div class="ar">›</div></div>
+  </div>
+  <div class="ladder-card">
+    <div class="lc-top"><div class="lc-title">🏆 天梯赛季</div><div class="lc-rank">🥇 黄金 III</div></div>
+    <div class="lc-sub">3/5 ★ · 还需2星晋升钻石</div>
+    <div class="pbar" style="margin-top:8px"><div class="pfill" style="width:60%"></div></div>
+    <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:#888">
+      <span>🏅 赛季奖励: 卡背×1 + SR×1</span><span>⏱ 剩余14天</span>
+    </div>
+  </div>
+  <div style="margin-top:12px;background:#1a1a2e;border-radius:12px;padding:14px;border:1px solid #2a2a4a">
+    <div style="font-size:13px;font-weight:700;color:#fff;margin-bottom:10px">📊 今日数据</div>
+    <div style="display:flex;gap:16px">
+      <div><div style="font-size:18px;font-weight:800;color:#4CAF50">3</div><div style="font-size:10px;color:#888">胜场</div></div>
+      <div><div style="font-size:18px;font-weight:800;color:#F44336">1</div><div style="font-size:10px;color:#888">负场</div></div>
+      <div><div style="font-size:18px;font-weight:800;color:#FFD700">+2</div><div style="font-size:10px;color:#888">星星</div></div>
+      <div><div style="font-size:18px;font-weight:800;color:#6C63FF">75</div><div style="font-size:10px;color:#888">金币</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- CARDS -->
+<div id="cards" class="screen">
+  <div style="display:flex;justify-content:space-between;align-items:center;padding-top:14px"><div style="font-size:17px;font-weight:800;color:#fff">🃏 卡牌收藏</div><div style="font-size:11px;color:#888">204张</div></div>
+  <div class="ft">
+    <div class="fc active" data-f="all" onclick="fc(this)">全部</div>
+    <div class="fc" data-f="n" onclick="fc(this)">普通</div>
+    <div class="fc" data-f="r" onclick="fc(this)">稀有</div>
+    <div class="fc" data-f="sr" onclick="fc(this)">超稀有</div>
+    <div class="fc" data-f="ssr" onclick="fc(this)">典藏</div>
+    <div class="fc" data-f="ur" onclick="fc(this)">限定</div>
+    <div class="fc" data-f="fire" onclick="fc(this)">🔥</div>
+    <div class="fc" data-f="water" onclick="fc(this)">💧</div>
+    <div class="fc" data-f="wood" onclick="fc(this)">🌿</div>
+    <div class="fc" data-f="thunder" onclick="fc(this)">⚡</div>
+  </div>
+  <div class="cg" id="cardGrid"></div>
+</div>
+
+<!-- DECK -->
+<div id="deck" class="screen">
+  <div style="font-size:17px;font-weight:800;color:#fff;padding-top:14px;margin-bottom:12px">📚 我的卡组</div>
+  <div id="deckList"></div>
+  <div class="deck-count" style="margin-top:12px">📌 当前卡组：张飞·火焰体系 · 12张</div>
+</div>
+
+<!-- BATTLE -->
+<div id="battle" class="screen">
+  <div class="ba">
+    <div class="ez">
+      <div class="ez-label">⚔️ 对手 · 生命 <span id="eHP">30</span></div>
+      <div id="eField" style="display:flex;gap:8px;justify-content:center;min-height:70px;align-items:center"></div>
+    </div>
+    <div class="pz">
+      <div class="hud">
+        <div class="hb"><div class="hl">你的生命</div><div class="hv p" id="pHP">30</div></div>
+        <div class="mana" id="manaD"></div>
+        <div class="hb"><div class="hl">回合</div><div class="hv p" id="turnNum">1</div></div>
+      </div>
+      <div class="lanes" id="pLanes">
+        <div class="lane" id="lane0"></div>
+        <div class="lane" id="lane1"></div>
+        <div class="lane" id="lane2"></div>
+      </div>
+      <div class="hand" id="pHand"></div>
+      <div class="bacts">
+        <button class="btn btn-eot" id="btnEOT" onclick="endTurn()">⚔️ 结束回合</button>
+        <button class="btn btn-fp" id="btnFP" onclick="fullPower()">⚡全力一击</button>
+      </div>
+      <div class="blog" id="bLog"></div>
+    </div>
+  </div>
+</div>
+
+<!-- SHOP -->
+<div id="shop" class="screen">
+  <div style="font-size:17px;font-weight:800;color:#fff;padding-top:14px;margin-bottom:12px">🏪 商店</div>
+  <div class="shc"><div class="sc">💰 888 金币</div><div style="font-size:11px;color:#888;margin-top:2px">今日免费制作: 3次</div></div>
+  <div class="pc fea">
+    <div class="ftag">⭐ 推荐</div>
+    <div class="pc-top"><div class="pc-title">👑 月卡</div><div class="pc-price">¥25</div></div>
+    <div class="pc-desc">每日赠送10次卡牌制作 + 专属月卡卡框</div>
+    <div class="pc-rewards"><div class="pc-reward">10次/天</div><div class="pc-reward">专属卡框</div><div class="pc-reward">月卡标识</div></div>
+    <div class="pc-benefit">✅ 永久激活 · 每日重置</div>
+  </div>
+  <div class="pc">
+    <div class="pc-top"><div class="pc-title">🎖️ 战令 S1</div><div class="pc-price">¥45</div></div>
+    <div class="pc-desc">4周赛季 · 50级奖励 · 含限定SSR「苍穹龙骑」</div>
+    <div class="pc-rewards"><div class="pc-reward">50级奖励</div><div class="pc-reward">限定SSR</div><div class="pc-reward">卡背</div></div>
+    <div class="pc-benefit">⏱️ 剩余14天 · 进度0/50</div>
+  </div>
+  <div class="pc">
+    <div class="pc-top"><div class="pc-title">🎴 卡牌次数包</div><div class="pc-price">¥6</div></div>
+    <div class="pc-desc">60次卡牌制作次数</div>
+    <div class="pc-rewards"><div class="pc-reward">60次制作</div></div>
+    <div class="pc-benefit">💡 约0.1元/次 · 零氪首选</div>
+  </div>
+  <div class="pc">
+    <div class="pc-top"><div class="pc-title">🎴 次数包·进阶</div><div class="pc-price">¥30</div></div>
+    <div class="pc-desc">300次卡牌制作次数（额外赠送20次）</div>
+    <div class="pc-rewards"><div class="pc-reward">300次</div><div class="pc-reward">额外+20次</div></div>
+    <div class="pc-benefit">🎁 性价比最高</div>
+  </div>
+</div>
+
+<!-- STORY -->
+<div id="story" class="screen">
+  <div style="font-size:17px;font-weight:800;color:#fff;padding-top:14px;margin-bottom:12px">📖 故事模式</div>
+  <div class="ch">
+    <div class="ch-num">第一章 · 已通关</div>
+    <div class="ch-title">🗡️ 卡灵觉醒</div>
+    <div class="ch-desc">在古老的遗迹中，你的第一张卡灵苏醒...</div>
+    <div class="ch-stars">⭐⭐⭐⭐⭐ · 10/10关卡</div>
+    <div class="pbar"><div class="pfill" style="width:100%"></div></div>
+  </div>
+  <div class="ch">
+    <div class="ch-num">第二章 · 已通关</div>
+    <div class="ch-title">🔥 火焰试炼</div>
+    <div class="ch-desc">穿越炽热沙漠，对抗火焰守护者...</div>
+    <div class="ch-stars">⭐⭐⭐⭐☆ · 8/10关卡</div>
+    <div class="pbar"><div class="pfill" style="width:80%"></div></div>
+  </div>
+  <div class="ch">
+    <div class="ch-num">第三章 · 进行中</div>
+    <div class="ch-title">🌊 深海迷踪</div>
+    <div class="ch-desc">潜入神秘海底城市，寻找失落的海神卡灵...</div>
+    <div class="ch-stars">⭐⭐☆☆☆ · 5/10关卡</div>
+    <div class="pbar"><div class="pfill" style="width:50%"></div></div>
+  </div>
+  <div class="ch locked">
+    <div class="ch-num">第四章 · 未解锁</div>
+    <div class="ch-title">⚡ 雷霆之巅    <div class=ch-desc>攀登雷云之巅</div>
+    <div class=ch-stars>🔒 未解锁</div>
+    <div class="pbar"><div class="pfill" style="width:0%"></div></div>
+  </div>
+  <div class="ch locked">
+    <div class="ch-num">第五章 · 未解锁</div>
+    <div class="ch-title">🌑 暗影领域</div>
+    <div class="ch-desc">穿越无尽暗影</div>
+    <div class="ch-stars">🔒 未解锁</div>
+    <div class="pbar"><div class="pfill" style="width:0%"></div></div>
+  </div>
+  <div class="ch locked">
+    <div class="ch-num">第六章 · 未解锁</div>
+    <div class="ch-title">✨ 光明圣殿</div>
+    <div class="ch-desc">最终决战</div>
+    <div class="ch-stars">🔒 未解锁</div>
+    <div class="pbar"><div class="pfill" style="width:0%"></div></div>
+  </div>
+</div>
+
+<div id="achievements" class="screen">
+  <div style="font-size:17px;font-weight:800;color:#fff;padding-top:14px;margin-bottom:12px">🏆 成就系统</div>
+  <div class="agrid" id="achGrid"></div>
+</div>
+
+<div class="ro" id="resultOverlay">
+  <div class="rt" id="resultTitle">胜利!</div>
+  <div class="rstars" id="resultStars">★★★</div>
+  <div class="rrewards">
+    <div class="rt2">获得奖励</div>
+    <div class="rv" id="resultReward">+25 金币</div>
+  </div>
+  <button class="rbtn" onclick="closeResult()">再来一局</button>
+</div>
+
+<div class="mo" id="cardModal" onclick="closeModal(event)">
+  <div class="mc">
+    <div class="mart" id="mArt"><div class="mcost" id="mCost">3</div><div class="melem" id="mElem">🔥</div></div>
+    <div class="mbody">
+      <div class="mname" id="mName">卡牌名</div>
+      <div class="mrar" id="mRar">普通</div>
+      <div class="mst">
+        <div class="ms"><div class="msv" id="mAtk" style="color:#F44336">0</div><div class="msl">攻击</div></div>
+        <div class="ms"><div class="msv" id="mHp" style="color:#4CAF50">0</div><div class="msl">生命</div></div>
+        <div class="ms"><div class="msv" id="mDef" style="color:#2196F3">0</div><div class="msl">防御</div></div>
+      </div>
+      <div class="msk"><div class="mskn" id="mSkillName">—</div><div class="mskd" id="mSkillDesc">—</div></div>
+      <div class="mkw" id="mKeywords"></div>
+    </div>
+    <button class="mcclose" onclick="closeModalDirect()">关闭</button>
+  </div>
+</div>
+
+<script>
+const EC={"fire":"🔥","water":"💧","wood":"🌿","thunder":"⚡","light":"✨","dark":"🌙","earth":"🪨"};
+const ECL={"fire":"cFire","water":"cWater","wood":"cWood","thunder":"cThunder","light":"cLight","dark":"cDark","earth":"cEarth"};
+const RCN={"n":"普通","r":"稀有","sr":"超稀有","ssr":"典藏","ur":"限定"};
+const RCL={"n":"rn","r":"rr","sr":"rsr","ssr":"rssr","ur":"rur"};
+const EI={"fire":"🔥","water":"💧","wood":"🌿","thunder":"⚡","light":"✨","dark":"🌙","earth":"🪨"};
+const scrs=["home","cards","deck","battle","shop","story","achievements"];
+function showScreen(id){
+  scrs.forEach(s=>{const e=document.getElementById(s);if(e)e.classList.toggle("active",s===id);});
+  document.querySelectorAll(".nav-btn").forEach((b,i)=>b.classList.toggle("active",scrs[i]===id));
+  if(id==="cards")renderCards("all");
+  if(id==="deck")renderDecks();
+  if(id==="achievements")renderAchievements();
+  if(id==="battle")initBattle();
+}
+function fc(el){
+  document.querySelectorAll(".fc").forEach(e=>e.classList.remove("active"));
+  el.classList.add("active");
+  renderCards(el.dataset.f);
+}
+const AC=[
+{name:"刘备",rarity:"ur",element:"wood",cost:5,stats:{hp:200,atk:80,def:40},skill:"桃园之誓",skillDesc:"部署时全体友军+15HP",keywords:["领导","恢复"]},
+{name:"关羽",rarity:"ur",element:"fire",cost:6,stats:{hp:150,atk:200,def:50},skill:"武圣",skillDesc:"攻击后使目标防御-50%",keywords:["暴击","贯穿"]},
+{name:"曹操",rarity:"sr",element:"thunder",cost:5,stats:{hp:120,atk:120,def:30},skill:"枭雄",skillDesc:"敌方全体攻击力-20%",keywords:["领导","弱化"]},
+{name:"诸葛亮",rarity:"ssr",element:"thunder",cost:4,stats:{hp:80,atk:60,def:20},skill:"隆中策",skillDesc:"抽2张并+3法力",keywords:["抽卡","迅捷"]},
+{name:"李世民",rarity:"ssr",element:"light",cost:6,stats:{hp:180,atk:130,def:60},skill:"天可汗",skillDesc:"全体友军攻击+30%",keywords:["领导","恢复"]},
+{name:"白虎战神",rarity:"ssr",element:"thunder",cost:5,stats:{hp:130,atk:160,def:35},skill:"雷霆一击",skillDesc:"攻击附带80雷伤",keywords:["暴击","追击"]},
+{name:"玄武灵龟",rarity:"ssr",element:"water",cost:6,stats:{hp:280,atk:60,def:100},skill:"固若金汤",skillDesc:"受伤-30%",keywords:["护盾","耐久"]},
+{name:"哪吒",rarity:"ssr",element:"fire",cost:4,stats:{hp:100,atk:140,def:30},skill:"风火轮",skillDesc:"无视防御",keywords:["贯穿","暴击"]},
+{name:"暗影刺客",rarity:"sr",element:"dark",cost:3,stats:{hp:60,atk:120,def:20},skill:"背刺",skillDesc:"首击+50%",keywords:["暴击","迅捷"]},
+{name:"火元素",rarity:"n",element:"fire",cost:1,stats:{hp:25,atk:15,def:7},skill:"",skillDesc:"",keywords:[]},
+{name:"水元素",rarity:"n",element:"water",cost:1,stats:{hp:30,atk:12,def:10},skill:"",skillDesc:"",keywords:[]},
+{name:"木元素",rarity:"n",element:"wood",cost:1,stats:{hp:28,atk:14,def:8},skill:"",skillDesc:"",keywords:[]},
+{name:"雷元素",rarity:"n",element:"thunder",cost:1,stats:{hp:22,atk:18,def:5},skill:"",skillDesc:"",keywords:[]},
+{name:"光元素",rarity:"n",element:"light",cost:1,stats:{hp:26,atk:13,def:9},skill:"",skillDesc:"",keywords:[]},
+{name:"暗元素",rarity:"n",element:"dark",cost:1,stats:{hp:24,atk:16,def:6},skill:"",skillDesc:"",keywords:[]},
+{name:"土元素",rarity:"n",element:"earth",cost:1,stats:{hp:32,atk:10,def:12},skill:"",skillDesc:"",keywords:[]},
+{name:"炎狼王",rarity:"r",element:"fire",cost:3,stats:{hp:90,atk:55,def:30},skill:"炎爪",skillDesc:"附20火伤",keywords:["暴击"]},
+{name:"深海巨兽",rarity:"r",element:"water",cost:4,stats:{hp:130,atk:60,def:45},skill:"海啸",skillDesc:"攻击后回复15HP",keywords:["恢复"]},
+{name:"森林之王",rarity:"r",element:"wood",cost:3,stats:{hp:100,atk:50,def:35},skill:"荆棘",skillDesc:"反弹10伤害",keywords:["荆棘"]},
+{name:"圣光龙",rarity:"r",element:"light",cost:4,stats:{hp:110,atk:70,def:40},skill:"圣光",skillDesc:"全体+10HP",keywords:["恢复","增益"]},
+{name:"暗黑龙",rarity:"r",element:"dark",cost:4,stats:{hp:95,atk:75,def:35},skill:"暗影",skillDesc:"敌方-15%攻击",keywords:["弱化"]},
+{name:"山岭巨兽",rarity:"r",element:"earth",cost:3,stats:{hp:120,atk:40,def:50},skill:"固守",skillDesc:"受伤-10%",keywords:["护盾"]},
+{name:"火焰鹰",rarity:"sr",element:"fire",cost:4,stats:{hp:80,atk:110,def:25},skill:"烈焰",skillDesc:"附30火伤",keywords:["暴击","追击"]},
+{name:"水龙",rarity:"sr",element:"water",cost:5,stats:{hp:140,atk:90,def:40},skill:"龙息",skillDesc:"全体30水伤",keywords:["范围"]},
+{name:"翠绿龙",rarity:"sr",element:"wood",cost:5,stats:{hp:150,atk:80,def:45},skill:"缠绕",skillDesc:"敌1回合无法攻击",keywords:["控制"]},
+{name:"雷龙",rarity:"sr",element:"thunder",cost:5,stats:{hp:100,atk:130,def:30},skill:"雷击",skillDesc:"附50雷伤",keywords:["暴击","贯穿"]},
+{name:"秦始皇",rarity:"ur",element:"earth",cost:7,stats:{hp:100,atk:300,def:80},skill:"横扫六合",skillDesc:"直接造成200伤害",keywords:["必杀"]},
+{name:"武则天",rarity:"ur",element:"dark",cost:6,stats:{hp:110,atk:150,def:40},skill:"一代女皇",skillDesc:"敌全体封印1回合",keywords:["封印","冻结"]},
+{name:"治疗圣光",rarity:"n",element:"light",cost:2,stats:{hp:0,atk:0,def:0},skill:"治疗",skillDesc:"恢复40HP",keywords:[]},
+{name:"护盾结界",rarity:"n",element:"earth",cost:2,stats:{hp:0,atk:0,def:0},skill:"护盾",skillDesc:"全体50护盾",keywords:[]},
+{name:"洪水术",rarity:"r",element:"water",cost:3,stats:{hp:0,atk:0,def:0},skill:"洪水",skillDesc:"敌全体40水伤",keywords:[]},
+{name:"烈焰风暴",rarity:"sr",element:"fire",cost:4,stats:{hp:0,atk:0,def:0},skill:"火风暴",skillDesc:"敌全体80火伤",keywords:[]},
+];
+
+function renderCards(filt){
+  var g=document.getElementById('cardGrid');
+  if(!g)return;
+  var cs=AC.filter(function(c){return filt==='all'||c.rarity===filt||c.element===filt;});
+  g.innerHTML=cs.map(function(c,i){
+    return '<div class="gc '+RCL[c.rarity]+' '+ECL[c.element]+'" onclick="showCM('+i+')">'+
+      '<div class="art"><div class="cost">'+c.cost+'</div>'+EC[c.element]+'</div>'+
+      '<div class="strip"></div>'+
+      '<div class="inf"><div class="nm">'+c.name+'</div>'+
+      '<div class="el">'+EC[c.element]+'</div>'+
+      '<div class="sts"><span class="st sa">'+c.stats.atk+'</span> <span class="st sh">'+c.stats.hp+'</span></div>'+
+      '</div></div>';
+  }).join('');
+}
+function showCM(idx){
+  var c=AC[idx];
+  var mA=document.getElementById('mArt');
+  var ec={fire:['#FF5722','#FF9800'],water:['#1976D2','#03A9F4'],wood:['#388E3C','#8BC34A'],thunder:['#7B1FA2','#E040FB'],light:['#FFC107','#FFD700'],dark:['#212121','#424242'],earth:['#795548','#A1887F']}[c.element];
+  mA.style.background='linear-gradient(135deg,'+ec[0]+','+ec[1]+')';
+  mA.innerHTML='<div class="mcost">'+c.cost+'</div><div class="melem">'+EC[c.element]+'</div>'+EC[c.element];
+  document.getElementById('mName').textContent=c.name;
+  var rE=document.getElementById('mRar');
+  rE.textContent=RCN[c.rarity];
+  var rc={n:'#9e9e9e',r:'#2196F3',sr:'#9C27B0',ssr:'#FF9800',ur:'#F44336'}[c.rarity];
+  rE.style.background=rc+'22';rE.style.color=rc;rE.style.border='1px solid '+rc;
+  document.getElementById('mAtk').textContent=c.stats.atk;
+  document.getElementById('mHp').textContent=c.stats.hp;
+  document.getElementById('mDef').textContent=c.stats.def;
+  document.getElementById('mSkillName').textContent=c.skill||'--';
+  document.getElementById('mSkillDesc').textContent=c.skillDesc||'无';
+  document.getElementById('mKeywords').innerHTML=(c.keywords||[]).map(function(k){return '<span style="font-size:10px;padding:2px 8px;border-radius:8px;background:rgba(108,99,255,0.2);color:#6C63FF;border:1px solid #6C63FF">'+k+'</span>';}).join('');
+  document.getElementById('cardModal').classList.add('show');
+}
+function closeModal(e){if(e.target.id==='cardModal')document.getElementById('cardModal').classList.remove('show');}
+function closeModalDirect(){document.getElementById('cardModal').classList.remove('show');}
+var DKS=[
+{name:'火焰冲锋',icon:'🔥',cards:12,desc:'火系高攻速攻型',color:'#FF5722'},
+{name:'水流控制',icon:'💧',cards:12,desc:'水系控制消耗型',color:'#1976D2'},
+{name:'雷霆万钧',icon:'⚡',cards:12,desc:'雷系暴击秒杀型',color:'#7B1FA2'},
+{name:'均衡攻防',icon:'🌿',cards:12,desc:'木系平衡生存型',color:'#388E3C'},
+];
+function renderDecks(){
+  var l=document.getElementById('deckList');
+  if(!l)return;
+  l.innerHTML=DKS.map(function(d,i){
+    return '<div class="dk-card '+(i===0?'sel':'')+'">'+
+      '<div class="di" style="background:'+d.color+'20;border:1px solid '+d.color+'">'+d.icon+'</div>'+
+      '<div class="di-info"><div class="dn">'+d.name+'</div><div class="ds">'+d.cards+'张卡牌</div><div class="de">'+d.desc+'</div></div>'+
+      '</div>';
+  }).join('');
+}
+function selDk(el){document.querySelectorAll('.dk-card').forEach(function(e){e.classList.remove('sel');});el.classList.add('sel');}
+var ACHS=[
+{icon:'🏆',name:'首战告捷',desc:'赢得第一场对战',reward:'+50金币',done:true},
+{icon:'⚔️',name:'连胜新星',desc:'达成3连胜',reward:'+100金币',done:true},
+{icon:'🔥',name:'火焰使者',desc:'使用火元素获胜10次',reward:'火卡背x1',done:true},
+{icon:'💧',name:'水之掌控',desc:'使用水元素获胜10次',reward:'水卡背x1',done:false},
+{icon:'🎴',name:'卡牌收藏家',desc:'收集50张不同卡牌',reward:'SRx1',done:true},
+{icon:'🌟',name:'明星玩家',desc:'胜率达到70%',reward:'限定头像框x1',done:true},
+{icon:'⚡',name:'雷霆战神',desc:'使用雷元素获胜10次',reward:'雷卡背x1',done:false},
+{icon:'👑',name:'段位王者',desc:'达到大师段位',reward:'URx1',done:false},
+{icon:'💰',name:'小有资产',desc:'累计获得1000金币',reward:'+200金币',done:true},
+{icon:'🎖️',name:'天梯新锐',desc:'天梯10胜',reward:'SRx1',done:true},
+{icon:'🔮',name:'传说猎人',desc:'获得1张SSR',reward:'SSR自选x1',done:true},
+{icon:'📖',name:'剧情通关',desc:'通关第一章',reward:'月卡体验卡x1',done:true},
+];
+function renderAchievements(){
+  var g=document.getElementById('achGrid');
+  if(!g)return;
+  g.innerHTML=ACHS.map(function(a){
+    return '<div class="ac '+(a.done?'done':'')+'">'+
+      '<div class="ai">'+a.icon+'</div>'+
+      '<div class="di-info"><div class="an">'+a.name+'</div><div class="ad">'+a.desc+'</div><div class="ar">'+a.reward+'</div></div>'+
+      '<div class="ack">'+(a.done?'✓':'🔒')+'</div>'+
+      '</div>';
+  }).join('');
+}
+
+var battle={pHP:30,eHP:30,mana:1,maxMana:1,turn:1,isPlayerTurn:true,fullPower:false,selectedCard:null,playerField:[[],[],[]],enemyField:[[],[],[]],hand:[],eHand:[],logs:[]};
+var BC=[
+{name:'火元素',cost:1,atk:15,hp:25,elem:'fire'},{name:'水元素',cost:1,atk:12,hp:30,elem:'water'},
+{name:'木元素',cost:1,atk:14,hp:28,elem:'wood'},{name:'雷元素',cost:1,atk:18,hp:22,elem:'thunder'},
+{name:'小石像',cost:2,atk:25,hp:60,elem:'earth'},{name:'炎狼王',cost:3,atk:55,hp:90,elem:'fire'},
+{name:'暗影刺客',cost:3,atk:120,hp:60,elem:'dark'},{name:'圣光龙',cost:4,atk:70,hp:110,elem:'light'},
+{name:'雷龙',cost:5,atk:130,hp:100,elem:'thunder'},{name:'关羽',cost:6,atk:200,hp:150,elem:'fire'},
+{name:'刘备',cost:5,atk:80,hp:200,elem:'wood'},{name:'玄武灵龟',cost:6,atk:60,hp:280,elem:'water'},
+];
+function initBattle(){
+  battle={pHP:30,eHP:30,mana:1,maxMana:1,turn:1,isPlayerTurn:true,fullPower:false,selectedCard:null,playerField:[[],[],[]],enemyField:[[],[],[]],hand:[],eHand:[],logs:[]};
+  for(var i=0;i<5;i++){battle.hand.push(dc());battle.eHand.push(dc());}
+  renderBattle();
+  addLog('对战开始! 选择手牌点击场上部署');
+}
+function dc(){var c=Object.assign({},BC[Math.floor(Math.random()*BC.length)]);c.uid=Math.random();return c;}
+function renderBattle(){
+  document.getElementById('pHP').textContent=battle.pHP;
+  document.getElementById('eHP').textContent=battle.eHP;
+  document.getElementById('turnNum').textContent=battle.turn;
+  var mH='';
+  for(var i=0;i<battle.maxMana;i++)mH+='<div class="mg '+(i<battle.mana?'f':'e')+'">'+(i<battle.mana?'💎':'')+'</div>';
+  document.getElementById('manaD').innerHTML=mH;
+  document.getElementById('eField').innerHTML=battle.enemyField.flat().map(function(c){return bch(c);}).join('')+(!battle.enemyField.flat().length?'<div style="color:#333;font-size:12px">-</div>':'');
+  for(var l=0;l<3;l++)document.getElementById('lane'+l).innerHTML=battle.playerField[l].map(function(c){return bch(c);}).join('');
+  document.getElementById('pHand').innerHTML=battle.hand.map(function(c,i){
+    return '<div class="hc '+(battle.selectedCard===i?'sel':'')+'" onclick="selH('+i+')">'+
+      '<div class="hc-cost">'+c.cost+'</div>'+
+      '<div class="hc-art" style="background:linear-gradient(135deg,'+eC(c.elem)+')">'+EI[c.elem]+'</div>'+
+      '</div>';
+  }).join('');
+  document.getElementById('btnEOT').disabled=!battle.isPlayerTurn;
+  document.getElementById('btnFP').disabled=!battle.isPlayerTurn||battle.mana<battle.maxMana;
+  document.getElementById('bLog').innerHTML=battle.logs.slice(-5).map(function(l){return '<div class="le '+l.t+'">'+l.msg+'</div>';}).join('');
+}
+function bch(c){return '<div class="bc" style="background:linear-gradient(135deg,'+eC(c.elem)+')"><div class="bc-cost">'+c.cost+'</div><div class="bc-art">'+EI[c.elem]+'</div><div class="bc-hp">'+c.hp+'</div></div>';}
+function eC(e){return{fire:'#FF5722,#FF9800',water:'#1976D2,#03A9F4',wood:'#388E3C,#8BC34A',thunder:'#7B1FA2,#E040FB',light:'#FFC107,#FFD700',dark:'#212121,#424242',earth:'#795548,#A1887F'}[e]||'#333,#444';}
+function selH(i){
+  if(!battle.isPlayerTurn)return;
+  var c=battle.hand[i];
+  if(battle.mana<c.cost){addLog('法力不足! 需要'+c.cost+' 当前'+battle.mana,'ld');return;}
+  if(battle.selectedCard===i){battle.selectedCard=null;renderBattle();return;}
+  battle.selectedCard=i;
+  addLog('选择'+c.name+',点击场上部署');
+  renderBattle();
+}
+function endTurn(){
+  if(!battle.isPlayerTurn)return;
+  battle.isPlayerTurn=false;
+  battle.selectedCard=null;
+  setTimeout(function(){enemyTurn();},800);
+}
+function enemyTurn(){
+  addLog('对手回合...');
+  if(battle.eHand.length<7)battle.eHand.push(dc());
+  battle.maxMana=Math.min(battle.maxMana+1,10);
+  battle.mana=battle.maxMana;
+  if(battle.eHand.length>0){
+    var idx=Math.floor(Math.random()*battle.eHand.length);
+    var c=battle.eHand.splice(idx,1)[0];
+    var lane=Math.floor(Math.random()*3);
+    battle.enemyField[lane].push(c);
+    addLog('对手部署了'+c.name,'lh');
+  }
+  for(var l=0;l<3;l++){
+    if(battle.enemyField[l].length>0&&battle.playerField[l].length>0){
+      var a=battle.enemyField[l][0];var d=battle.playerField[l][0];
+      var dmg=Math.max(0,Math.round(a.atk-d.def/2));
+      d.hp-=dmg;addLog(a.name+'攻击'+d.name+'，造成'+dmg+'伤害','ld');
+      if(d.hp<=0){battle.playerField[l].splice(0,1);addLog(d.name+'被击倒','ld');}
+    }else if(battle.enemyField[l].length>0&&battle.playerField[l].length===0){
+      var dmg=Math.round(battle.enemyField[l][0].atk*(battle.fullPower?1.5:1));
+      battle.pHP-=dmg;addLog(battle.enemyField[l][0].name+'直接攻击! 造成'+dmg+'伤害!','ld');
+    }
+  }
+  renderBattle();
+  if(battle.pHP<=0){showResult(false);return;}
+  setTimeout(function(){battle.turn++;battle.isPlayerTurn=true;renderBattle();},600);
+}
+function fullPower(){
+  if(!battle.isPlayerTurn||battle.mana<battle.maxMana)return;
+  battle.fullPower=true;
+  addLog('⚡全力一击! 本回合全体攻击+50%!','lc');
+  renderBattle();
+}
+function addLog(msg,type){battle.logs.push({msg:msg,type:type||''});if(battle.logs.length>20)battle.logs.shift();}
+function showResult(win){
+  var ro=document.getElementById('resultOverlay');
+  document.getElementById('resultTitle').textContent=win?'胜利!':'失败';
+  document.getElementById('resultTitle').className='rt '+(win?'rw':'rl');
+  document.getElementById('resultStars').textContent=win?'★★★':'☆☆☆';
+  document.getElementById('resultReward').textContent=win?'+25金币 +1星星 双倍奖励!':'+0金币';
+  ro.classList.add('show');
+}
+function closeResult(){document.getElementById('resultOverlay').classList.remove('show');showScreen('home');}
+document.addEventListener('DOMContentLoaded',function(){renderCards('all');renderDecks();renderAchievements();});
+</script>
+</body>
+</html>

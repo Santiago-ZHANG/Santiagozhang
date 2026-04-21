@@ -1,0 +1,75 @@
+@import url("index.css");
+#dinfo{background:#13132b;border:1px solid rgba(120,120,200,.1);border-radius:10px;padding:9px 12px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.di{font:.85em;font-weight:700;color:#fff}
+.dc{font:.75em;color:#555;margin-bottom:10px}
+#dslt{display:grid;grid-template-columns:repeat(2,1fr);gap:4px;margin-bottom:10px}
+.ds{background:#13132b;border:2px dashed rgba(120,120,200,.1);border-radius:7px;padding:6px;display:flex;align-items:center;gap:5px;min-height:44px;cursor:pointer;transition:all .15s}
+.ds.fi{border-style:solid;border-color:rgba(66,165,245,.35);background:rgba(66,165,245,.04)}
+.ds:hover{border-color:rgba(123,104,238,.35)}
+.ds .sn{font-size:.63em;color:#555;font-weight:700;min-width:11px}
+.ds .sa{font-size:1.2em}
+.ds .si{flex:1;min-width:0}
+.ds .sin{font-size:.68em;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ds .sim{font-size:.62em;color:#555}
+.ds .sr{color:#FF5252;font-size:.8em;cursor:pointer}
+.shopban{background:linear-gradient(135deg,#1a0a2e,#2d1b69);border-radius:11px;padding:13px;text-align:center;margin-bottom:11px;border:1px solid rgba(123,104,238,.22)}
+.shopban h2{font:700 1em;color:#FFD700;margin-bottom:2px}
+.shopban p{font:.74em;color:#555}
+.sitems{display:flex;flex-direction:column;gap:7px}
+.sitem{background:#13132b;border:1px solid rgba(120,120,200,.1);border-radius:11px;padding:11px 12px;display:flex;align-items:center;gap:10px;cursor:pointer;transition:all .15s;position:relative}
+.sitem:hover{border-color:rgba(123,104,238,.35);transform:translateX(2px)}
+.sitem.hot{border-color:rgba(255,152,0,.3)}
+.sitem.hot::before{content:'🔥';position:absolute;top:-5px;right:9px;font-size:.9em}
+.sitem .si{font-size:1.9em}
+.sitem .si2{flex:1}
+.sitem .sin{font:.88em;font-weight:700;color:#fff;margin-bottom:2px}
+.sitem .sid{font:.71em;color:#555}
+.sitem .sip{font:.88em;font-weight:800;color:#FFD700}
+.chlist{display:flex;flex-direction:column;gap:7px}
+.ch{background:#13132b;border:1px solid rgba(120,120,200,.1);border-radius:11px;padding:11px 12px;cursor:pointer;transition:all .15s}
+.ch:hover{border-color:rgba(123,104,238,.35)}
+.ch.l{opacity:.42;cursor:not-allowed}
+.ch .chn{font:.66em;color:#7B68EE;font-weight:700;letter-spacing:1px;margin-bottom:2px}
+.ch .cht{font:.9em;font-weight:700;color:#fff;margin-bottom:2px}
+.ch .chd{font:.71em;color:#555;margin-bottom:5px}
+.ch .chp{height:2px;background:rgba(255,255,255,.06);border-radius:2px;overflow:hidden;margin-bottom:3px}
+.ch .chpf{height:100%;background:linear-gradient(90deg,#7B68EE,#00E5FF);border-radius:2px}
+.ch .chs{font:.66em;font-weight:700;margin-top:2px}
+.ch .chs.ok{color:#69F0AE}
+.ch .chs.lk{color:#555}
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.a2{background:#13132b;border:1px solid rgba(120,120,200,.1);border-radius:9px;padding:10px}
+.a2.un{border-color:rgba(255,215,0,.35)}
+.a2.lk{opacity:.42}
+.a2 .ai{font-size:1.55em;margin-bottom:3px}
+.a2 .an{font:.76em;font-weight:700;color:#fff;margin-bottom:2px}
+.a2 .ad{font:.68em;color:#555;margin-bottom:3px}
+.a2 .ar{font:.64em;color:#FFD700;font-weight:700;margin-bottom:2px}
+.a2 .as{font:.62em;font-weight:700;margin-top:2px}
+.a2 .as.done{color:#69F0AE}
+.a2 .as.pend{color:#555}
+</style>
+</head>
+<body>
+<div id="top"><div class="lg">卡灵战境</div><div id="hdr"><span class="ri" id="tg">💎 128</span><span class="ri" id="tc">🃏 16</span></div></div>
+<div id="app"></div>
+<div id="nav"><div class="nb on" id="nb-home" onclick="nav('home')"><div class="nbi">🏠</div>首页</div><div class="nb" id="nb-col" onclick="nav('col')"><div class="nbi">🃏</div>收藏</div><div class="nb" id="nb-deck" onclick="nav('deck')"><div class="nbi">📚</div>卡组</div><div class="nb" id="nb-shop" onclick="nav('shop')"><div class="nbi">🏪</div>商店</div><div class="nb" id="nb-story" onclick="nav('story')"><div class="nbi">📖</div>剧情</div></div>
+<div id="tost"></div>
+<div id="modal"><div class="mo"><h3 id="mom"></h3><p id="mop"></p><div class="mb" id="mob"></div></div></div>
+<div id="res"><div class="re" id="rem"></div><div class="rt" id="rtm"></div><div class="rs" id="rsu"></div><div id="rst"></div><div id="rac"></div></div>
+<div id="sov"><div id="sbg"></div><div id="sdl"><div id="ssp"></div><div id="stx"></div><div id="sch"></div><button id="sskip" onclick="skipSt()">⏭ 跳过</button></div></div>
+<div id="cdd"><div id="cdbg" onclick="closeCD()"></div><div id="cdm"></div></div>
+<div id="bat">
+  <div class="bhdr"><button class="bbk" onclick="exitBat()">✕</button><div id="bti" class="my">⚔️ 你的回合</div><div id="btxt">第 1 回合</div></div>
+  <div class="bhp"><div class="bav">🤖</div><div class="bhx"><div class="bhn">敌方</div><div class="bhb"><div id="ehpf" class="bhf en" style="width:100%"></div></div><div class="bht">❤️ <span id="ehp">30</span> / 30</div></div><div class="bhv" id="ehv">30</div></div>
+  <div class="bhp" style="padding:8px 13px"><div class="bav">🧙</div><div class="bhx"><div class="bhn">你</div><div class="bhb"><div id="phpf" class="bhf pl" style="width:100%"></div></div><div class="bht"><span id="php">30</span> / 30 ❤️</div></div><div class="bhv" id="phv">30</div></div>
+  <div id="bfld"><div class="lane" id="fl0"></div><div class="ld"></div><div class="lane" id="fl1"></div><div class="ld2"></div><div class="lane" id="fl2"></div><div class="ld"></div><div class="lane" id="fl3"></div><div class="ld"></div><div class="lane" id="fl4"></div></div>
+  <div id="bhand"></div>
+  <div class="bc"><div class="mana" id="mana"></div><button id="btnDep" class="abtn abtn-d" disabled onclick="deploy()">🚀 部署</button><button id="btnEnd" class="abtn abtn-e" onclick="endTurn()">⚡ 结束</button><button class="abtn abtn-s" onclick="surrender()">🏳️</button></div>
+  <div id="blog"><div class="ll sy">🎴 战斗开始！选择卡牌部署。</div></div>
+</div>
+<script src="init.js"></script>
+<script src="game.js"></script>
+<script src="game2.js"></script>
+</body>
+</html>

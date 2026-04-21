@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡灵战境 Card Realm — 可玩游戏</title>
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'PingFang SC','Microsoft YaHei',sans-serif; background:linear-gradient(135deg,#0f0c29,#302b63,#24243e); color:#fff; min-height:100vh; overflow-x:hidden; }
+button { cursor:pointer; font-family:inherit; }
+input { font-family:inherit; }
+#loginScreen,#mainScreen { display:none; }
+#loginScreen.active,#mainScreen.active { display:block; }
+.header { background:rgba(0,0,0,0.4); backdrop-filter:blur(10px); padding:10px 20px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:100; border-bottom:1px solid rgba(255,255,255,0.1); }
+.header .logo { font-size:18px; font-weight:bold; color:#ffd700; }
+.resources { display:flex; gap:18px; font-size:13px; }
+.resource { display:flex; align-items:center; gap:5px; }
+.ri { width:18px; height:18px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:10px; }
+.coin { background:linear-gradient(135deg,#ffd700,#ff8c00); }
+.gem { background:linear-gradient(135deg,#00d4ff,#0099cc); }
+.ticket { background:linear-gradient(135deg,#ff6b6b,#c0392b); }
+.content { padding:18px; max-width:1100px; margin:0 auto; }
+.tabs { display:flex; gap:6px; margin-bottom:18px; flex-wrap:wrap; }
+.tab { padding:8px 16px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:6px; color:#a0a0a0; font-size:13px; border:none; transition:all 0.3s; }
+.tab:hover { background:rgba(255,255,255,0.1); color:#fff; }
+.tab.active { background:linear-gradient(135deg,#ffd700,#ff8c00); color:#1a1a2e; font-weight:bold; }
+.tc { display:none; }
+.tc.active { display:block; }
+.card { width:105px; height:148px; background:linear-gradient(145deg,#2a2a4a,#1a1a2e); border-radius:8px; border:2px solid rgba(255,255,255,0.15); overflow:hidden; position:relative; transition:all 0.3s; cursor:pointer; display:inline-block; vertical-align:top; }
+.card:hover { transform:translateY(-6px) scale(1.04); box-shadow:0 10px 25px rgba(0,0,0,0.5); }
+.card.SSR { border-color:#ffd700; box-shadow:0 0 18px rgba(255,215,0,0.3); }
+.card.SSR::before { content:'SSR'; position:absolute; top:4px; right:4px; background:linear-gradient(135deg,#ffd700,#ff8c00); color:#1a1a2e; font-size:8px; font-weight:bold; padding:2px 4px; border-radius:2px; z-index:2; }
+.card.SR::before { content:'SR'; position:absolute; top:4px; right:4px; background:linear-gradient(135deg,#c0c0c0,#888); color:#1a1a2e; font-size:8px; font-weight:bold; padding:2px 4px; border-radius:2px; z-index:2; }
+.art { height:65px; background:linear-gradient(135deg,#3a3a5a,#2a2a4a); display:flex; align-items:center; justify-content:center; font-size:32px; }
+.info { padding:5px 7px; }
+.cname { font-size:9px; font-weight:bold; color:#fff; margin-bottom:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.stats { display:flex; justify-content:space-between; font-size:8px; }
+.atk { color:#ff6b6b; }
+.hp { color:#4ecdc4; }
+.cost { position:absolute; bottom:4px; right:4px; width:16px; height:16px; background:linear-gradient(135deg,#3498db,#2980b9); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:9px; font-weight:bold; color:#fff; }
+.grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(105px,1fr)); gap:10px; }
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:none; align-items:center; justify-content:center; z-index:200; backdrop-filter:blur(5px); }
+.modal-overlay.show { display:flex; }
+.modal { background:linear-gradient(135deg,#1a1a2e,#16213e); border-radius:14px; border:1px solid rgba(255,255,255,0.1); max-width:520px; width:88%; max-height:82vh; overflow-y:auto; padding:22px; position:relative; }
+.modal h2 { color:#ffd700; margin-bottom:14px; font-size:18px; border-bottom:1px solid rgba(255,215,0,0.3); padding-bottom:8px; }
+.close { position:absolute; top:10px; right:10px; width:26px; height:26px; background:rgba(255,255,255,0.1); border:none; border-radius:50%; color:#fff; font-size:14px; cursor:pointer; }
+.close:hover { background:rgba(255,0,0,0.3); }
+.btn { padding:9px 18px; border:none; border-radius:7px; font-size:13px; font-weight:bold; transition:all 0.3s; cursor:pointer; }
+.btn-primary { background:linear-gradient(135deg,#e74c3c,#c0392b); color:#fff; }
+.btn-secondary { background:linear-gradient(135deg,#3498db,#2980b9); color:#fff; }
+.btn-success { background:linear-gradient(135deg,#2ecc71,#27ae60); color:#fff; }
+.btn:hover { transform:translateY(-2px); box-shadow:0 4px 12px rgba(0,0,0,0.3); }
+.toast { position:fixed; bottom:18px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.9); color:#fff; padding:10px 22px; border-radius:22px; font-size:13px; z-index:999; opacity:0; transition:all 0.3s; pointer-events:none; }
+.toast.show { opacity:1; }
+.toast.success { border:1px solid #2ecc71; }
+.toast.error { border:1px solid #e74c3c; }
+.toast.info { border:1px solid #3498db; }
+.info-card { background:rgba(255,255,255,0.05); border-radius:10px; padding:18px; border:1px solid rgba(255,255,255,0.1); margin-bottom:12px; }
+.st { color:#ffd700; margin-bottom:12px; font-size:16px; }
+.shop-item { background:rgba(255,255,255,0.05); border-radius:10px; padding:16px; border:1px solid rgba(255,255,255,0.1); transition:all 0.3s; margin-bottom:10px; }
+.shop-item:hover { transform:translateY(-2px); border-color:#ffd700; }
+.shop-item .badge { display:inline-block; background:linear-gradient(135deg,#ffd700,#ff8c00); color:#1a1a2e; font-size:9px; font-weight:bold; padding:2px 6px; border-radius:8px; margin-bottom:6px; }
+.shop-item .name { font-size:14px; font-weight:bold; color:#fff; margin-bottom:4px; }
+.shop-item .desc { font-size:11px; color:#888; margin-bottom:10px; }
+.shop-item .pr { display:flex; justify-content:space-between; align-items:center; }
+.shop-item .price { font-size:16px; font-weight:bold; color:#ffd700; }
+.shop-item .orig { font-size:11px; color:#666; text-decoration:line-through; margin-left:4px; }
+.buy-btn { padding:7px 16px; background:linear-gradient(135deg,#ffd700,#ff8c00); border:none; border-radius:5px; color:#1a1a2e; font-weight:bold; font-size:12px; cursor:pointer; }
+.ach-card { background:rgba(255,255,255,0.05); border-radius:10px; padding:16px; border:1px solid rgba(255,255,255,0.1); display:flex; gap:12px; transition:all 0.3s; margin-bottom:10px; }
+.ach-card.unlocked { border-color:#ffd700; background:rgba(255,215,0,0.05); }
+.ach-card:hover { transform:translateY(-2px); }
+.ach-icon { width:44px; height:44px; background:linear-gradient(135deg,#3a3a5a,#2a2a4a); border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:20px; flex-shrink:0; }
+.ach-card.unlocked .ach-icon { background:linear-gradient(135deg,#ffd700,#ff8c00); }
+.ach-info .a-name { font-weight:bold; color:#fff; margin-bottom:4px; font-size:13px; }
+.ach-info .a-desc { font-size:11px; color:#888; margin-bottom:4px; }
+.ach-info .a-reward { font-size:10px; color:#4ecdc4; }
+.ach-card.locked { opacity:0.5; }
+.story-box { background:rgba(0,0,0,0.4); border-radius:10px; padding:22px; min-height:320px; }
+.story-dlg { background:rgba(0,0,0,0.6); padding:16px; border-radius:8px; margin-bottom:16px; border-left:3px solid #ffd700; }
+.speaker { color:#ffd700; font-weight:bold; margin-bottom:6px; font-size:13px; }
+.story-text { color:#e8e8e8; line-height:1.7; font-size:13px; }
+.choices { display:flex; flex-direction:column; gap:7px; }
+.choice { padding:9px 16px; background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.15); border-radius:7px; color:#fff; text-align:left; font-size:12px; cursor:pointer; transition:all 0.3s; }
+.choice:hover { background:rgba(255,215,0,0.15); border-color:#ffd700; }
+.chapter { background:rgba(255,255,255,0.05); border-radius:10px; padding:16px; margin-bottom:10px; border:1px solid rgba(255,255,255,0.1); display:flex; justify-content:space-between; align-items:center; cursor:pointer; transition:all 0.3s; }
+.chapter:hover { transform:translateX(4px); border-color:#ffd700; }
+.chapter.done { opacity:0.7; }
+.chapter .cn { font-size:11px; color:#888; }
+.chapter .cname { font-size:14px; font-weight:bold; color:#fff; margin:4px 0; }
+.chapter .cprog { font-size:11px; color:#4ecdc4; }
+.deck-builder { display:grid; grid-template-columns:190px 1fr; gap:16px; }
+.deck-list { background:rgba(255,255,255,0.03); border-radius:10px; padding:14px; border:1px solid rgba(255,255,255,0.08); }
+.deck-item { padding:9px; background:rgba(255,255,255,0.03); border-radius:7px; margin-bottom:7px; cursor:pointer; border:1px solid transparent; transition:all 0.3s; }
+.deck-item:hover { background:rgba(255,255,255,0.08); }
+.deck-item.active { border-color:#ffd700; background:rgba(255,215,0,0.1); }
+.deck-item .dname { font-weight:bold; color:#fff; margin-bottom:2px; font-size:12px; }
+.deck-item .dcnt { font-size:10px; color:#888; }
+.deck-editor { background:rgba(255,255,255,0.03); border-radius:10px; padding:14px; border:1px solid rgba(255,255,255,0.08); }
+.deck-current { display:flex; flex-wrap:wrap; gap:7px; margin-bottom:10px; min-height:60px; background:rgba(0,0,0,0.2); padding:9px; border-radius:7px; }
+.mini-card { width:48px; height:68px; background:linear-gradient(145deg,#2a2a4a,#1a1a2e); border-radius:5px; border:1px solid rgba(255,255,255,0.2); display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:7px; color:#fff; cursor:pointer; transition:all 0.3s; }
+.mini-card:hover { transform:scale(1.08); border-color:#ff6b6b; }
+.deck-stats { display:flex; gap:12px; font-size:11px; color:#888; margin-bottom:10px; }
+.deck-stats .val { color:#fff; font-weight:bold; }
+.filter-btn { padding:6px 12px; background:rgba(255,255,255,0.05); border:1px solid rgba(255,255,255,0.1); border-radius:5px; color:#888; font-size:11px; cursor:pointer; transition:all 0.3s; }
+.filter-btn:hover { background:rgba(255,255,255,0.1); color:#fff; }
+.filter-btn.active { background:linear-gradient(135deg,#ffd700,#ff8c00); color:#1a1a2e; border-color:#ffd700; }
+.col-stats { display:flex; gap:16px; margin-bottom:16px; padding:14px; background:rgba(255,255,255,0.05); border-radius:9px; }
+.col-stat { text-align:center; }
+.col-stat .val { font-size:20px; font-weight:bold; color:#ffd700; }
+.col-stat .label { font-size:10px; color:#888; }
+.att-grid { display:grid; grid-template-columns:repeat(7,1fr); gap:5px; }
+.att-day { background:rgba(255,255,255,0.05); border-radius:7px; padding:9px 5px; text-align:center; border:1px solid rgba(255,255,255,0.08); }
+.att-day.today { border-color:#ffd700; background:rgba(255,215,0,0.1); }
+.att-day.done { background:rgba(46,204,113,0.1); border-color:#2ecc71; }
+.att-day .day { font-size:9px; color:#888; margin-bottom:2px; }
+.att-day .rew { font-size:14px; margin-bottom:2px; }
+.att-day .got { color:#2ecc71; font-size:8px; }
+.result-modal { text-align:center; padding:28px; }
+.result-modal .icon { font-size:64px; margin-bottom:14px; }
+.result-modal h2 { font-size:28px; margin-bottom:8px; }
+.result-modal.victory h2 { color:#ffd700; }
+.result-modal.defeat h2 { color:#e74c3c; }
+.result-modal button { padding:11px 26px; background:linear-gradient(135deg,#ffd700,#ff8c00); border:none; border-radius:7px; color:#1a1a2e; font-size:14px; font-weight:bold; margin-top:16px; cursor:pointer; }
+.stat-row { display:flex; justify-content:space-between; margin-bottom:7px; font-size:12px; }
+.stat-row .lbl { color:#888; }
+.stat-row .val { color:#fff; font-weight:bold; }
+.quick { display:flex; gap:10px; flex-wrap:wrap; margin-top:10px; }
+#battleArena { display:none; position:fixed; inset:0; background:linear-gradient(180deg,#1a1a2e 0%,#16213e 50%,#0f0c29 100%); z-index:300; }
+.bf { display:flex; flex-direction:column; height:100vh; padding:10px; }
+.barea { flex:1; display:flex; flex-direction:column; justify-content:center; align-items:center; position:relative; }
+.bcards { display:flex; gap:7px; flex-wrap:wrap; justify-content:center; }
+.bcard { width:70px; height:100px; background:linear-gradient(145deg,#2a2a4a,#1a1a2e); border-radius:7px; border:2px solid rgba(255,255,255,0.2); display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; transition:all 0.3s; }
+.bcard.sel { border-color:#ffd700; box-shadow:0 0 18px rgba(255,215,0,0.5); transform:scale(1.06); }
+.bcard.atk { animation:atk 0.5s ease; }
+@keyframes atk { 0%{transform:translateY(0)} 50%{transform:translateY(-22px) scale(1.08)} 100%{transform:translateY(0)} }
+.bcard.dmg { animation:dm 0.4s ease; }
+@keyframes dm { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-7px)} 40%{transform:translateX(7px)} 60%{transform:translateX(-3px)} 80%{transform:translateX(3px)} }
+.bcard .art2 { height:40px; font-size:22px; }
+.bcard .atk2 { color:#ff6b6b; font-size:11px; font-weight:bold; }
+.bcard .hp2 { color:#4ecdc4; font-size:11px; font-weight:bold; }
+.bcard .cname2 { font-size:6px; color:#fff; margin-top:2px; text-align:center; }
+.binfo { display:flex; justify-content:space-between; width:100%; max-width:450px; padding:9px 16px; background:rgba(0,0,0,0.4); border-radius:9px; }
+.hb { width:130px; height:12px; background:rgba(0,0,0,0.5); border-radius:6px; overflow:hidden; border:2px solid rgba(255,255,255,0.2); }
+.hb .fill { height:100%; background:linear-gradient(90deg,#e74c3c,#2ecc71); transition:width 0.5s ease; border-radius:6px; }
+.hb .fill.low { animation:pluse 0.8s infinite; }
+@keyframes pluse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+.mana { display:flex; align-items:center; gap:3px; }
+.mgem { width:18px; height:18px; background:linear-gradient(135deg,#3498db,#2980b9); border-radius:50% 50% 50% 0; transform:rotate(-45deg); display:flex; align-items:center; justify-content:center; font-size:7px; color:#fff; box-shadow:0 0 7px rgba(52,152,219,0.5); }
+.mgem.empty { background:rgba(100,100,100,0.3); box-shadow:none; }
+.bctrl { display:flex; gap:9px; padding:10px; background:rgba(0,0,0,0.4); border-radius:9px; margin-top:10px; }
+.blog { position:absolute; bottom:7px; left:7px; right:7px; max-height:60px; overflow-y:auto; background:rgba(0,0,0,0.5); border-radius:7px; padding:7px; font-size:10px; color:#aaa; }
+.dmgN { position:absolute; font-size:18px; font-weight:bold; color:#ff0000; animation:dmgF 1s ease-out forwards; pointer-events:none; text-shadow:0 0 4px #000; z-index:10; }
+@keyframes dmgF { 0%{opacity:1;transform:translateY(0) scale(1)} 100%{opacity:0;transform:translateY(-30px) scale(1.3)} }
+.crit .dmgN { color:#ffd700; font-size:24px; }
+.gacha-cards { display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin:20px 0; }
+.gacha-card { animation:gcIn 0.5s ease forwards; opacity:0; }
+@keyframes gcIn { 0%{opacity:0;transform:scale(0) rotate(-20deg)} 100%{opacity:1;transform:scale(1) rotate(0deg)} }
+</style>
+</head>
+<body>
+
+<div id="loginScreen" class="active">
+  <h1 style="font-size:36px;color:#ffd700;text-shadow:0 0 25px rgba(255,215,0,0.6);margin-bottom:8px;letter-spacing:4px;">🎴 卡灵战境</h1>
+  <div style="color:#a0a0a0;font-size:13px;margin-bottom:30px;">Card Realm — AR卡牌对战</div>
+  <div style="background:rgba(255,255,255,0.05);padding:28px;border-radius:14px;border:1px solid rgba(255,255,255,0.1);width:280px;">
+    <input type="text" id="playerName" placeholder="输入你的名字" value="卡牌大师" style="width:100%;padding:11px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:7px;color:#fff;font-size:13px;outline:none;margin-bottom:11px;">
+    <button onclick="startGame()" style="width:100%;padding:11px;background:linear-gradient(135deg,#ffd700,#ff8c00);border:none;border-radius:7px;color:#1a1a2e;font-size:14px;font-weight:bold;cursor:pointer;">开始冒险</button>
+  </div>
+  <div style="margin-top:22px;color:#666;font-size:11px;">👥 12,847 玩家在线</div>
+</div>
+
+<div id="mainScreen">
+  <div class="header">
+    <div class="logo">🎴 卡灵战境</div>
+    <div class="resources">
+      <div class="resource"><div class="ri coin">💰</div><span id="coins">1,250</span></div>
+      <div class="resource"><div class="ri gem">💎</div><span id="gems">86</span></div>
+      <div class="resource"><div class="ri ticket">🎫</div><span id="tickets">5</span></div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('home')">🏠 主页</button>
+      <button class="tab" onclick="switchTab('battle')">⚔️ 战斗</button>
+      <button class="tab" onclick="switchTab('collection')">📚 收藏</button>
+      <button class="tab" onclick="switchTab('deck')">🃏 卡组</button>
+      <button class="tab" onclick="switchTab('shop')">🏪 商店</button>
+      <button class="tab" onclick="switchTab('story')">📖 剧情</button>
+      <button class="tab" onclick="switchTab('achievement')">🏆 成就</button>
+    </div>
+
+    <div id="homeTab" class="tc active">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;">
+        <div class="info-card">
+          <h3 class="st">🎁 每日签到</h3>
+          <div class="att-grid">
+            <div class="att-day done"><div class="day">一</div><div class="rew">💰</div><div class="got">✓</div></div>
+            <div class="att-day done"><div class="day">二</div><div class="rew">💎</div><div class="got">✓</div></div>
+            <div class="att-day done"><div class="day">三</div><div class="rew">🎫</div><div class="got">✓</div></div>
+            <div class="att-day done"><div class="day">四</div><div class="rew">💰</div><div class="got">✓</div></div>
+            <div class="att-day today"><div class="day">五</div><div class="rew">💎</div></div>
+            <div class="att-day"><div class="day">六</div><div class="rew">🎫</div></div>
+            <div class="att-day"><div class="day">日</div><div class="rew">💎×2</div></div>
+          </div>
+        </div>
+        <div class="info-card">
+          <h3 class="st">📊 玩家数据</h3>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div><div style="color:#888;font-size:10px;">等级</div><div style="font-size:18px;font-weight:bold;color:#4ecdc4;">Lv.23</div></div>
+            <div><div style="color:#888;font-size:10px;">段位</div><div style="font-size:18px;font-weight:bold;color:#ffd700;">黄金Ⅱ</div></div>
+            <div><div style="color:#888;font-size:10px;">胜率</div><div style="font-size:18px;font-weight:bold;color:#2ecc71;">67%</div></div>
+            <div><div style="color:#888;font-size:10px;">连胜</div><div style="font-size:18px;font-weight:bold;color:#ff6b6b;">5</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="info-card">
+        <h3 class="st">⚡ 快速开始</h3>
+        <div class="quick">
+          <button class="btn btn-success" onclick="switchTab('battle')" style="padding:11px 22px;font-size:13px;">⚔️ 匹配对战</button>
+          <button class="btn btn-secondary" onclick="switchTab('story')" style="padding:11px 22px;font-size:13px;">📖 剧情模式</button>
+          <button class="btn btn-primary" onclick="showModal('gachaModal')" style="padding:11px 22px;font-size:13px;">🎰 召唤抽卡</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="battleTab" class="tc">
+      <div class="info-card" style="text-align:center;">
+        <h3 class="st">⚔️ 匹配对战</h3>
+        <div id="matchStatus" style="color:#888;margin:22px 0;">🎮 选择你的卡组开始匹配</div>
+        <div id="matchBtnContainer">
+          <button class="btn btn-success" onclick="startMatch()" style="padding:13px 32px;font-size:14px;">🎯 开始匹配</button>
+        </div>
+        <div style="margin-top:22px;">
+          <h4 style="color:#ffd700;margin-bottom:10px;">📋 当前卡组 — 🔥 元素快攻</h4>
+          <div id="battleDeckPreview" class="bcards"></div>
+        </div>
+      </div>
+      <div class="info-card" style="margin-top:12px;">
+        <h3 class="st">🏆 天梯赛</h3>
+        <div class="stat-row"><span class="lbl">当前段位</span><span class="val" style="color:#ffd700;">黄金Ⅱ</span></div>
+        <div class="stat-row"><span class="lbl">段位积分</span><span class="val">2,340 / 3,000</span></div>
+        <div style="height:5px;background:rgba(255,255,255,0.1);border-radius:2px;margin:7px 0;overflow:hidden;">
+          <div style="height:100%;width:78%;background:linear-gradient(90deg,#ffd700,#ff8c00);border-radius:2px;"></div>
+        </div>
+        <button class="btn btn-primary" style="margin-top:10px;width:100%;" onclick="showToast('天梯赛即将开放！','info')">🏆 冲击天梯</button>
+      </div>
+    </div>
+
+    <div id="collectionTab" class="tc">
+      <div class="col-stats">
+        <div class="col-stat"><div class="val" id="totalCards">0</div><div class="label">总卡牌</div></div>
+        <div class="col-stat"><div class="val">23</div><div class="label">SSR</div></div>
+        <div class="col-stat"><div class="val">67</div><div class="label">SR</div></div>
+        <div class="col-stat"><div class="val" id="cardPercent">0%</div><div class="label">收集率</div></div>
+      </div>
+      <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+        <button class="filter-btn active" onclick="filterCards('all')">全部</button>
+        <button class="filter-btn" onclick="filterCards('SSR')">SSR</button>
+        <button class="filter-btn" onclick="filterCards('SR')">SR</button>
+        <button class="filter-btn" onclick="filterCards('R')">R</button>
+        <button class="filter-btn" onclick="filterCards('N')">N</button>
+      </div>
+      <div id="cardCollection" class="grid"></div>
+    </div>
+
+    <div id="deckTab" class="tc">
+      <div class="deck-builder">
+        <div class="deck-list">
+          <h3 class="st" style="font-size:14px;">🃏 我的卡组</h3>
+          <div id="deckList"></div>
+          <button class="btn btn-success" style="width:100%;margin-top:9px;padding:9px;" onclick="showToast('卡组管理功能','info')">+ 新建卡组</button>
+        </div>
+        <div class="deck-editor">
+          <h3 class="st" style="font-size:14px;" id="currentDeckName">🔥 元素快攻</h3>
+          <div class="deck-stats">
+            <div>卡牌: <span class="val" id="deckCardCount">0</span>/12</div>
+            <div>均费: <span class="val" id="deckManaAvg">0</span></div>
+          </div>
+          <div id="currentDeckCards" class="deck-current"></div>
+          <div style="color:#888;font-size:11px;margin-bottom:9px;">点击下方卡牌添加到卡组</div>
+          <div id="deckBuilderCards" class="grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="shopTab" class="tc">
+      <h3 class="st">🏪 商店</h3>
+      <div class="shop-item">
+        <div class="badge">🔥 热门</div>
+        <div class="name">新手礼包</div>
+        <div class="desc">10连抽召唤券×1 + 500宝石 + 稀有卡牌×3</div>
+        <div class="pr"><div><span class="price">¥6</span><span class="orig">¥30</span></div><button class="buy-btn" onclick="purchase('starter')">购买</button></div>
+      </div>
+      <div class="shop-item">
+        <div class="name">月卡</div>
+        <div class="desc">每日领取100宝石，持续30天，送专属卡框</div>
+        <div class="pr"><div><span class="price">¥25</span></div><button class="buy-btn" onclick="purchase('monthly')">购买</button></div>
+      </div>
+      <div class="shop-item">
+        <div class="name">战令 - 元素纪元</div>
+        <div class="desc">4周赛季，50级奖励，总价值¥2000+专属奖励</div>
+        <div class="pr"><div><span class="price">¥45</span><span class="orig">¥68</span></div><button class="buy-btn" onclick="purchase('battlepass')">购买</button></div>
+      </div>
+      <div class="shop-item">
+        <div class="name">卡牌制作次数包</div>
+        <div class="desc">立即获得120次卡牌制作机会</div>
+        <div class="pr"><div><span class="price">¥30</span></div><button class="buy-btn" onclick="purchase('craft')">购买</button></div>
+      </div>
+    </div>
+
+    <div id="storyTab" class="tc">
+      <h3 class="st">📖 故事模式</h3>
+      <div class="chapter" onclick="startChapter(1)">
+        <div>
+          <div class="cn">第一章</div>
+          <div class="cname">卡灵觉醒</div>
+          <div class="cprog">已通关 ✓</div>
+        </div>
+        <div style="font-size:20px;">✅</div>
+      </div>

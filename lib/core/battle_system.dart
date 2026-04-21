@@ -105,6 +105,7 @@ class BattleEvent {
 /// 对战系统核心逻辑
 class BattleSystem {
   static const int laneCount = 3;
+  static const int maxMana = 10;
 
   final List<List<BattleCard?>> playerField;
   final List<List<BattleCard?>> enemyField;
@@ -116,6 +117,59 @@ class BattleSystem {
   int playerShield = 0;
   int enemyShield = 0;
   int turnCount = 1;
+
+  /// ═══════════════════════════════════════════════════════════════════════
+  /// 全力一击机制（SNAP加倍适配）
+  /// 触发条件：满法力（10点）+ 手中≥3张牌 + 本回合未使用
+  /// 效果：本回合所有单位攻击+50%，获胜奖励×2，失败惩罚×1.5
+  /// ═══════════════════════════════════════════════════════════════════════
+  bool fullPowerStrikeActive = false;   // 当前回合是否激活
+  bool fullPowerStrikeUsed = false;     // 本场战斗是否已使用
+  bool fullPowerStrikeTriggeredVictory = false; // 全力一击激活下获胜
+
+  /// 全力一击加成倍率
+  static const double fullPowerStrikeAttackMultiplier = 1.5; // 攻击+50%
+  static const double fullPowerStrikeVictoryMultiplier = 2.0; // 胜利×2
+  static const double fullPowerStrikeDefeatMultiplier = 1.5; // 失败×1.5
+
+  /// 激活全力一击
+  /// 返回：是否成功激活（失败原因：法力不足/手牌不足/已使用）
+  bool activateFullPowerStrike({required int currentMana, required int handSize}) {
+    if (fullPowerStrikeUsed) return false;
+    if (currentMana < maxMana) return false;
+    if (handSize < 3) return false;
+
+    fullPowerStrikeActive = true;
+    fullPowerStrikeUsed = true;
+    _log('⚡⚡⚡ 全力一击激活！本回合全体攻击+50%！ ⚡⚡⚡');
+
+    // 触发全力一击视觉事件（供 Flame 层渲染金色闪电边框）
+    eventQueue.add(BattleEvent(
+      type: 'fullPowerStrike',
+      isPlayerAttacking: true,
+    ));
+    return true;
+  }
+
+  /// 获取全力一击的攻击加成（用于动画显示）
+  double get fullPowerAttackBonus =>
+      fullPowerStrikeActive ? fullPowerStrikeAttackMultiplier : 1.0;
+
+  /// 获取胜利奖励倍率
+  double getVictoryMultiplier() {
+    if (fullPowerStrikeActive && checkWinner() == BattleResult.playerWin) {
+      return fullPowerStrikeVictoryMultiplier;
+    }
+    return 1.0;
+  }
+
+  /// 获取失败惩罚倍率
+  double getDefeatMultiplier() {
+    if (fullPowerStrikeActive && checkWinner() == BattleResult.enemyWin) {
+      return fullPowerStrikeDefeatMultiplier;
+    }
+    return 1.0;
+  }
 
   /// 详细战斗日志
   final List<String> battleLog = [];
@@ -652,6 +706,10 @@ class BattleSystem {
         int damageToDefender =
             (baseDamage * elemMult).round().clamp(0, 999);
         if (isCrit) damageToDefender = (damageToDefender * 1.5).round();
+        // 全力一击：全体攻击+50%
+        if (fullPowerStrikeActive && isPlayerAttacking) {
+          damageToDefender = (damageToDefender * fullPowerStrikeAttackMultiplier).round();
+        }
 
         // 攻击动画事件
         eventQueue.add(BattleEvent(
@@ -669,6 +727,7 @@ class BattleSystem {
             'attackerElement': atkElem,
             'defenderElement': defElem,
             'isCrit': isCrit,
+            'isFullPowerStrike': fullPowerStrikeActive && isPlayerAttacking,
           },
         ));
 
@@ -720,6 +779,10 @@ class BattleSystem {
         
         int directDamage = attacker.actualAttack;
         if (isCrit) directDamage = (directDamage * 1.5).round();
+        // 全力一击：全体攻击+50%（直接攻击玩家也生效）
+        if (fullPowerStrikeActive && isPlayerAttacking) {
+          directDamage = (directDamage * fullPowerStrikeAttackMultiplier).round();
+        }
 
         if (isPlayerAttacking) {
           int remainingShield = (enemyShield - directDamage).clamp(0, 999);
@@ -745,7 +808,10 @@ class BattleSystem {
           attackerSlot: slot,
           damage: directDamage,
           isPlayerAttacking: isPlayerAttacking,
-          extra: {'isCrit': isCrit},
+          extra: {
+            'isCrit': isCrit,
+            'isFullPowerStrike': fullPowerStrikeActive && isPlayerAttacking,
+          },
         ));
         _log('${attacker.card.name} 直击${isPlayerAttacking ? '敌方' : '我方'}玩家 ${isCrit ? "(暴击!) " : ""}造成 $directDamage 伤害');
       }
@@ -852,16 +918,21 @@ class BattleSystem {
   }
 
   void endTurn() {
+    // 全力一击效果在玩家回合结束时消退
+    if (isPlayerTurn) {
+      fullPowerStrikeActive = false;
+    }
+
     isPlayerTurn = !isPlayerTurn;
 
     if (isPlayerTurn) {
       turnCount++;
-      if (playerMana < 10) playerMana++;
+      if (playerMana < maxMana) playerMana++;
       drawCard(isPlayer: true);
       _resetFieldAttack(playerField);
       playerShield = (playerShield * 0.5).round();
     } else {
-      if (enemyMana < 10) enemyMana++;
+      if (enemyMana < maxMana) enemyMana++;
       drawCard(isPlayer: false);
       _resetFieldAttack(enemyField);
       enemyShield = (enemyShield * 0.5).round();
@@ -901,6 +972,9 @@ class BattleSystem {
       playerHand: playerHand,
       enemyHand: enemyHand,
       battleLog: List.from(battleLog),
+      // 全力一击状态
+      fullPowerStrikeActive: fullPowerStrikeActive,
+      fullPowerStrikeUsed: fullPowerStrikeUsed,
     );
   }
 }
@@ -927,6 +1001,9 @@ class BattleState {
   final List<GameCard> playerHand;
   final List<GameCard> enemyHand;
   final List<String> battleLog; // 详细战斗日志
+  // 全力一击状态
+  final bool fullPowerStrikeActive;
+  final bool fullPowerStrikeUsed;
 
   BattleState({
     required this.playerHealth,
@@ -946,5 +1023,7 @@ class BattleState {
     required this.playerHand,
     required this.enemyHand,
     required this.battleLog,
+    this.fullPowerStrikeActive = false,
+    this.fullPowerStrikeUsed = false,
   });
 }

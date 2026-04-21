@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+# Gradle wrapper bootstrap script
+# Auto-downloads gradle wrapper if not present
+
+set -e
+
+ANDROID_SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+GRADLE_WRAPPER_JAR="$ANDROID_SCRIPT_DIR/gradle/wrapper/gradle-wrapper.jar"
+GRADLE_WRAPPER_PROPERTIES="$ANDROID_SCRIPT_DIR/gradle/wrapper/gradle-wrapper.properties"
+
+# Download gradle wrapper jar if missing
+if [ ! -f "$GRADLE_WRAPPER_JAR" ]; then
+    echo "📥 Downloading gradle-wrapper.jar..."
+    mkdir -p "$ANDROID_SCRIPT_DIR/gradle/wrapper"
+    curl -L -o "$GRADLE_WRAPPER_JAR" \
+        "https://raw.githubusercontent.com/gradle/gradle/v8.3.0/gradle/wrapper/gradle-wrapper.jar"
+fi
+
+exec java -jar "$GRADLE_WRAPPER_JAR" "$@"

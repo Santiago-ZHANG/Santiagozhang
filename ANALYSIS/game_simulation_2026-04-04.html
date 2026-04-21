@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>卡灵战境 Kaling Battle</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,sans-serif;background:#0a0a1a;color:#E8E8F0;min-height:100vh}
+:root{--p:#6C63FF;--a:#00D9FF;--g:#FFD700;--s:#4CAF50;--r:#F44336;--muted:#6666AA;--surf:#12122a;--card:#1a1a3a}
+.hidden{display:none!important}
+.btn{border:none;border-radius:8px;padding:9px 18px;font:700 0.87em sans-serif;cursor:pointer;transition:all .15s}
+.btn:active{transform:scale(0.95)}
+.btn-p{background:var(--p);color:#fff}.btn-a{background:var(--a);color:#000;font-weight:800}.btn-g{background:linear-gradient(135deg,#FFD700,#FFA500);color:#000}.btn-ghost{background:rgba(255,255,255,.07);color:#E8E8F0;border:1px solid rgba(255,255,255,.1)}
+.fix{position:fixed;top:0;left:0;right:0;height:54px;background:rgba(10,10,26,.95);backdrop-filter:blur(12px);border-bottom:1px solid rgba(255,255,255,.07);display:flex;align-items:center;justify-content:space-between;padding:0 14px;z-index:100}
+.logo{font:800 1.05em sans-serif;color:var(--p);letter-spacing:2px}.logo span{color:var(--a)}
+.res{display:flex;gap:8px}
+.res-item{display:flex;align-items:center;gap:4px;background:var(--surf);padding:4px 9px;border-radius:20px;font:700 0.8em;border:1px solid rgba(255,255,255,.07)}
+.nav{position:fixed;bottom:0;left:0;right:0;height:62px;background:rgba(12,12,34,.97);backdrop-filter:blur(12px);border-top:1px solid rgba(255,255,255,.07);display:flex;z-index:100}
+.nbtn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;cursor:pointer;color:var(--muted);font:600 0.66em sans-serif;border:none;background:none;transition:all .15s;padding:5px 0}
+.nbtn.act{color:var(--p)}.nbtn .ic{font-size:1.45em}
+.sc{display:none;padding:62px 11px 72px;max-width:480px;margin:0 auto;min-height:100vh;animation:fadeIn .2s ease}
+.sc.act{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.hero{background:linear-gradient(135deg,#1A1A3A,#0F3460,#1A1A3A);border-radius:15px;padding:20px 16px;text-align:center;margin-bottom:13px;border:1px solid rgba(255,255,255,.07);position:relative;overflow:hidden}
+.hero::before{content:'⚔️';position:absolute;top:6px;right:12px;font-size:2em;opacity:.12}
+.hero h1{font-size:1.45em;letter-spacing:3px;margin-bottom:2px;background:linear-gradient(90deg,var(--p),var(--a));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero .sub{color:var(--muted);font-size:.78em;margin-bottom:13px}
+.hstats{display:flex;justify-content:center;gap:16px;margin-bottom:13px}
+.hstat{text-align:center}
+.hstat .v{font-size:1.2em;font-weight:800;color:var(--g)}
+.hstat .l{font-size:.66em;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.card{background:var(--surf);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:13px;text-align:center;cursor:pointer;transition:all .15s}
+.card:hover{border-color:var(--p);transform:translateY(-2px);box-shadow:0 6px 20px rgba(108,99,255,.15)}
+.card .ic{font-size:1.85em;margin-bottom:5px}
+.card .t{font-size:.86em;font-weight:700;color:#fff;margin-bottom:2px}
+.card .d{font-size:.68em;color:var(--muted)}
+.gtitle{font-size:.98em;font-weight:800;color:#fff;margin-bottom:11px}
+.frow{display:flex;gap:5px;margin-bottom:11px;flex-wrap:wrap}
+.fbtn{padding:4px 10px;border-radius:20px;font:.7em sans-serif;font-weight:700;border:1px solid rgba(255,255,255,.07);background:var(--surf);color:var(--muted);cursor:pointer;transition:all .15s}
+.fbtn.act{background:var(--p);color:#fff;border-color:var(--p)}
+.cgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.gcard{background:var(--card);border-radius:8px;padding:6px 4px;cursor:pointer;transition:all .15s;border:2px solid transparent;position:relative}
+.gcard:hover{transform:translateY(-2px);z-index:2}
+.gcard.sel{border-color:var(--g);box-shadow:0 0 10px rgba(255,215,0,.4)}
+.gc-art{width:100%;aspect-ratio:1;background:linear-gradient(135deg,#2a2a5a,#1a1a3a);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:1.8em;margin-bottom:3px;position:relative;overflow:hidden}
+.gc-name{font-size:.64em;font-weight:700;text-align:center;color:#fff;margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gc-meta{display:flex;justify-content:space-between;align-items:center}
+.gc-c{width:16px;height:16px;background:var(--p);border-radius:50%;display:flex;align-items:center;justify-content:center;font:.68em sans-serif;font-weight:800;color:#fff}
+.gc-atk{font:.66em sans-serif;font-weight:700;color:var(--r)}
+.gc-hp{font:.66em sans-serif;font-weight:700;color:var(--s)}
+.rN{border-color:#9E9E9E!important}.rR{border-color:#2196F3!important}.rSR{border-color:#9C27B0!important;box-shadow:0 0 7px rgba(156,39,176,.2)}.rSSR{border-color:#FF9800!important;box-shadow:0 0 8px rgba(255,152,0,.25)}.rUR{border-color:#FFD700!important;box-shadow:0 0 11px rgba(255,215,0,.3)}
+.e-fire .gc-art::before{content:'';position:absolute;inset:0;background:rgba(255,69,0,.12)}
+.e-water .gc-art::before{content:'';position:absolute;inset:0;background:rgba(0,191,255,.12)}
+.e-wood .gc-art::before{content:'';position:absolute;inset:0;background:rgba(50,205,50,.1)}
+.e-thunder .gc-art::before{content:'';position:absolute;inset:0;background:rgba(186,85,211,.12)}
+.e-light .gc-art::before{content:'';position:absolute;inset:0;background:rgba(255,215,0,.1)}
+.e-dark .gc-art::before{content:'';position:absolute;inset:0;background:rgba(139,0,139,.12)}
+.dinfo{background:var(--surf);border:1px solid rgba(255,255,255,.07);border-radius:11px;padding:10px 13px;margin-bottom:11px;display:flex;justify-content:space-between;align-items:center}
+.dinfo .dn{font-weight:700;color:#fff;font-size:.86em}
+.dinfo .dc{font-size:.76em;color:var(--muted)}
+.dslots{display:grid;grid-template-columns:repeat(2,1fr);gap:5px;margin-bottom:11px}
+.dslot{background:var(--surf);border:2px dashed rgba(255,255,255,.1);border-radius:8px;padding:7px;display:flex;align-items:center;gap:6px;min-height:50px;cursor:pointer;transition:all .15s}
+.dslot:hover{border-color:var(--p)}
+.dslot.fil{border-style:solid;border-color:#2196F3;background:rgba(33,150,243,.06)}
+.dslot .sn{font-size:.66em;font-weight:700;color:var(--muted);min-width:13px}
+.dslot .sa{font-size:1.3em}
+.dslot .si{flex:1}
+.dslot .sin{font-size:.7em;font-weight:700;color:#fff}
+.dslot .sim{font-size:.64em;color:var(--muted)}
+.dslot .sr{color:var(--r);font-size:.83em;padding:2px 4px;cursor:pointer}
+.barena{background:linear-gradient(180deg,#0a0a2a,#1a1a3a 40%,#0a1a2a);border-radius:14px;overflow:hidden;border:1px solid rgba(255,255,255,.07);margin-bottom:10px}
+.btop{display:flex;justify-content:space-between;align-items:center;padding:9px 13px;background:rgba(0,0,0,.28)}
+.hbc{width:105px}
+.hb{height:10px;background:rgba(255,255,255,.1);border-radius:5px;overflow:hidden;border:1px solid rgba(255,255,255,.1)}
+.hfill{height:100%;border-radius:5px;transition:width .5s ease}
+.hfill.enemy{background:linear-gradient(90deg,#F44336,#FF6B6B)}
+.hfill.player{background:linear-gradient(90deg,#4CAF50,#69F0AE)}
+.htext{font:.7em sans-serif;font-weight:700;color:#E8E8F0;margin-top:2px}
+.tind{background:var(--surf);border:1px solid rgba(255,255,255,.1);padding:3px 11px;border-radius:20px;font:.68em sans-serif;font-weight:800;letter-spacing:.5px}
+.tind.pt{color:var(--s);border-color:var(--s)}
+.tind.et{color:var(--r);border-color:var(--r)}
+.bfield{padding:6px}
+.fsec{display:flex;gap:4px;margin-bottom:4px;justify-content:center;align-items:center;min-height:60px}
+.fc{width:45px;height:62px;background:var(--card);border-radius:6px;border:2px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.1em;position:relative;transition:all .2s}
+.fc.atk{animation:atk .4s ease}
+.fc.hit{animation:hit .3s ease}
+.fc.dead{animation:dead .5s ease forwards}
+@keyframes atk{0%{transform:scale(1)}30%{transform:scale(1.2) translateY(-7px)}60%{transform:scale(.95)}100%{transform:scale(1)}}
+@keyframes hit{0%,100%{transform:translateX(0);filter:brightness(1)}20%{transform:translateX(-4px);filter:brightness(2)}60%{transform:translateX(4px);filter:brightness(1.5)}}
+@keyframes dead{0%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.2);filter:brightness(2)}100%{opacity:0;transform:scale(0) rotate(20deg)}}
+.fc .fa,.fc .fh{font-size:.58em;font-weight:800;position:absolute;bottom:2px}
+.fc .fa{left:3px;color:var(--r)}
+.fc .fh{bottom:2px;right:3px;color:var(--s)}
+.ldiv{height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.08),transparent);margin:3px 0}
+.bhand{display:flex;gap:4px;overflow-x:auto;padding:8px 6px;background:rgba(0,0,0,.28)}
+.hc{min-width:56px;height:76px;background:var(--card);border-radius:8px;border:2px solid rgba(255,255,255,.1);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:1.3em;cursor:pointer;transition:all .15s;position:relative}
+.hc:hover{transform:translateY(-4px);border-color:var(--p);z-index:2}
+.hc.sel{border-color:var(--g);box-shadow:0 0 9px rgba(255,215,0,.4);transform:translateY(-6px)}
+.hc .cb{position:absolute;top:-4px;right:-4px;width:16px;height:16px;background:var(--p);border-radius:50%;font:.6em;font-weight:800;display:flex;align-items:center;justify-content:center}
+.bctrl{display:flex;gap:6px;padding:8px 9px;background:var(--surf);align-items:center}
+.mana{display:flex;align-items:center;gap:2px;flex-wrap:wrap;flex:1}
+.mg{width:12px;height:12px;background:#1a3a6a;border:1px solid #3a6aaa;transform:rotate(45deg);border-radius:2px}
+.mg.fil{background:#2196F3;border-color:#64B5F6;box-shadow:0 0 5px rgba(33,150,243,.5)}
+.blog{background:var(--surf);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:6px 10px;max-height:70px;overflow-y:auto;font:.71em;color:var(--muted);margin:7px 9px 9px}
+.le{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.le:last-child{border:none}
+.le.atk{color:var(--r)}.le.heal{color:var(--s)}.le.dep{color:var(--a)}
+.ntf{position:fixed;top:62px;right:9px;z-index:300;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+.nt{background:var(--surf);border:1px solid rgba(255,255,255,.1);border-radius:10px;padding:8px 12px;font:.78em;font-weight:600;color:#fff;animation:ntIn .3s ease,ntOut .3s ease 2.2s forwards;max-width:240px;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.nt.ok{border-color:var(--s)}.nt.gd{border-color:var(--g);background:linear-gradient(135deg,#1A1A0A,var(--surf))}.nt.bl{border-color:var(--r)}
+@keyframes ntIn{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes ntOut{from{opacity:1}to{opacity:0;transform:translateX(26px)}}
+.moverlay{position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:150;display:none;align-items:center;justify-content:center;padding:20px}
+.moverlay.act{display:flex}
+.mmodal{background:var(--surf);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:20px;max-width:300px;width:100%;text-align:center;animation:mdIn .25s ease}
+@keyframes mdIn{from{opacity:0;transform:scale(0.88)}to{opacity:1;transform:scale(1)}}
+.mmodal h3{font:700 1.05em sans-serif;color:#fff;margin-bottom:8px}
+.mmodal p{font:.82em sans-serif;color:var(--muted);margin-bottom:16px;line-height:1.6}
+.mmodal .btn{margin:3px;min-width:105px}
+.resov{position:fixed;inset:0;z-index:200;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px}
+.resov.act{display:flex}
+.resov.vic{background:radial-gradient(ellipse at center,rgba(255,215,0,.26) 0%,rgba(10,10,26,.97) 70%)}
+.resov.def{background:radial-gradient(ellipse at center,rgba(139,0,0,.26) 0%,rgba(10,10,26,.97) 70%)}
+.resov .remoji{font-size:4.2em;margin-bottom:13px;animation:bounce 0.6s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bounce{from{transform:scale(0)}to{transform:scale(1)}}
+.resov .rtit{font:900 1.8em sans-serif;margin-bottom:6px}
+.resov .rtit.vic{color:var(--g);text-shadow:0 0 26px rgba(255,215,0,.42)}
+.resov .rtit.def{color:var(--r)}
+.resov .rsub{font:.86em;color:var(--muted);margin-bottom:20px}
+.resov .rstats{display:flex;gap:16px;justify-content:center;margin-bottom:22px}
+.resov .rs{text-align:center}
+.resov .rsv{font:800 1.35em sans-serif;color:var(--g)}
+.resov .rsl{font:.68em;color:var(--muted)}
+.resov .racts{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.stov{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;display:none;flex-direction:column;justify-content:flex-end;padding:0 0 34px}
+.stov.act{display:flex}
+.stbg{position:absolute;inset:0;background-size:cover;background-position:center;filter:blur(4px) brightness(.4)}
+.stdg{position:relative;background:linear-gradient(180deg,rgba(20,20,50,.78),rgba(10,10,30,.97));padding:17px;max-width:480px;margin:0 auto;width:100%}
+.stspk{font:.76em;font-weight:800;color:var(--a);margin-bottom:6px;letter-spacing:1px}
+.sttxt{font:.88em;line-height:1.75;color:#E8E8F0;min-height:50px;margin-bottom:12px}
+.stch{display:flex;flex-direction:column;gap:6px}
+.stchoice{background:rgba(108,99,255,.13);border:1px solid var(--p);border-radius:8px;padding:8px 12px;cursor:pointer;font:.82em;color:#E8E8F0;transition:all .15s;text-align:left}
+.stchoice:hover{background:rgba(108,99,255,.26)}
+.stskip{text-align:center;margin-top:8px}
+.stskip button{background:none;border:none;color:var(--muted);cursor:pointer;font:.74em}
+.shop-banner{background:linear-gradient(135deg,#1A0A2E,#2D1B69,#1A0A2E);border-radius:12px;padding:16px;text-align:center;margin-bottom:13px;border:1px solid rgba(108,99,255,.28)}
+.shop-banner h2{font:700 1.1em;color:var(--g);margin-bottom:2px}
+.shop-banner p{font:.76em;color:var(--muted)}
+.shop-items{display:flex;flex-direction:column;gap:8px}
+.shop-item{background:var(--surf);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:11px 13px;display:flex;align-items:center;gap:11px;cursor:pointer;transition:all .15s;position:relative}
+.shop-item:hover{border-color:var(--p);transform:translateX(3px)}
+.shop-item .sicon{font-size:1.9em}
+.shop-item .sinfo{flex:1}
+.shop-item .sname{font:.88em;font-weight:700;color:#fff;margin-bottom:2px}
+.shop-item .sdesc{font:.71em;color:var(--muted)}
+.shop-item .sprice{font:.9em;font-weight:800;color:var(--g)}
+.shop-item.hot{border-color:rgba(255,152,0,.33)}
+.shop-item.hot::before{content:'🔥';position:absolute;top:-6px;right:9px;font-size:.95em}
+.chap-list{display:flex;flex-direction:column;gap:8px}
+.chap{background:var(--surf);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:12px 13px;cursor:pointer;transition:all .15s}
+.chap:hover{border-color:var(--p)}
+.chap.locked{opacity:.42;cursor:not-allowed}
+.chap .chnum{font:.68em;color:var(--p);font-weight:700;letter-spacing:1px;margin-bottom:2px}
+.chap .chtit{font:.93em;font-weight:700;color:#fff;margin-bottom:2px}
+.chap .chdesc{font:.71em;color:var(--muted);margin-bottom:6px}
+.chap .chprog{height:3px;background:rgba(255,255,255,.07);border-radius:2px;overflow:hidden}
+.chap .chprogf{height:100%;background:var(--p);border-radius:2px}
+.chap .chstat{font:.68em;color:var(--s);font-weight:700;margin-top:3px}
+.chap .chstat.locked{color:var(--muted)}
+.achgrid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.ach{background:var(--surf);border:1px solid rgba(255,255,255,.07);border-radius:10px;padding:11px;transition:all .15s}
+.ach.unlocked{border-color:var(--g);box-shadow:0 0 9px rgba(255,215,0,.11)}
+.ach.locked{opacity:.42}
+.ach .aicon{font-size:1.6em;margin-bottom:4px}
+.ach .aname{font:.78em;font-weight:700;color:#fff;margin-bottom:2px}
+.ach .adesc{font:.68em;color:var(--muted);margin-bottom:4px}
+.ach .areward{font:.66em;color:var(--g);font-weight:700}
+.ach .astatus{font:.64em;font-weight:700;margin-top:3px}
+.ach .astatus.done{color:var(--s)}
+.ach .astatus.pend{color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="fix">
+  <div class="logo">卡灵<span>战境</span></div>
+  <div class="res">
+    <div class="res-item"><span>💎</span><span id="gems">128</span></div>
+    <div class="res-item"><span>🃏</span><span id="cards">24</span></div>
+  </div>
+</div>
+<div class="ntf" id="ntf"></div>
+<div class="moverlay" id="moverlay"><div class="mmodal" id="mcontent"></div></div>
+<div class="resov" id="resov">
+  <div class="remoji" id="remoji">🏆</div>
+  <div class="rtit" id="rtit">胜利!</div>
+  <div class="rsub" id="rsub">恭喜获得胜利！</div>
+  <div class="rstats" id="rstats"></div>
+  <div class="racts"><button class="btn btn-ghost" onclick="closeRes()">返回主页</button><button class="btn btn-p" onclick="restart()">再战一局</button></div>
+</div>
+<div class="stov" id="stov">
+  <div class="stbg"></div>
+  <div class="stdg">
+    <div class="stspk" id="stspk">刘备</div>
+    <div class="sttxt" id="sttxt"></div>
+    <div class="stch" id="stch"></div>
+    <div class="stskip"><button onclick="skipSt()">⏭ 跳过</button></div>
+  </div>
+</div>
+<div id="app" style="max-width:480px;margin:0 auto">
+  <div class="sc act" id="sc-home">
+    <div class="hero">
+      <h1>⚔️ 卡灵战境</h1>
+      <div class="sub">AI + AR 集换式卡牌对战</div>
+      <div class="hstats">
+        <div class="hstat"><div class="v" id="s-wins">0</div><div class="l">胜场</div></div>
+        <div class="hstat"><div class="v" id="s-rate">0%</div><div class="l">胜率</div></div>
+        <div class="hstat"><div class="v" id="s-cards">24</div><div class="l">卡牌</div></div>
+      </div>
+      <button class="btn btn-p" style="width:100%;margin-top:3px" onclick="goBattle()">⚔️ 开始对战</button>
+    </div>
+    <div class="grid">
+      <div class="card" onclick="nav('collection')"><div class="ic">🃏</div><div class="t">卡牌收藏</div><div class="d">浏览全部卡牌</div></div>
+      <div class="card" onclick="nav('deck')"><div class="ic">📚</div><div class="t">我的卡组</div><div class="d">管理出战卡组</div></div>
+      <div class="card" onclick="nav('story')"><div class="ic">📖</div><div class="t">故事模式</div><div class="d">章节冒险剧情</div></div>
+      <div class="card" onclick="nav('shop')"><div class="ic">🏪</div><div class="t">商店</div><div class="d">购买次数礼包</div></div>
+      <div class="card" onclick="nav('achievements')"><div class="ic">🏅</div><div class="t">成就</div><div class="d">挑战解锁奖励</div></div>
+      <div class="card" onclick="scan()"><div class="ic">📷</div><div class="t">扫描物品</div><div class="d">AI生成卡牌</div></div>
+    </div>
+  </div>
+  <div class="sc" id="sc-collection">
+    <div class="gtitle">🃏 卡牌收藏 <span id="col-total" style="color:var(--muted);font-weight:400;font-size:.78em"></span></div>
+    <div class="frow" id="frow"></div>
+    <div class="cgrid" id="cgrid"></div>
+  </div>
+  <div class="sc" id="sc-deck">
+    <div class="gtitle">📚 我的卡组</div>
+    <div class="dinfo">
+      <div><div class="dn">当前卡组</div><div class="dc"><span id="dkcnt">6</span> / 12 张</div></div>
+      <button class="btn btn-ghost" style="font-size:.75em" onclick="autoDeck()">🎲 自动组牌</button>
+    </div>
+    <div class="dslots" id="dslots"></div>
+    <div class="gtitle" style="margin-top:9px;font-size:.88em">点击收藏中的卡牌添加</div>
+    <div class="frow" style="margin-bottom:9px">
+      <button class="fbtn act" onclick="dkF('all')">全部</button>
+      <button class="fbtn" onclick="dkF('SSR')">SSR</button>
+      <button class="fbtn" onclick="dkF('SR')">SR</button>
+      <button class="fbtn" onclick="dkF('R')">R</button>
+    </div>
+    <div class="cgrid" id="dkgrid"></div>
+  </div>
+  <div class="sc" id="sc-battle">
+    <div class="barena">
+      <div class="btop">
+        <div style="display:flex;align-items:center;gap:6px">
+          <div style="font-size:1.05em">🤖</div>
+          <div class="hbc"><div class="hb"><div class="hfill enemy" id="ehpf" style="width:100%"></div></div><div class="htext">❤️ <span id="ehp">30</span>/30</div></div>
+        </div>
+        <div class="tind pt" id="tind">⚔️ 你的回合</div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <div class="hbc" style="text-align:right"><div class="hb"><div class="hfill player" id="phpf" style="width:100%"></div></div><div class="htext"><span id="php">30</span>/30 ❤️</div></div>
+          <div style="font-size:1.05em">🧙</div>
+        </div>
+      </div>
+      <div class="bfield" id="bfield">
+        <div class="fsec" id="fl-0"></div><div class="ldiv"></div>
+        <div class="fsec" id="fl-1"></div><div class="ldiv"></div>
+        <div class="fsec" id="fl-2"></div><div class="ldiv"></div>
+        <div class="fsec" id="fl-3"></div><div class="ldiv"></div>
+        <div class="fsec" id="fl-4"></div>
+      </div>
+      <div class="bhand" id="bhand"></div>
+      <div class="bctrl">
+        <div class="mana" id="mana"></div>
+        <button class="btn btn-p" id="btnDep" onclick="deploy()" disabled>🚀 部署</button>
+        <button class="btn btn-a" id="btnEnd" onclick="endTurn()">⚡ 结束</button>
+      </div>
+      <div class="blog" id="blog"><div class="le dep">🎴 战斗开始！选择卡牌部署。</div></div>
+    </div>
+  </div>
+  <div class="sc" id="sc-shop">
+    <div class="shop-banner"><h2>🏪 卡灵商店</h2><p>次数包 · 月卡 · 战令</p></div>
+    <div class="shop-items">
+      <div class="shop-item" onclick="buy('sm')"><div class="sicon">📦</div><div class="sinfo"><div class="sname">小包 · 基础卡包</div><div class="sdesc">20次制作 + 随机SR卡</div></div><div class="sprice">¥6</div></div>
+      <div class="shop-item hot" onclick="buy('md')"><div class="sicon">🎁</div><div class="sinfo"><div class="sname">中包 · 稀有卡包</div><div class="sdesc">120次 + 专属卡框 + 保底SSR×1</div></div><div class="sprice">¥30</div></div>
+      <div class="shop-item" onclick="buy('lg')"><div class="sicon">👑</div><div class="sinfo"><div class="sname">大包 · 终极卡包</div><div class="sdesc">300次 + 技能槽 + 保底SSR×2</div></div><div class="sprice">¥68</div></div>
+      <div class="shop-item" onclick="buy('mc')"><div class="sicon">🌙</div><div class="sinfo"><div class="sname">月卡 · 每日特惠</div><div class="sdesc">每日10次 + 专属暗金卡框</div></div><div class="sprice">¥25/月</div></div>
+      <div class="shop-item" onclick="buy('bp')"><div class="sicon">⚔️</div><div class="sinfo"><div class="sname">战令 · S1赛季</div><div class="sdesc">4周专属奖励 + 限定卡牌</div></div><div class="sprice">¥45</div></div>
+    </div>
+  </div>
+  <div class="sc" id="sc-story">
+    <div class="gtitle">📖 故事模式</div>
+    <div class="chap-list" id="chap-list"></div>
+  </div>
+  <div class="sc" id="sc-achievements">
+    <div class="gtitle">🏅 成就系统</div>
+    <div class="achgrid" id="achgrid"></div>
+  </div>
+</div>
+<div class="nav">
+  <button class="nbtn act" onclick="nav('home')" id="n-home"><div class="ic">🏠</div>首页</button>
+  <button class="nbtn" onclick="nav('collection')" id="n-collection"><div class="ic">🃏</div>收藏</button>
+  <button class="nbtn" onclick="goBattle()" id="n-battle"><div class="ic">⚔️</div>对战</button>
+  <button class

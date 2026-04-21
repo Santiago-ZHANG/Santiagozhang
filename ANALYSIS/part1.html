@@ -1,0 +1,124 @@
+/*补充CSS*/
+.ch .chpf{height:100%;background:linear-gradient(90deg,#7B68EE,#00E5FF);border-radius:2px}
+.ch .chs{font:.66em;font-weight:700;margin-top:2px}
+.ch .chs.ok{color:#69F0AE}
+.ch .chs.lk{color:#555}
+/* ACHIEVEMENTS */
+.ag{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.a2{background:#13132a;border:1px solid rgba(120,120,200,.1);border-radius:9px;padding:10px}
+.a2.un{border-color:rgba(255,215,0,.35)}
+.a2.lk{opacity:.42}
+.a2 .ai{font-size:1.55em;margin-bottom:3px}
+.a2 .an{font:.76em;font-weight:700;color:#fff;margin-bottom:2px}
+.a2 .ad{font:.68em;color:#555;margin-bottom:3px}
+.a2 .ar{font:.64em;color:#FFD700;font-weight:700;margin-bottom:2px}
+.a2 .as{font:.62em;font-weight:700;margin-top:2px}
+.a2 .as.done{color:#69F0AE}
+.a2 .as.pend{color:#555}
+</style>
+</head>
+<body>
+<div id="top"><div class="logo">卡灵战境</div><div id="hdr"><span class="ri" id="tg">💎 128</span><span class="ri" id="tc">🃏 16</span></div></div>
+<div id="app"></div>
+<div id="nav"><div class="nb on" id="nb-home" onclick="nav('home')"><div class="nbi">🏠</div>首页</div><div class="nb" id="nb-col" onclick="nav('col')"><div class="nbi">🃏</div>收藏</div><div class="nb" id="nb-deck" onclick="nav('deck')"><div class="nbi">📚</div>卡组</div><div class="nb" id="nb-shop" onclick="nav('shop')"><div class="nbi">🏪</div>商店</div><div class="nb" id="nb-story" onclick="nav('story')"><div class="nbi">📖</div>剧情</div></div>
+<div id="tost"></div>
+<div id="modal"><div class="mo"><h3 id="mom"></h3><p id="mop"></p><div class="mb" id="mob"></div></div></div>
+<div id="res"><div class="re" id="rem"></div><div class="rt" id="rtm"></div><div class="rs" id="rsu"></div><div class="rst" id="rst"></div><div class="rac" id="rac"></div></div>
+<div id="sov"><div class="sbg" onclick="closeSt()"></div><div class="sd"><div class="ssp" id="ssp"></div><div class="stx" id="stx"></div><div class="sch" id="sch"></div></div></div>
+<div id="cdd"><div class="cdbg" onclick="closeCD()"></div><div class="cdc" id="cdc"></div></div>
+<div id="bat">
+  <div class="bhdr"><button class="bbk" onclick="exitBat()">✕</button><div id="bti" class="bturn my">⚔️ 你的回合</div><div class="bturn-info" id="btxt">第 1 回合</div></div>
+  <div class="bhp"><div class="bav">🤖</div><div class="bhx"><div class="bhn">敌方</div><div class="bhb"><div id="ehpf" class="bhf en" style="width:100%"></div></div><div class="bht">❤️ <span id="ehp">30</span> / 30</div></div><div class="bhv" id="ehv">30</div></div>
+  <div class="bhp" style="padding:8px 13px"><div class="bav">🧙</div><div class="bhx"><div class="bhn">你</div><div class="bhb"><div id="phpf" class="bhf pl" style="width:100%"></div></div><div class="bht"><span id="php">30</span> / 30 ❤️</div></div><div class="bhv" id="phv">30</div></div>
+  <div id="bfld"><div class="lane" id="fl0"></div><div class="ldiv"></div><div class="lane" id="fl1"></div><div class="ldiv2"></div><div class="lane" id="fl2"></div><div class="ldiv"></div><div class="lane" id="fl3"></div><div class="ldiv"></div><div class="lane" id="fl4"></div></div>
+  <div id="bhand-wrap"><div id="bhand"></div></div>
+  <div class="bctrl"><div class="mana" id="mana"></div><button id="btnDep" class="abtn abtn-d" disabled onclick="deploy()">🚀 部署</button><button id="btnEnd" class="abtn abtn-e" onclick="endTurn()">⚡ 结束</button><button class="abtn abtn-s" onclick="sur()">🏳️</button></div>
+  <div id="blog"><div class="ll sy">🎴 战斗开始！选择手牌部署。</div></div>
+</div>
+<script src="cards.js"></script>
+<script>
+var cur='home',sel=null,elog=[];
+function $(id){return document.getElementById(id)}
+function nav(s){cur=s;document.querySelectorAll('.sc').forEach(function(e){e.classList.remove('on');e.classList.add('off')});document.querySelectorAll('.nb').forEach(function(e){e.classList.remove('on')});$('nb-'+s.replace('col','col').replace('deck','deck').replace('shop','shop').replace('story','story')).classList.add('on');$('sc-'+s.replace('col','col').replace('deck','deck').replace('shop','shop').replace('story','story')).classList.add('on');$('sc-'+s.replace('col','col').replace('deck','deck').replace('shop','shop').replace('story','story')).classList.remove('off')}
+function T(t){return document.createTextNode(t)}
+function E(tag,css,attrs,ch){var e=document.createElement(tag);if(css)e.style.cssText=css;if(attrs)Object.keys(attrs).forEach(function(k){e[k]=attrs[k]});if(ch)ch.forEach(function(c){if(typeof c==='string')e.appendChild(T(c));else e.appendChild(c)});return e}
+function toast(msg,type){var t=E('div','to'+(type?' '+type:''),{},[T(msg)]);$('tost').appendChild(t);setTimeout(function(){t.remove()},2700)}
+function mdl(title,body,btns){$('mom').textContent=title;$('mop').textContent=body;$('mob').innerHTML='';btns.forEach(function(b){var btn=E('button','mbtn '+(b.t||'mc'),{onclick:b.f||'closeM()'},[T(b.l)]);$('mob').appendChild(btn)});$('modal').classList.add('act')}
+function closeM(){$('modal').classList.remove('act')}
+function updTop(){$('tg').textContent='💎 '+ST.gems;$('tc').textContent='🃏 '+CD.length}
+// HOME
+function mkHome(){return E('div','sc off',{id:'sc-home'},[E('div','id:home-ban',{},[E('h1','',{},[T('⚔️ 卡灵战境')]),E('div','class:sub',{},[T('AI + AR 集换式卡牌对战')]),E('div','id:hst',{},[E('div',{},{},[E('div','class:v',{},[T(ST.wins)]),E('div','class:l',{},[T('胜场')])]),E('div','',{},[E('div','class:v',{},[T((ST.wins+ST.losses>0?Math.round(ST.wins/(ST.wins+ST.losses)*100)+'%':'0%'))]),E('div','class:l',{},[T('胜率')])]),E('div','',{},[E('div','class:v',{},[T(CD.length)]),E('div','class:l',{},[T('卡牌')])])]),E('button','id:hbtn',{onclick:goBattle},[T('⚔️ 开始对战')])]),E('div','class:grid2',{},[
+  {ic:'🃏',t:'卡牌收藏',d:'浏览全部',s:'col'},{ic:'📚',t:'我的卡组',d:'管理卡组',s:'deck'},{ic:'📖',t:'故事模式',d:'章节冒险',s:'story'},
+  {ic:'🏪',t:'商店',d:'购买礼包',s:'shop'},{ic:'🏅',t:'成就',d:'挑战奖励',s:'ach'},{ic:'📷',t:'扫描物品',d:'AI生成卡牌',s:null}
+].map(function(it){var b=E('div','btn2',{onclick:it.s?function(){nav(it.s)}:scan},[E('span','class:ic',{},[T(it.ic)]),E('span','class:t',{},[T(it.t)]),E('span','class:d',{},[T(it.d)])]);if(it.s===null)b.style.position='relative';return b}))]);
+}
+// COLLECTION
+function mkCol(){return E('div','sc off',{id:'sc-col'},[
+  E('div','ftl',{},[T('🃏 卡牌收藏 '+CD.length+'张')]),
+  E('div','id:frow',{},[]),
+  E('div','id:cg',{},[])
+]);}
+function initFrow(){var fs=['全部','SSR','UR','SR','R','N'];$('frow').innerHTML='';fs.forEach(function(f){var label=f==='全部'?'all':f;var b=E('button','fb'+(ST.colF===label?' on':''),{onclick:function(){ST.colF=label;initFrow();renderCol()}},[T(f)]);$('frow').appendChild(b)})}
+function renderCol(){var f=ST.colF||'all';var cs=f==='all'?CD:CD.filter(function(c){return c.r===f});$('cg').innerHTML='';cs.forEach(function(c){var gc=E('div','gc '+EC[c.e],{onclick:function(){showCD(c)}},[E('div','class:gca',{},[T(c.ic)]),E('div','class:gcn',{},[T(c.n)]),E('div','class:gcm',{},[E('div','class gcc',{style:'background:'+RC[c.r]},[T(c.c)]),E('span','class:gca2',{},[T('⚔'+c.a)]),E('span','class:gch2',{},[T('❤'+c.h))])])]);$('cg').appendChild(gc)})}
+ST.colF='all';
+// DECK
+function mkDeck(){return E('div','sc off',{id:'sc-deck'},[
+  E('div','ftl',{},[T('📚 我的卡组')]),
+  E('div','id:dinfo',{},[E('span','class:di',{},[T('当前卡组')]),E('span','',{id:'dkcnt'},[T('0/12 张')])]),
+  E('div','id:dcnt',{},[T('点击下方卡牌加入卡组（最多12张）')]),
+  E('div','id:dslt',{},[]),
+  E('div','id:dcnt',{},[T('从收藏中选择卡牌')]),
+  E('div','id:cg',{},[])
+]);}
+function renderDeck(){var html='';for(var i=0;i<12;i++){var c=ST.deck[i];if(c){html+='<div class="ds fi" onclick="rmD('+i+')"><div class="sn">'+(i+1)+'</div><div class="sa">'+c.ic+'</div><div class="si"><div class="sin">'+c.n+'</div><div class="sim">'+c.e+' · '+c.r+'</div></div><div class="sr">✕</div></div>'}else{html+='<div class="ds"><div class="sn">'+(i+1)+'</div><div style="color:#555;font-size:.77em">空</div></div>'}}$('dslt').innerHTML=html;$('dkcnt').textContent=ST.deck.length+'/12 张';renderDkPick()}
+function renderDkPick(){var f=ST.colF||'all';var cs=f==='all'?CD:CD.filter(function(c){return c.r===f});var ids=ST.deck.map(function(x){return x.id});var avail=cs.filter(function(c){return!ids.includes(c.id)});$('cg').innerHTML='';avail.forEach(function(c){var gc=E('div','gc '+EC[c.e]+' '+c.r.toLowerCase(),{onclick:function(){addD(c)}},[E('div','class:gca',{},[T(c.ic)]),E('div','class:gcn',{},[T(c.n)]),E('div','class:gcm',{},[E('div','class gcc',{style:'background:'+RC[c.r]},[T(c.c)]),E('span','class:gca2',{},[T('⚔'+c.a)]),E('span','class:gch2',{},[T('❤'+c.h))])])]);$('cg').appendChild(gc)})}
+function addD(c){if(ST.deck.length>=12){toast('卡组已满（12张）','r');return}if(ST.deck.map(function(x){return x.id}).includes(c.id)){toast(c.ic+' '+c.n+' 已在卡组中','g');return}ST.deck.push(c);renderDeck();toast(c.ic+' '+c.n+' 已加入卡组','s')}
+function rmD(i){var c=ST.deck[i];ST.deck.splice(i,1);renderDeck();if(c)toast(c.ic+' '+c.n+' 已移出','r')}
+// SHOP
+function mkShop(){return E('div','sc off',{id:'sc-shop'},[
+  E('div','shopban',{},[E('h2',{},[T('🏪 卡灵商店')],),E('p',{},[T('购买制作次数，召唤稀有卡牌！')])]),
+  E('div','class:sitems',{},[
+    {ic:'📦',t:'小包',d:'包含20次制作次数',p:'¥6',hot:false,type:'sm'},
+    {ic:'🎁',t:'中包',d:'包含120次制作次数',p:'¥30',hot:true,type:'md'},
+    {ic:'💎',t:'大包',d:'包含300次制作次数',p:'¥68',hot:false,type:'lg'},
+    {ic:'👑',t:'月卡',d:'每日10次+专属卡框',p:'¥25',hot:false,type:'mc'},
+    {ic:'⚔️',t:'战令',d:'4周专属奖励',p:'¥45',hot:false,type:'bp'}
+  ].map(function(it){var item=E('div','sitem'+(it.hot?' hot':''),{onclick:function(){buy(it)}},[E('span','class:si',{},[T(it.ic)]),E('div','class:sii',{},[E('div','class:sin',{},[T(it.t)]),E('div','class:sid',{},[T(it.d)])]),E('div','class:sip',{},[T(it.p)])]);return item}))
+]);}
+function buy(it){mdl('购买 '+it.t,'确认购买 '+it.t+'？\n\n将获得 '+({sm:'20',md:'120',lg:'300',mc:'300',bp:'500'})[it.type]+' 次制作次数。',[{l:'取消',t:'mc',f:'closeM()'},{l:'确认',t:'my',f:'doBuy(\''+it.type+'\')'}])}
+function doBuy(t){closeM();ST.gems+=parseInt({sm:20,md:120,lg:300,mc:300,bp:500}[t]);updTop();toast('✅ 购买成功！获得 '+{sm:'20',md:'120',lg:'300',mc:'300',bp:'500'}[t]+' 次制作次数','s')}
+// STORY
+function mkStory(){return E('div','sc off',{id:'sc-story'},[
+  E('div','ftl',{},[T('📖 故事模式')]),
+  E('div','class:chlist',{id:'chap-list'},[])
+]);}
+function renderChaps(){$('chap-list').innerHTML='';CHAPS.forEach(function(c){var locked=!c.unlocked;var ch=E('div','ch'+(locked?' lk':''),{onclick:function(){if(!locked)startChap(c.id)}},[E('div','chn',{},[T(c.num)]),E('div','cht',{},[T(c.tit)]),E('div','chd',{},[T(c.desc)]),E('div','chp',{},[E('div','chpf',{style:'width:'+c.prog+'%'},[])]),E('div','chs'+(locked?' lk':' ok'),{},[T(locked?'🔒 未解锁':'进度 '+c.prog+'%')])]);$('chap-list').appendChild(ch)})}
+function startChap(id){ST.chap=id;ST.sStep=0;showDlg()}
+function showDlg(){var ds=DLG[ST.chap];if(!ds||ST.sStep>=ds.length){closeSt();toast('📖 章节完成！','s');return}var d=ds[ST.sStep];$('sov').classList.add('act');$('ssp').textContent=d.sp;$('stx').textContent=d.tx;$('sch').innerHTML='';if(d.ch.length>0){d.ch.forEach(function(c,i){var btn=E('button','schc',{onclick:function(){mkCh(i)}},[T(c.t)]);$('sch').appendChild(btn)})}else{var btn=E('button','scont',{onclick:nextD},[T('继续 ▶')]);$('sch').appendChild(btn)}}
+function nextD(){ST.sStep++;showDlg()}
+function mkCh(i){var d=DLG[ST.chap][ST.sStep];var c=d.ch[i];toast('📜 你的选择：'+c.t+' → '+c.e,'g');ST.sStep++;showDlg()}
+function closeSt(){$('sov').classList.remove('act')}
+// ACHIEVEMENTS
+function mkAch(){return E('div','sc off',{id:'sc-ach'},[E('div','ftl',{},[T('🏅 成就')]),E('div','ag',{id:'ach-grid'},[])]);}
+function renderAchs(){var vals=Object.values(ST.achs);$('ach-grid').innerHTML='';vals.forEach(function(a){var cls='a2'+(a.unlocked?' un':'')+(!a.unlocked&&a.p===0?' lk':'');var div=E('div',cls,{},[E('span','ai',{},[T(a.ic)]),E('div','an',{},[T(a.n)]),E('div','ad',{},[T(a.d)]),E('div','ar',{},[T(a.rw)]),E('div','as'+(a.unlocked?' done':' pend'),{},[T(a.unlocked?'✅ 已解锁':a.p+'/'+a.t)])]);$('ach-grid').appendChild(div)})}
+// CARD DETAIL
+function showCD(c){var rgb={fire:'255,107,53',water:'0,191,255',wood:'123,201,80',thunder:'218,112,214',light:'255,241,118',dark:'156,39,176',earth:'161,136,127'}[c.e]||'255,255,255';var art=E('div','card-art '+c.e,{});$('cdc').innerHTML='';$('cdc').appendChild(E('div','',{style:'position:relative'},[art,E('div','card-rarity r-'+c.r,{},[T(c.r]),T('  ')]),E('div','card-elem',{},[T({'fire':'🔥','water':'💧','wood':'🌿','thunder':'⚡','light':'✨','dark':'🌙','earth':'🪨'}[c.e]||''))]));$('cdc').appendChild(E('div','card-name',{},[T(c.n)]));var body=E('div','card-body',{},[]);body.appendChild(E('div','card-stats',{},[E('div','card-stat',{},[E('div','card-stat-val atk',{},[T(c.a)]),E('div','card-stat-label',{},[T('攻击')])]),E('div','card-stat',{},[E('div','card-stat-val hp',{},[T(c.h)]),E('div','card-stat-label',{},[T('生命')])]),E('div','card-stat',{},[E('div','card-stat-val mana',{},[T(c.c)]),E('div','card-stat-label',{},[T('费用')])])]));body.appendChild(E('div','card-skill',{},[E('span','card-skill-icon',{},[T('✨')]),E('span','card-skill-text',{},[T(c.kw||'无技能')])]));body.appendChild(E('button','card-close',{onclick:'closeCD()'},[T('关闭')]));$('cdc').appendChild(body);$('cdd').classList.add('act')}
+function closeCD(){$('cdd').classList.remove('act')}
+function scan(){mdl('📷 扫描物品','将现实物品拍照，AI将生成专属卡牌！\n\n（演示版：随机生成SSR/UR卡）',[{l:'取消',t:'mc',f:'closeM()'},{l:'随机生成',t:'mg',f:'doScan()'}])}
+function doScan(){closeM();var pool=CD.filter(function(c){return['SSR','UR'].includes(c.r)});var c=pool[Math.floor(Math.random()*pool.length)]||CD[0];CD.push({id:Date.now(),n:c.n,e:c.e,r:c.r,c:c.c,a:c.a,h:c.h,ic:c.ic,kw:c.kw});updTop();toast('📷 扫描成功！获得 '+c.ic+' '+c.n+'！','s');nav('col');initFrow();renderCol()}
+// BATTLE SYSTEM
+function goBattle(){if(ST.deck.length<5){toast('卡组至少需要5张！','r');return}startBattle()}
+function startBattle(){ST.ph=30;ST.eh=30;ST.mana=1;ST.mmana=1;ST.turn=1;ST.pt=true;ST.active=true;ST.pField=[[],[],[],[],[]];ST.eField=[[],[],[],[],[]];ST.sel=null;ST.pDeck=shuffle(ST.deck.map(function(c){return Object.assign({},c)}));ST.eDeck=shuffle(CD.slice(0,12).map(function(c){return Object.assign({},c)}));ST.hand=ST.pDeck.splice(0,Math.min(4,ST.pDeck.length));$('blog').innerHTML='<div class="ll sy">🎴 战斗开始！选择卡牌部署。</div>';updateBatUI();$('bat').classList.add('act');cur='battle';$('sc-home').classList.remove('on');$('sc-home').classList.add('off')}
+function shuffle(a){var b=a.slice();for(var i=b.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var tmp=b[i];b[i]=b[j];b[j]=tmp}return b}
+function updateBatUI(){$('php').textContent=Math.max(0,ST.ph);$('ehp').textContent=Math.max(0,ST.eh);$('phpf').style.width=(ST.ph/30*100)+'%';$('ehpf').style.width=(ST.eh/30*100)+'%';$('phv').textContent=Math.max(0,ST.ph);$('ehv').textContent=Math.max(0,ST.eh);var ti=$('bti');ti.textContent=ST.pt?'⚔️ 你的回合':'🤖 敌方回合';ti.className='bturn '+(ST.pt?'my':'en');$('btxt').textContent='第 '+ST.turn+' 回合';var mhtml='';for(var i=0;i<10;i++)mhtml+='<div class="mg'+(i<ST.mana?' on':'')+'"></div>';$('mana').innerHTML=mhtml;var hhtml='';ST.hand.forEach(function(c,i){var can=c.c<=ST.mana;var sel=ST.sel===i;hhtml+='<div class="bhc '+EC[c.e]+' '+c.r.toLowerCase()+(sel?' sel':'')+(can?'':' dis')+'" onclick="selH('+i+')"><div class="ci">'+c.ic+'</div><div class="ca">⚔'+c.a+'</div><div class="bcb">'+c.c+'</div></div>'});$('bhand').innerHTML=hhtml;for(var lane=0;lane<5;lane++){var lhtml='';ST.eField[lane].forEach(function(fc){lhtml+='<div class="fc '+EC[fc.c.e]+' '+fc.c.r.toLowerCase()+'" id="ec-'+lane+'-'+fc.id+'"><div class="fel">'+fc.c.ic+'</div><div class="fat">⚔'+fc.atk+'</div><div class="fhp">❤'+fc.h+'</div></div>'});ST.pField[lane].forEach(function(fc){lhtml+='<div class="fc '+EC[fc.c.e]+' '+fc.c.r.toLowerCase()+'" id="fc-'+lane+'-'+fc.id+'"><div class="fel">'+fc.c.ic+'</div><div class="fat">⚔'+fc.atk+'</div><div class="fhp">❤'+fc.h+'</div></div>'});$('fl'+lane).innerHTML=lhtml}$('btnDep').disabled=!(ST.sel!==null&&ST.pt&&ST.active);$('btnEnd').disabled=!(ST.pt&&ST.active)}
+function selH(i){if(!ST.pt||ST.active===false)return;if(ST.hand[i].c>ST.mana){toast('法力不足！','r');return}ST.sel=ST.sel===i?null:i;updateBatUI()}
+function deploy(){if(ST.sel===null)return;var c=ST.hand[ST.sel];if(c.c>ST.mana){toast('法力不足！','r');return}ST.mana-=c.c;ST.hand.splice(ST.sel,1);var lane=2;ST.pField[lane].push({c:c,id:Date.now()%10000,h:c.h,atk:c.a});ST.sel=null;addLog(c.ic+' '+c.n+' 部署到中路！','dp');updateBatUI()}
+function endTurn(){if(!ST.pt)return;ST.pt=false;ST.sel=null;updateBatUI();addLog('⚔️ 结束回合，等待敌方...','sy');setTimeout(eTurn,900)}
+function eTurn(){ST.eMana=Math.min(10,ST.mmana);var play=ST.eDeck.filter(function(c){return c.c<=ST.eMana});if(play.length>0){var c=play[Math.floor(Math.random()*play.length)];var lane=Math.floor(Math.random()*5);ST.eMana-=c.c;ST.eField[lane].push({c:c,id:Date.now()%10000,h:c.h,atk:c.a});addLog('🤖 敌方部署 '+c.ic+c.n+' 到线路'+(lane+1),'dp');updateBatUI()}setTimeout(function(){eAtkAll()},700)}
+function eAtkAll(){var delay=0;for(var lane=0;lane<5;lane++){var atkrs=ST.eField[lane];if(atkrs.length===0){var dmg=4+Math.floor(Math.random()*7);delay+=550;(function(dmg){setTimeout(function(){ST.ph=Math.max(0,ST.ph-dmg);addLog('🤖 敌方直击！造成 '+dmg+' 伤害！','at');updateBatUI();checkEnd()},delay)})(dmg)}else{var atk=atkrs[0];var def=ST.pField[lane][0];if(def){var dmg=Math.max(1,atk.atk-Math.floor(Math.random()*8));delay+=600;(function(lane,atk,dmg){setTimeout(function(){def.h-=dmg;addLog('🤖 '+atk.c.ic+atk.c.n+' 攻击 '+def.c.ic+def.c.n+' 造成'+dmg+'！','at');animateHit('fc-'+lane+'-'+def.id);spawnBeam(atk.c.e,lane,true);if(def.h<=0)ST.pField[lane].splice(0,1);updateBatUI();checkEnd()},delay)})(lane,atk,dmg)}else{var dmg2=Math.max(1,atk.atk-4);delay+=600;(function(dmg2){setTimeout(function(){ST.ph=Math.max(0,ST.ph-dmg2);addLog('🤖 '+atk.c.ic+atk.c.n+' 直击！造成'+dmg2+'！','at');updateBatUI();checkEnd()},delay)})(dmg2)}}}
+function pAtkAll(){var delay=0;for(var lane=0;lane<5;lane++){var atkrs=ST.pField[lane];if(atkrs.length===0){var dmg=4+Math.floor(Math.random()*7);delay+=550;(function(lane,dmg){setTimeout(function(){ST.eh=Math.max(0,ST.eh-dmg);addLog('⚔️ 我方直击！造成 '+dmg+' 伤害！','at');updateBatUI();checkEnd()},delay)})(lane,dmg)}else{var atk=atkrs[0];var def=ST.eField[lane][0];if(def){var dmg=Math.max(1,atk.atk-Math.floor(Math.random()*8));delay+=600;(function(lane,atk,def,dmg){setTimeout(function(){def.h-=dmg;addLog('⚔️ '+atk.c.ic+atk.c.n+' 攻击 '+def.c.ic+def.c.n+' 造成'+dmg+'！','at');animateHit('ec-'+lane+'-'+def.id);spawnBeam(lane,false);if(def.h<=0)ST.eField[lane].splice(0,1);updateBatUI();checkEnd()},delay)})(lane,atk,def,dmg)}else{var dmg2=Math.max(1,atk.atk-4);delay+=600;(function(lane,atk,dmg2){setTimeout(function(){ST.eh=Math.max(0,ST.eh-dmg2);addLog('⚔️ '+atk.c.ic+atk.c.n+' 直击！造成'+dmg2+'！','at');updateBatUI();checkEnd()},delay)})(lane,atk,dmg2)}}}
+function animateHit(fid){var el=$('bfld').querySelector('#'+fid);if(el){el.classList.remove('hit');void el.offsetWidth;el.classList.add('hit');setTimeout(function(){el.classList.remove('hit')},400)}}
+function spawnBeam(lane,fromEnemy){var fld=$('bfld');var beam=document.createElement('div');beam.className='beam '+['fi','wt','wd','th','lt','dk','et'][lane%7];var laneEls=fld.querySelectorAll('.lane');if(!laneEls[lane])return;var lRect=laneEls[lane].getBoundingClientRect();var fRect=fld.getBoundingClientRect();var y=lRect.top+Math.floor(lRect.height/2)-fRect.top-1;var x1=fromEnemy?fRect.width-20:20;var x2=fromEnemy?20:fRect.width-20;var angle=Math.atan2(0,x2-x1)*180/Math.PI;beam.style.top=y+'px';beam.style.left=x1+'px';beam.style.width=Math.abs(x2-x1)+'px';beam.style.transform='rotate('+angle+'deg)';fld.appendChild(beam);setTimeout(function(){beam.remove()},400)}
+function addLog(t,type){var b=$('blog');var e=document.createElement('div');e.className='ll '+(type||'');e.textContent=t;b.insertBefore(e,b.firstChild);while(b.children.length>20)b.removeChild(b.lastChild)}
+function checkEnd(){if(ST.eh<=0){ST.active=false;ST.wins++;ST.gems+=5;unlockAch('fw');unlockAch('w10');ST.streak++;if(ST.streak>=3)unlockAch('ws3');setTimeout(function(){showRes(true)},600)}else if(ST.ph<=0){ST.active=false;ST.losses++;ST.streak=0;setTimeout(function(){showRes(false)},600)}}
+function showRes(win){$('res').classList.add('act');$('res').className=(win?'vc':'df');$('rem').textContent=win?'🏆':'💀';$('rtm').textContent=win?'胜利!':'失败';$('rtm').className='rt '+(win?'rv':'rd');$('rsu').textContent=win?'恭喜！获得 💎×5':'再接再厉！';$('rst').innerHTML='<div><div class="rsv">'+ST.turn+'</div><div class="rsl">回合</div></div><div><div class="rsv">'+Math.max(0,ST.ph)+'</div><div class="rsl">剩余HP</div></div><div><div class="rsv">'+ST.wins+'

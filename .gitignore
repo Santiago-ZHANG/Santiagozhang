@@ -1,0 +1,47 @@
+# Miscellaneous
+*.class
+*.log
+*.pyc
+*.swp
+.DS_Store
+
+# Flutter/Dart specific
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+build/
+
+# Android
+*.jks
+*.apk
+*.aab
+*.ipa
+.idea/
+*.iml
+
+# Local configuration
+android/local.properties
+
+# Gradle
+.gradle/
+build/
+gradle/app/libs/
+gradle/gradle-wrapper.jar
+
+# Keystore
+*.jks
+keystore.properties
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# VSCode
+.vscode/
+
+# Notes
+*.md.bak

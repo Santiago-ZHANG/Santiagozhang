@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>卡灵战境 — 游戏演示</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0a0a1a;color:#e8e8e8;overflow-x:hidden}
+.demo-nav{position:fixed;top:0;left:0;right:0;z-index:1000;background:rgba(10,10,26,.95);backdrop-filter:blur(10px);border-bottom:1px solid rgba(108,99,255,.3);padding:12px 20px;display:flex;gap:8px;overflow-x:auto}
+.nav-btn{background:rgba(108,99,255,.15);border:1px solid rgba(108,99,255,.3);color:#a8a4ff;padding:8px 18px;border-radius:20px;cursor:pointer;font-size:.85em;flex-shrink:0;transition:all .2s}
+.nav-btn.active{background:linear-gradient(135deg,#6c63ff,#00d9ff);color:#fff;font-weight:700;border-color:transparent}
+.screen{display:none;min-height:100vh;padding-top:70px}
+.screen.active{display:block}
+/* HOME */
+.home-screen{background:linear-gradient(180deg,#1a1a2e,#0f0f1a);padding:30px 20px;text-align:center}
+.logo{font-size:3em;font-weight:900;letter-spacing:6px;background:linear-gradient(135deg,#6c63ff,#00d9ff);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:6px}
+.logo-sub{font-size:.9em;color:#666;letter-spacing:4px;margin-bottom:30px}
+.stats-row{display:flex;justify-content:center;gap:30px;margin:30px 0;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:14px 24px;text-align:center;min-width:90px}
+.stat .v{font-size:1.5em;font-weight:800;color:#00d9ff}
+.stat .l{font-size:.75em;color:#888;margin-top:4px}
+.menu{max-width:400px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.mbtn{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:14px;padding:16px 24px;cursor:pointer;transition:all .2s;text-align:left}
+.mbtn:hover{background:rgba(108,99,255,.15);transform:translateX(4px)}
+.mbtn .ico{font-size:1.6em}
+.mbtn .t{flex:1}
+.mbtn .t .ti{font-size:1.05em;color:#fff;font-weight:600}
+.mbtn .t .d{font-size:.8em;color:#888;margin-top:3px}
+.mbtn .a{color:#444;font-size:1.2em}
+/* BATTLE */
+.battle-screen{background:#1c1c2e;min-height:100vh;position:relative;overflow:hidden}
+.battle-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(108,99,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(108,99,255,.04) 1px,transparent 1px);background-size:40px 40px;pointer-events:none}
+.top-bar{background:rgba(26,16,0,.7);backdrop-filter:blur(8px);padding:10px 16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid rgba(255,255,255,.05);position:relative;z-index:10}
+.fpi{height:4px;position:absolute;top:0;left:0;right:0;background:linear-gradient(90deg,#ff8c00,#ffd700,#ff8c00);box-shadow:0 0 12px #ffd700;display:none}
+.active .fpi{display:block}
+.ti .t{font-size:.9em;color:#fff;font-weight:600}
+.ti .s{font-size:.75em;color:#888}
+.enemy-badge{display:flex;align-items:center;gap:8px;background:rgba(255,0,0,.1);border:1px solid rgba(255,0,0,.3);border-radius:8px;padding:6px 12px}
+.enemy-badge .i{background:#ef4444;color:#fff;border-radius:6px;padding:2px 6px;font-size:.7em;font-weight:700}
+.enemy-badge .h{color:#ef4444;font-weight:700}
+.pl{display:flex;align-items:center;gap:8px}
+.fpb{background:linear-gradient(135deg,#ff8c00,#ffd700);color:#000;font-size:.7em;font-weight:700;padding:3px 8px;border-radius:8px;animation:pulse-badge 1.5s infinite;box-shadow:0 0 10px rgba(255,215,0,.5)}
+@keyframes pulse-badge{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.mana-row{display:flex;gap:6px;align-items:center;padding:8px;justify-content:center}
+.crystal{width:22px;height:28px;background:linear-gradient(135deg,#3b82f6,#1d4ed8);border-radius:4px 4px 50% 50%;border:1px solid rgba(96,165,250,.5);box-shadow:0 0 8px rgba(59,130,246,.5);position:relative}
+.crystal::after{content:'';position:absolute;top:4px;left:4px;width:6px;height:6px;border-radius:50%;background:rgba(255,255,255,.6)}
+.mana-l{color:#888;font-size:.8em;margin-left:8px}
+.field{padding:10px 8px;display:flex;gap:8px;min-height:280px;position:relative}
+.lane{flex:1;background:rgba(0,0,0,.3);border-radius:12px;border:1px solid rgba(255,255,255,.08);display:flex;flex-direction:column;gap:6px;padding:8px;position:relative}
+.lbl{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:rgba(108,99,255,.2);border:1px solid rgba(108,99,255,.3);border-radius:8px;padding:2px 10px;font-size:.7em;color:#a8a4ff;white-space:nowrap}
+.lane-player{border-color:rgba(74,222,128,.3)}
+.lane-player .lbl{background:rgba(74,222,128,.2);color:#4ade80;border-color:rgba(74,222,128,.3)}
+.lane-enemy{border-color:rgba(255,0,0,.2)}
+.bcard{background:linear-gradient(145deg,#2a2a4a,#1a1a3a);border-radius:8px;border:2px solid rgba(255,255,255,.15);padding:6px;display:flex;align-items:center;gap:6px;font-size:.75em;cursor:pointer;transition:transform .15s}
+.bcard:hover{transform:scale(1.03)}
+.bcard .ci{width:28px;height:28px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:1em;flex-shrink:0}
+.bcard .cn{font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.7em}
+.bcard .cs{color:#888;font-size:.65em;display:flex;gap:4px}
+.bcard .at{color:#ef4444}
+.bcard .hp{color:#4ade80}
+.bcard.ssr{border-color:#ff9800;box-shadow:0 0 15px rgba(255,152,0,.5);animation:glow-ssr 2s infinite}
+.bcard.ur{border-color:#ffd700;box-shadow:0 0 20px rgba(255,215,0,.6);animation:glow-ur 1.5s infinite}
+@keyframes glow-ssr{0%,100%{box-shadow:0 0 15px rgba(255,152,0,.5)}50%{box-shadow:0 0 25px rgba(255,152,0,.8)}}
+@keyframes glow-ur{0%,100%{box-shadow:0 0 20px rgba(255,215,0,.6)}50%{box-shadow:0 0 35px rgba(255,215,0,1)}}
+.hand-sec{padding:8px 16px}
+.hcards{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.hcard{width:80px;flex-shrink:0;background:linear-gradient(160deg,#2a2a5a,#1a1a3a);border-radius:10px;border:2px solid rgba(108,99,255,.4);padding:8px 6px;cursor:pointer;transition:all .2s;position:relative}
+.hcard:hover{transform:translateY(-12px) scale(1.1);box-shadow:0 12px 30px rgba(108,99,255,.4);z-index:5}
+.hcard.sel{transform:translateY(-16px) scale(1.15);border-color:#00d9ff;box-shadow:0 0 25px rgba(0,217,255,.5);z-index:10}
+.hcard .co{position:absolute;top:-6px;right:-6px;width:20px;height:20px;background:linear-gradient(135deg,#6c63ff,#00d9ff);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.7em;font-weight:700;color:#fff;border:2px solid #1a1a2e}
+.hcard .ce{width:100%;height:50px;border-radius:6px;margin-bottom:6px;display:flex;align-items:center;justify-content:center;font-size:1.4em}
+.hcard .cn{font-size:.65em;color:#fff;text-align:center;font-weight:600}
+.bot-bar{background:rgba(0,0,0,.7);backdrop-filter:blur(8px);padding:12px 16px;border-top:1px solid rgba(255,255,255,.05);position:relative;z-index:10}
+.act-row{display:flex;gap:10px}
+.fpbtn{flex:1;background:linear-gradient(135deg,#ff8c00,#ffd700);border:2px solid #ffd700;border-radius:10px;padding:12px;text-align:center;box-shadow:0 0 20px rgba(255,215,0,.4);animation:btn-glow 2s infinite}
+@keyframes btn-glow{0%,100%{box-shadow:0 0 15px rgba(255,215,0,.4)}50%{box-shadow:0 0 30px rgba(255,215,0,.8)}}
+.fpbtn .lbl{font-weight:800;font-size:.9em;color:#000}
+.fpbtn .sub{font-size:.7em;color:rgba(0,0,0,.6);margin-top:2px}
+.abtn{flex:1;background:linear-gradient(135deg,#ff8c00,#ff6b00);border:none;border-radius:10px;padding:14px;color:#fff;font-weight:700;font-size:.9em;cursor:pointer}
+.abtn.pu{background:linear-gradient(135deg,#6c63ff,#5548d4)}
+/* SCANNER */
+.scanner-screen{background:#0a0a1a;min-height:100vh;position:relative;overflow:hidden}
+.viewer{position:absolute;inset:60px 20px 200px;border:2px solid rgba(0,255,65,.6);border-radius:20px;overflow:hidden}
+.scanln{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#00ff41,transparent);box-shadow:0 0 15px #00ff41;animation:scan-move 2.5s ease-in-out infinite}
+@keyframes scan-move{0%{top:0%;opacity:0}10%{opacity:1}90%{opacity:1}100%{top:100%;opacity:0}}
+.cor{position:absolute;width:30px;height:30px;border-color:#00ff41;border-style:solid}
+.cor-tl{top:0;left:0;border-width:3px 0 0 3px;border-radius:8px 0 0 0}
+.cor-tr{top:0;right:0;border-width:3px 3px 0 0;border-radius:0 8px 0 0}
+.cor-bl{bottom:0;left:0;border-width:0 0 3px 3px;border-radius:0 0 0 8px}
+.cor-br{bottom:0;right:0;border-width:0 3px 3px 0;border-radius:0 0 8px 0}
+.target{position:absolute;width:120px;height:120px;border:2px dashed rgba(0,255,65,.4);border-radius:16px;top:50%;left:50%;transform:translate(-50%,-60%);animation:target-pulse 2s infinite}
+@keyframes target-pulse{0%,100%{border-color:rgba(0,255,65,.4);transform:translate(-50%,-60%) scale(1)}50%{border-color:rgba(0,255,65,.8);transform:translate(-50%,-60%) scale(1.05)}}
+.hud{position:absolute;inset:0;pointer-events:none}
+.hud-pwr{position:absolute;top:100px;left:30px;color:#00ff41;font-size:2em;font-weight:900;font-family:'Courier New',monospace;text-shadow:0 0 20px #00ff41;animation:power-flicker .1s infinite}
+@keyframes power-flicker{0%,100%{opacity:1}50%{opacity:.95}}
+.hud-lbl{position:absolute;top:75px;left:30px;color:#00ff41;font-size:.7em;letter-spacing:3px;opacity:.7}
+.hud-prog{position:absolute;bottom:220px;left:50%;transform:translateX(-50%);color:#00ff41;font-size:1.2em;font-weight:700;text-shadow:0 0 15px #00ff41}
+.hud-slabel{position:absolute;bottom:195px;left:50%;transform:translateX(-50%);color:#00ff41;font-size:.8em;letter-spacing:4px;opacity:.8}
+.scanner-bot{position:absolute;bottom:0;left:0;right:0;background:linear-gradient(0deg,rgba(10,10,26,.95),transparent);padding:30px 20px;pointer-events:auto}
+.scanner-btn-row{display:flex;gap:14px}
+.sbtn{flex:1;padding:16px;border-radius:14px;font-weight:700;font-size:.95em;cursor:pointer;transition:all .2s;text-align:center}
+.sbtn.p{background:linear-gradient(135deg,#00c853,#00e676);color:#000;box-shadow:0 0 20px rgba(0,230,118,.3)}
+.sbtn.s{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.15);color:#fff}
+.sbtn:hover{transform:scale(1.03);filter:brightness(1.1)}
+/* CARD */
+.card-screen{background:linear-gradient(180deg,#1a1a2e,#0f0f1a);min-height:100vh;padding:20px}
+.cdetail{max-width:360px;margin:20px auto;background:linear-gradient(160deg,#2a2a5a,#1a1a3a);border-radius:20px;overflow:hidden;border:2px solid rgba(255,152,0,.6);box-shadow:0 0 40px rgba(255,152,0,.3)}
+.chdr{padding:16px;background:linear-gradient(135deg,rgba(255,152,0,.2),rgba(255,215,0,.1));display:flex;gap:14px;align-items:center;border-bottom:1px solid rgba(255,255,255,.08)}
+.cart{width:100px;height:100px;border-radius:12px;background:linear-gradient(135deg,#ff8c00,#ffd700);display:flex;align-items:center;justify-content:center;font-size:2.5em;box-shadow:0 0 20px rgba(255,152,0,.4)}
+.cinf h2{color:#fff;font-size:1.2em;margin-bottom:4px}
+.cinf .r{color:#ffd700;font-size:.85em;font-weight:700}
+.cinf .t{color:#a8a4ff;font-size:.8em;margin-top:4px}
+.cstats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;padding:16px}
+.sbox{background:rgba(0,0,0,.3);border-radius:10px;padding:12px 8px;text-align:center}
+.sbox .sv{font-size:1.3em;font-weight:900}
+.sbox .sl{font-size:.7em;color:#888;margin-top:3px}
+.sbox.at .sv{color:#ef4444}
+.sbox.hp .sv{color:#4ade80}
+.sbox.df .sv{color:#60a5fa}
+.sbox.spd .sv{color:#fbbf24}
+.ktags{padding:12px 16px}
+.ktitle{font-size:.8em;color:#888;margin-bottom:8px;letter-spacing:1px}
+.kwrap{display:flex;gap:6px;flex-wrap:wrap}
+.ktag{background:rgba(108,99,255,.2);border:1px solid rgba(108,99,255,.3);border-radius:20px;padding:3px 10px;font-size:.75em;color:#a8a4ff}
+.cgrade{text-align:center;padding:16px;border-top:1px solid rgba(255,255,255,.05)}
+.gbadge{display:inline-block;padding:8px 24px;background:linear-gradient(135deg,#ffd700,#fff5cc,#ffd700);border-radius:30px;color:#000;font-weight:900;font-size:1.4em;box-shadow:0 0 25px rgba(255,215,0,.5)}
+.gdesc{color:#888;font-size:.8em;margin-top:6px}
+/* STORY */
+.story-screen{background:#0a0a1a;min-height:100vh;display:flex;flex-direction:column;position:relative}
+.sbg{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,80,40,.3),rgba(0,0,0,.8));background-size:cover}
+.scontent{flex:1;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;position:relative;z-index:2}
+.sdialog{background:rgba(20,20,40,.95);border:1px solid rgba(108,99,255,.3);border-radius:16px;padding:20px;backdrop-filter:blur(10px)}
+.savatar{width:60px;height:60px;border-radius:50%;border:2px solid rgba(108,99,255,.5);background:linear-gradient(135deg,#6c63ff,#00d9ff);display:flex;align-items:center;justify-content:center;font-size:1.8em;margin-bottom:12px;box-shadow:0 0 15px rgba(108,99,255,.3)}
+.sspk{color:#a8a4ff;font-weight:700;font-size:.9em;margin-bottom:8px;letter-spacing:1px}
+.stext{color:#e0e0e0;font-size:.95em;line-height:1.8}
+.tcursor{display:inline-block;width:2px;height:1em;background:#00d9ff;margin-left:2px;animation:blink .8s step-end infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.schoices{margin-top:16px;display:flex;flex-direction:column;gap:8px}
+.cbtn{background:rgba(108,99,255,.1);border:1px solid rgba(108,99,255,.3);border-radius:10px;padding:12px 16px;color:#fff;font-size:.88em;cursor:pointer;transition:all .2s;text-align:left}
+.cbtn:hover{background:rgba(108,99,255,.25);border-color:rgba(108,99,255,.6);transform:translateX(4px)}
+.schapter{position:absolute;top:20px;left:20px;background:rgba(0,0,0,.6);border:1px solid rgba(108,99,255,.3);border-radius:8px;padding:6px 12px;font-size:.75em;color:#a8a4ff;letter-spacing:1px}
+/* SHOP */
+.shop-screen{background:linear-gradient(180deg,#1a1a2e,#0f0f1a);min-height:100vh;padding:20px}
+.shop-h{text-align:center;margin-bottom:30px}
+.shop-h h2{font-size:1.8em;color:#ffd700;font-weight:900;letter-spacing:3px}
+.shop-h p{color:#888;font-size:.85em;margin-top:6px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px;max-width:900px;margin:0 auto}
+.pcard{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.1);border-radius:16px;padding:24px;text-align:center;transition:all .2s;cursor:pointer}
+.pcard:hover{transform:translateY(-4px);border-color:rgba(255,215,0,.4);box-shadow:0 10px 30px rgba(255,215,0,.15)}
+.pcard.ft{border-color:rgba(255,215,0,.5);background:rgba(255,215,0,.05);position:relative;overflow:hidden}
+.pcard.ft::before{content:'推荐';position:absolute;top:12px;right:12px;background:linear-gradient(135deg,#ff8c00,#ffd700);color:#000;font-size:.7em;font-weight:700;padding:3px 10px;border-radius:20px}
+.pico{font-size:2.5em;margin-bottom:12px}
+.pname{color:#fff;font-size:1.1em;font-weight:700;margin-bottom:4px}
+.pdesc{color:#888;font-size:.8em;margin-bottom:14px}
+.pprice{font-size:1.4em;font-weight:900;color:#ffd700}
+.pbenefit{color:#4ade80;font-size:.8em;margin-top:6px}
+/* SUMMON */
+.summon-overlay{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.7)}
+.summon-overlay.show{display:flex}
+.burst{position:absolute;border-radius:50%;background:white;animation:summon-flash 1.2s ease-out forwards}
+@keyframes summon-flash{0%{transform:translate(-50%,-50%) scale(0);opacity:1}60%{transform:translate(-50%,-50%) scale(40);opacity:1}100%{transform:translate(-50%,-50%) scale(60);opacity:0}}
+.ring{position:absolute;border-radius:50%;border:3px solid #ffd700;animation:summon-wave 1.2s ease-out forwards}
+@keyframes summon-wave{0%{width:0;height:0;opacity:1}100%{width:300px;height:300px;opacity:0}}
+.ctext{position:relative;text-align:center;z-index:2}
+.ctext .em{font-size:3em;margin-bottom:10px}
+.ctext .lb{color:#ffd700;font-weight:900;font-size:1.4em;text-shadow:0 0 20px #ffd700}
+.particle{position:absolute;border-radius:50%;background:#ffd700;box-shadow:0 0 10px #ffd700;animation:summon-gather 1.2s ease-in forwards}
+@keyframes summon-gather{0%{opacity:1;transform:translate(0,0) scale(1)}40%{opacity:1;transform:translate(var(--tx),var(--ty)) scale(1.5)}70%{opacity:1;transform:translate(0,0) scale(0)}100%{opacity:0;transform:translate(0,0) scale(0)}}
+/* DAMAGE ANIMATION */
+@keyframes dmg-pop{0%{opacity:0;transform:translateY(0) scale(.3)}20%{opacity:1;transform:translateY(-10px) scale(1.3)}40%{transform:translateY(-15px) scale(1.1)}100%{opacity:0;transform:translateY(-50px) scale(.8)}}
+@keyframes beam-fire{0%{opacity:0;transform:scaleX(0) rotate(-5deg)}30%{opacity:1;transform:scaleX(1) rotate(0deg)}100%{opacity:0;transform:scaleX(1.1) rotate(2deg)}}
+/* RESPONSIVE */
+@media(max-width:600px){
+.field{flex-direction:column}
+.lane{min-height:80px;flex-direction:row;flex-wrap:wrap;align-content:flex-start}
+.top-bar{flex-wrap:wrap;gap:8px}
+.hud-pwr{font-size:1.4em}
+.logo{font-size:2em}
+}
+</style>
+</head>
+<body>
+<div class="demo-nav">
+<button class="nav-btn active" onclick="showScreen('home')">🏠 主页</button>
+<button class="nav-btn" onclick="showScreen('battle')">⚔️ 对战</button>
+<button class="nav-btn" onclick="showScreen('scanner')">🔍 扫描</button>
+<button class="nav-btn" onclick="showScreen('card')">🃏 卡牌</button>
+<button class="nav-btn" onclick="showScreen('story')">📖 剧情</button>
+<button class="nav-btn" onclick="showScreen('shop')">🏪 商店</button>
+</div>
+
+<!-- HOME -->
+<div id="screen-home" class="screen home-screen active">
+<div class="logo">卡灵战境</div>
+<div class="logo-sub">KALING BATTLE · AI+AR 卡牌对战</div>
+<div class="stats-row">
+<div class="stat"><div class="v">92</div><div class="l">胜场</div></div>
+<div class="stat"><div class="v">67%</div><div class="l">胜率</div></div>
+<div class="stat"><div class="v">3</div><div class="l">连胜</div></div>
+<div class="stat"><div class="v">¥25</div><div class="l">月卡</div></div>
+</div>
+<div class="menu">
+<div class="mbtn" onclick="showScreen('battle')"><div class="ico">⚔️</div><div class="t"><div class="ti">开始对战</div><div class="d">与AI对手展开激烈战斗</div></div><div class="a">→</div></div>
+<div class="mbtn" onclick="showScreen('scanner')"><div class="ico">🔍</div><div class="t"><div class="ti">扫描成卡</div><div class="d">AI识别万物，生成专属卡牌</div></div><div class="a">→</div></div>
+<div class="mbtn" onclick="showScreen('story')"><div class="ico">📖</div><div class="t"><div class="ti">故事模式</div><div class="d">体验6章节完整剧情</div></div><div class="a">→</div></div>
+<div class="mbtn" onclick="showScreen('card')"><div class="ico">🃏</div><div class="t"><div class="ti">卡组收藏</div><div class="d">管理你的卡牌收藏</div></div><div class="a">→</div></div>
+<div class="mbtn" onclick="showScreen('shop')"><div class="ico">🏪</div><div class="t"><div class="ti">商店</div><div class="d">购买制作次数和月卡</div></div><div class="a">→</div></div>
+</div>
+</div>
+
+<!-- BATTLE -->
+<div id="screen-battle" class="screen battle-screen">
+<div class="battle-bg"></div>
+<div class="top-bar active">
+<div class="fpi"></div>
+<div class="ti"><div class="t">回合 4</div><div class="s">⚡ 全力一击激活中</div></div>
+<div class="enemy-badge"><div class="i">进攻</div><div>🤖</div><div class="h">24</div><div>❤️</div></div>
+<div class="pl"><span class="fpb">⚡全力一击⚡</span><div>❤️ 22</div><div>👤</div></div>
+</div>
+<div class="mana-row">
+<div class="crystal"></div><div class="crystal"></div><div class="crystal"></div><div class="crystal"></div>
+<div class="crystal"></div><div class="crystal"></div><div class="crystal"></div><div class="crystal"></div>
+<div class="crystal"></div><div class="crystal"></div>
+<div class="mana-l">10/10 法力</div>
+</div>
+<div class="field">
+<div class="lane lane-enemy">
+<div class="lbl">🔴 敌方线路 1</div>
+<div class="bcard sr">
+<div class="ci" style="background:#a855f7;">⚔️</div>
+<div class="cn">敌方法师</div>
+<div class="cs"><span class="at">25⚔️</span><span class="hp">20❤️</span></div>
+</div>
+</div>
+<div class="lane lane-enemy">
+<div class="lbl">🔴 敌方线路 2</div>
+<div class="bcard r">
+<div class="ci" style="background:#ef4444;">🏹</div>
+<div class="cn">敌方弓箭手</div>
+<div class="cs"><span class="at">20⚔️</span><span class="hp">25❤️</span></div>
+</div>
+</div>
+<div class="lane lane-enemy">
+<div class="lbl">🔴 敌方线路 3</div>
+</div>
+</div>
+<div id="beam-container"></div>
+<div class="field" style="margin-top:8px;">
+<div class="lane lane-player">
+<div class="lbl">🟢 线路 1</div>
+<div class="bcard ssr">
+<div class="ci" style="background:#ffd700;">⚡</div>
+<div class="cn">关羽·武圣</div>
+<div class="cs"><span class="at">30⚔️</span><span class="hp">55❤️</span></div>
+</div>
+<div class="bcard r">
+<div class="ci" style="background:#22c55e;">🗡️</div>
+<div class="cn">蜀国步兵</div>
+<div class="cs"><span class="at">12⚔️</span><span class="hp">30❤️</span></div>
+</div>
+</div>
+<div class="lane lane-player">
+<div class="lbl">🟢 线路 2</div>
+<div class="bcard sr">
+<div class="ci" style="background:#3b82f6;">🏹</div>
+<div class="cn">黄忠·老将</div>
+<div class="cs"><span class="at">20⚔️</span><span class="hp">25❤️</span></div>
+</div>
+</div>
+<div class="lane lane-player">
+<div class="lbl">🟢 线路 3</div>
+<div class="bcard ur">
+<div class="ci" style="background:linear-gradient(135deg,#ffd700,#fff);">👑</div>
+<div class="cn">刘备·汉昭烈帝</div>
+<div class="cs"><span class="at">22⚔️</span><span class="hp">60❤️</span></div>
+</div>
+</div>
+</div>
+<div class="hand-sec">
+<div style="color:#888;font-size:.75em;margin-bottom:6px;letter-spacing:1px;">—— 你的手牌 ——</div>
+<div class="hcards">
+<div class="hcard sel" onclick="this.classList.toggle('sel')">
+<div class="co">3</div>
+<div class="ce" style="background:linear-gradient(135deg,#ef4444,#ff8c00);">🔥</div>
+<div class="cn">张飞·蛇矛</div>
+</div>
+<div class="hcard" onclick="this.classList.toggle('sel')">
+<div class="co">2</div>
+<div class="ce" style="background:linear-gradient(135deg,#22c55e,#4ade80);">🌿</div>
+<div class="cn">治疗药水</div>
+</div>
+<div class="hcard" onclick="this.classList.toggle('sel')">
+<div class="co">4</div>
+<div class="ce" style="background:linear-gradient(135deg,#3b82f6,#60a5fa);">💧</div>
+<div class="cn">水龙卷</div>
+</div>
+<div class="hcard" onclick="this.classList.toggle('sel')">
+<div class="co">5</div>
+<div class="ce" style="background:linear-gradient(135deg,#a855f7,#c084fc);">⚡</div>
+<div class="cn">雷霆万钧</div>
+</div>
+</div>
+</div>
+<div class="bot-bar">
+<div class="act-row">
+<div class="fpbtn" onclick="triggerSummon()">
+<div class="lbl">⚡ 全力一击 ⚡</div>
+<div class="sub">+50% 攻击 · 胜双倍</div>
+</div>
+<button class="abtn" onclick="triggerAttack()">⚔️ 攻击</button>
+<button class="abtn pu">📤 打出手牌</button>
+</div>
+</div>
+</div>
+
+<!-- SCANNER -->
+<div id="screen-scanner" class="screen scanner-screen">
+<div class="viewer">
+<div class="scanln"></div>
+<div class="target"></div>
+<div class="cor cor-tl"></div><div class="cor cor-tr"></div>
+<div class="cor cor-bl"></div><div class="cor cor-br"></div>
+</div>
+<div class="hud">
+<div class="hud-lbl">⚡ POWER LVL</div>
+<div class="hud-pwr">∞</div>
+<div class="hud-prog" id="scan-prog">87%</div>
+<div class="hud-slabel">SCANNING...</div>
+</div>
+<div class="scanner-bot">
+<div class="scanner-btn-row">
+<div class="sbtn p" onclick="runScan()">📷 拍照识别</div>
+<div class="sbtn s">🖼️ 相册选择</div>
+</div>
+</div>
+</div>
+
+<!-- CARD DETAIL -->
+<div id="screen-card" class="screen card-screen">
+<div class="cdetail">
+<div class="chdr">
+<div class="cart">👑</div>
+<div class="cinf">
+<h2>刘备 · 汉昭烈帝</h2>
+<div class="r">⭐⭐⭐⭐ UR · 典藏限定</div>
+<div class="t">🃏 单位灵影 · 蜀国</div>
+</div>
+</div>
+<div class="cstats">
+<div class="sbox at"><div class="sv">22</div><div class="sl">⚔️ 攻击</div></div>
+<div class="sbox hp"><div class="sv">60</div><div class="sl">❤️ 生命</div></div>
+<div class="sbox df"><div class="sv">15</div><div class="sl">🛡️ 防御</div></div>
+</div>
+<div class="cstats" style="padding-top:0">
+<div class="sbox spd"><div class="sv">18</div><div class="sl">⚡ 速度</div></div>
+<div class="sbox"><div class="sv" style="color:#ffd700">8</div><div class="sl">💠 费用</div></div>
+<div class="sbox"><div class="sv" style="color:#a855f7">5</div><div class="sl">💥 效果</div></div>
+</div>
+<div class="ktags">
+<div class="ktitle">技能词条</div>
+<div class="kwrap">
+<span class="ktag">桃园之誓</span><span class="ktag">号令全军</span><span class="ktag">仁德</span><span class="ktag">boss杀手</span>
+</div>
+</div>
+<div class="cgrade">
+<div class="gbadge">SSS</div>
+<div class="gdesc">超越 98% 同费用卡牌 · 顶级强度</div>
+</div>
+</div>
+</div>
+
+<!-- STORY -->
+<div id="screen-story" class="screen story-screen">
+<div class="sbg"></div>
+<div class="schapter">第一章 · 桃园结义</div>
+<div class="scontent">
+<div class="sdialog">
+<div class="savatar">👤</div>
+<div class="sspk">刘备</div>
+<div class="stext">今日黄道吉日，我与二位相遇，实乃天意。<span class="tcursor"></span></div>
+<div class="schoices">
+<button class="cbtn" onclick="this.style.background='rgba(108,99,255,.4)'">🙏 愿意！我等当同心协力，匡扶汉室！</button>
+<button class="cbtn" onclick="this.style.background='rgba(108,99,255,.4)'">🤝 愿意！但求兄弟情义，不问江山。</button>
+</div>
+</div>
+</div>
+</div>
+
+<!-- SHOP -->
+<div id="screen-shop" class="screen shop-screen">
+<div class="shop-h">
+<h2>🏪 商店</h2>
+<p>制作次数 · 月卡 · 战令</p>
+</div>
+<div class="pgrid">
+<div class="pcard">
+<div class="pico">📦</div>
+<div class="pname">小包</div>
+<div class="pdesc">20次制作次数</div>
+<div class="pprice">¥6</div>
+<div class="pbenefit">零氪玩家首选</div>
+</div>
+<div class="pcard">
+<div class="pico">🎁</div>
+<div class="pname">中包</div>
+<div class="pdesc">120次 + 稀有卡框</div>
+<div class="pprice">¥30</div>
+<div class="pbenefit">性价比最高</div>
+</div>
+<div class="pcard ft">
+<div class="pico">👑</div>
+<div class="pname">月卡</div>
+<div class="pdesc">每日10次 + 专属卡框</div>
+<div class="pprice">¥25/月</div>
+<div class="pbenefit">每天不到1元</div>
+</div>
+<div class="pcard">
+<div class="pico">⚔️</div>
+<div class="pname">战令</div>
+<div class="pdesc">4周专属奖励 · 50级</div>
+<div class="pprice">¥45</div>
+<div class="pbenefit">限定SSR等你拿</div>
+</div>
+<div class="pcard">
+<div class="pico">🎯</div>
+<div class="pname">大包</div>
+<div class="pdesc">300次 + 技能槽解锁</div>
+<div class="pprice">¥68</div>
+<div class="pbenefit">重度玩家首选</div>
+</div>
+</div>
+</div>
+
+<!-- SUMMON OVERLAY -->
+<div class="summon-overlay" id="summon-overlay">
+<div class="burst" style="width:10px;height:10px;top:50%;left:50%;"></div>
+<div class="ring" style="top:50%;left:50%;transform:translate(-50%,-50%);"></div>
+<div class="ctext">
+<div class="em">✨</div>
+<div class="lb">SSR 召唤成功！</div>
+</div>
+<div id="particles-container"></div>
+</div>
+
+<script>
+function showScreen(name){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  document.querySelector(`.nav-btn[onclick="showScreen('${name}')"]`).classList.add('active');
+}
+
+function triggerAttack(){
+  const container=document.getElementById('beam-container');
+  if(!container) return;
+  const beam=document.createElement('div');
+  beam.style.cssText='position:absolute;height:3px;background:linear-gradient(90deg,transparent,#ff6b35,#ffd700);border-radius:2px;animation:beam-fire 0.4s ease-out forwards;top:220px;left:100px;width:180px;';
+  container.appendChild(beam);
+  const dmg=document.createElement('div');
+  dmg.style.cssText='position:absolute;font-weight:900;font-size:1.8em;color:#ff4444;text-shadow:0 0 15px rgba(255,0,0,.9),2px 2px 0 #000;animation:dmg-pop .8s ease-out forwards;top:190px;left:280px;z-index:30;';
+  dmg.textContent='-27!';
+  container.appendChild(dmg);
+  setTimeout(()=>{beam.remove();dmg.remove();},1200);
+}
+
+function runScan(){
+  const prog=document.getElementById('scan-prog');
+  if(!prog) return;
+  let p=parseInt(prog.textContent)||0;
+  const iv=setInterval(()=>{
+    p+=5;prog.textContent=p+'%';
+    if(p>=100){clearInterval(iv);prog.textContent='✓ 识别完成';prog.style.color='#4ade80';}
+  },60);
+}
+
+function triggerSummon(){
+  const overlay=document.getElementById('summon-overlay');
+  const pcon=document.getElementById('particles-container');
+  if(!overlay||!pcon) return;
+  for(let i=0;i<16;i++){
+    const p=document.createElement('div');
+    p.className='particle';
+    const a=(i/16)*Math.PI*2;
+    const d=120+Math.random()*80;
+    p.style.cssText=`left:calc(50% + ${Math.cos(a)*d}px);top:calc(50% + ${Math.sin(a)*d}px);--tx:${-Math.cos(a)*d}px;--ty:${-Math.sin(a)*d}px;animation-delay:${Math.random()*.4}s;`;
+    pcon.appendChild(p);
+  }
+  overlay.classList.add('show');
+  setTimeout(()=>{overlay.classList.remove('show');pcon.innerHTML='';},1800);
+}
+
+setTimeout(triggerSummon,2000);
+</script>
+</body>
+</html>

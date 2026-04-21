@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>卡灵战境 Kaling Battle - 游戏模拟</title>
+<style>
+:root {
+  --bg-dark: #0a0a12;
+  --bg-card: #14142a;
+  --bg-card-hover: #1e1e40;
+  --accent-gold: #ffd700;
+  --accent-fire: #ff6b35;
+  --accent-water: #4facfe;
+  --accent-wood: #43e97b;
+  --accent-thunder: #a855f7;
+  --accent-light: #f9d423;
+  --accent-dark: #9d4edd;
+  --accent-earth: #c4a35a;
+  --text-primary: #ffffff;
+  --text-secondary: #a0a0c0;
+  --border-glow: rgba(255, 215, 0, 0.3);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', sans-serif;
+  background: var(--bg-dark);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+.app-container {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: linear-gradient(180deg, #0d0d1a 0%, #1a1a2e 100%);
+  position: relative;
+}
+
+/* 顶部导航 */
+.top-nav {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: rgba(20, 20, 42, 0.95);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid rgba(255, 215, 0, 0.1);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.nav-title {
+  font-size: 18px;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-fire));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.nav-resources {
+  display: flex;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.resource-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-secondary);
+}
+
+.resource-item .icon { font-size: 14px; }
+
+/* 底部导航 */
+.bottom-nav {
+  display: flex;
+  justify-content: space-around;
+  padding: 8px 0;
+  background: rgba(20, 20, 42, 0.98);
+  border-top: 1px solid rgba(255, 215, 0, 0.1);
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 430px;
+  z-index: 100;
+}
+
+.nav-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 16px;
+  cursor: pointer;
+  transition: all 0.3s;
+  color: var(--text-secondary);
+  border-radius: 12px;
+}
+
+.nav-item.active {
+  color: var(--accent-gold);
+  background: rgba(255, 215, 0, 0.1);
+}
+
+.nav-item .icon { font-size: 22px; }
+.nav-item .label { font-size: 10px; font-weight: 500; }
+
+/* 页面容器 */
+.page {
+  display: none;
+  padding: 16px;
+  padding-bottom: 80px;
+  animation: fadeIn 0.3s ease;
+}
+
+.page.active { display: block; }
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ========== 首页 ========== */
+.home-header { text-align: center; padding: 30px 0 20px; }
+
+.game-logo {
+  font-size: 32px;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--accent-gold), #ff9500, var(--accent-fire));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 8px;
+}
+
+.game-subtitle { color: var(--text-secondary); font-size: 14px; }
+
+.player-info {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 16px;
+  margin: 16px 0;
+  border: 1px solid rgba(255, 215, 0, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+
+.player-avatar {
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-fire));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+}
+
+.player-details { flex: 1; }
+.player-name { font-size: 18px; font-weight: 600; margin-bottom: 4px; }
+.player-rank { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--accent-gold); }
+
+.player-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 16px 0;
+}
+
+.stat-card {
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 12px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.stat-value { font-size: 24px; font-weight: 700; color: var(--accent-gold); }
+.stat-label { font-size: 11px; color: var(--text-secondary); margin-top: 4px; }
+
+/* 主按钮 */
+.primary-btn {
+  width: 100%;
+  padding: 16px;
+  border-radius: 14px;
+  border: none;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s;
+  margin: 8px 0;
+}
+
+.btn-battle {
+  background: linear-gradient(135deg, #ff6b35, #ff4757);
+  color: white;
+  box-shadow: 0 4px 20px rgba(255, 107, 53, 0.4);
+}
+
+.btn-battle:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 25px rgba(255, 107, 53, 0.5);
+}
+
+.btn-secondary {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid rgba(255, 215, 0, 0.3);
+}
+
+.quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 16px 0;
+}
+
+.action-card {
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 14px 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.action-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-gold);
+  transform: translateY(-2px);
+}
+
+.action-icon { font-size: 24px; margin-bottom: 6px; }
+.action-label { font-size: 11px; color: var(--text-secondary); }
+
+/* ========== 卡牌收藏 ========== */
+.filter-bar {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 8px 0;
+  margin-bottom: 12px;
+}
+
+.filter-chip {
+  padding: 6px 14px;
+  border-radius: 20px;
+  background: var(--bg-card);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.filter-chip.active {
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-fire));
+  color: #000;
+  border-color: transparent;
+}
+
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.card-item {
+  background: var(--bg-card);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  position: relative;
+}
+
+.card-item:hover {
+  transform: scale(1.05);
+  z-index: 10;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+}
+
+.card-image {
+  width: 100%;
+  aspect-ratio: 3/4;
+  background: linear-gradient(135deg, #1a1a2e, #2d2d4a);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40px;
+}
+
+.card-rarity {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.rarity-N { background: #888; color: white; }
+.rarity-R { background: #3b82f6; color: white; }
+.rarity-SR { background: #a855f7; color: white; }
+.rarity-SSR { background: linear-gradient(135deg, #ffd700, #ff9500); color: #000; }
+.rarity-UR { background: linear-gradient(135deg, #ff4757, #ff6b81); color: white; }
+
+.card-info { padding: 8px; }
+.card-name { font-size: 11px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.card-element { font-size: 10px; color: var(--text-secondary); }
+
+/* ========== 卡组管理 ========== */
+.deck-builder {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+}
+
+.deck-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.deck-count { font-size: 12px; color: var(--accent-gold); }
+
+.deck-cards {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  padding: 8px 0;
+}
+
+.deck-card {
+  min-width: 50px;
+  height: 70px;
+  border-radius: 8px;
+  background: var(--bg-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.deck-card:hover {
+  border-color: var(--accent-fire);
+  transform: scale(1.1);
+}
+
+.deck-card.cost-0 { border-color: #666; }
+.deck-card.cost-1 { border-color: #43a047; }
+.deck-card.cost-2 { border-color: #1e88e5; }
+.deck-card.cost-3 { border-color: #8e24aa; }
+.deck-card.cost-4 { border-color: #f4511e; }
+.deck-card.cost-5 { border-color: #c62828; }
+
+/* ========== 战斗界面 ========== */
+.battle-screen {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: linear-gradient(180deg, #0a0a15 0%, #1a1a2e 50%, #0d0d1a 100%);
+  z-index: 1000;
+  display: none;
+  flex-direction: column;
+}
+
+.battle-screen.active { display: flex; }
+
+.battle-field {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+}
+
+.enemy-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.enemy-card {
+  width: 140px;
+  height: 200px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 3px solid var(--accent-fire);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 30px rgba(255, 107, 53, 0.3);
+  animation: enemyIdle 2s ease-in-out infinite;
+}
+
+@keyframes enemyIdle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.battle-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 0;
+}
+
+.vs-text {
+  font-size: 28px;
+  font-weight: 900;
+  background: linear-gradient(135deg, var(--accent-fire), var(--accent-gold));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.1); }
+}
+
+.player-area {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.player-card {
+  width: 140px;
+  height: 200px;
+  background: var(--bg-card);
+  border-radius: 16px;
+  border: 3px solid var(--accent-water);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 0 30px rgba(79, 172, 254, 0.3);
+  animation: playerIdle 2s ease-in-out infinite;
+}
+
+@keyframes playerIdle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-5px); }
+}
+
+.battle-hand {
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+  padding: 16px;
+  background: rgba(10, 10, 20, 0.9);
+  border-top: 1px solid rgba(255, 215, 0, 0.2);
+}
+
+.hand-card {
+  width: 60px;
+  height: 85px;
+  background: var(--bg-card);
+  border-radius: 8px;
+  border: 2px solid rgba(255, 255, 255, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: all 0.3s;
+  font-size: 24px;
+  position: relative;
+}
+
+.hand-card:hover {
+  transform: translateY(-20px) scale(1.1);
+  border-color: var(--accent-gold);
+  box-shadow: 0 10px 30px rgba(255, 215, 0, 0.3);
+}
+
+.hand-card .cost {
+  font-size: 10px;
+  background: var(--accent-gold);
+  color: #000;
+  padding: 2px 6px;
+  border-radius: 10px;
+  position: absolute;
+  top: -8px;
+}
+
+.battle-controls {
+  display: flex;
+  gap: 8px;
+  padding: 12px 16px;
+  background: rgba(20, 20, 42, 0.95);
+}
+
+.battle-btn {
+  flex: 1;
+  padding: 12px;
+  border-radius: 10px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-attack { background: linear-gradient(135deg, #ff4757, #ff6b81); color: white; }
+.btn-special { background: linear-gradient(135deg, #ffd700, #ff9500); color: #000; }
+.btn-defend { background: linear-gradient(135deg, #4facfe, #00f2fe); color: #000; }
+
+.battle-log {
+  position: absolute;
+  top: 60px;
+  left: 16px;
+  font-size: 11px;
+  color: var(--text-secondary);
+  max-width: 150px;
+}
+
+.damage-number {
+  position: absolute;
+  font-size: 32px;
+  font-weight: 900;
+  color: var(--accent-fire);
+  text-shadow: 0 0 10px var(--accent-fire);
+  animation: damageFloat 1s ease-out forwards;
+  pointer-events: none;
+}
+
+@keyframes damageFloat {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  50% { opacity: 1; transform: translateY(-30px) scale(1.2); }
+  100% { opacity: 0; transform: translateY(-60px) scale(0.8); }
+}
+
+.damage-number.critical {
+  color: var(--accent-gold);
+  font-size: 40px;
+  text-shadow: 0 0 20px var(--accent-gold);
+}
+
+/* ========== 商店系统 ========== */
+.shop-section {
+  background: var(--bg-card);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 16px;
+  border: 1px solid rgba(255, 215, 0, 0.1);
+}
+
+.shop-title {
+  font-size: 16px;
+  font-weight: 700;
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.product-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: var(--bg-dark);
+  border-radius: 12px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 1px solid transparent;
+}
+
+.product-card:hover {
+  border-color: var(--accent-gold);
+  transform: translateX(4px);
+}
+
+.product-icon {
+  width: 50px;
+  height: 50px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-fire));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+}
+
+.product-info { flex: 1; }
+.product-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.product-desc { font-size: 11px; color: var(--text-secondary); }
+.product-price { font-size: 16px; font-weight: 700; color: var(--accent-gold); }
+
+/* ========== 故事模式 ========== */
+.story-chapters { display: grid; gap: 12px; }
+
+.chapter-card {
+  background: var(--bg-card);
+  border-radius: 14px;
+  padding: 16px;
+  cursor: pointer;
+  transition: all 0.3s;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  position: relative;
+  overflow: hidden;
+}
+
+.chapter-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-gold), var(--accent-fire));
+}
+
+.chapter-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+  border-color: var(--accent-gold);
+}
+
+.chapter-num { font-size: 11px; color: var(--accent-gold); margin-bottom: 4px; }
+.chapter-name { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+.chapter-desc { font-size: 12px; color: var(--text-secondary); margin-bottom: 10px; }
+
+.chapter-progress {
+  height: 4px;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.chapter-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent-gold), var(--accent-fire));
+  border-radius: 2px;
+}
+
+.chapter-status {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-size: 10px;
+  padding: 4px 8px;
+  border-radius: 10px;
+  background: rgba(255, 215, 0, 0.2);
+  color: var(--accent-gold);
+}
+
+/* ========== 成就系统 ========== */
+.achievement-list { display: grid; gap: 10px; }
+
+.achievement-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: all 0.3s;
+}
+
+.achievement-item.unlocked {
+  border-color: rgba(255, 215, 0, 0.3);
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.05), transparent);
+}
+
+.achievement-item.locked { opacity: 0.5; }
+
+.achievement-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--bg-dark);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.achievement-item.unlocked .achievement-icon {
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-fire));
+  box-shadow: 0 0 15px rgba(255, 215, 0, 0.3);
+}
+
+.achievement-info { flex: 1; }
+.achievement-name { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.achievement-desc { font-size: 11px; color: var(--text-secondary); }
+.achievement-reward { font-size: 12px; color: var(--accent-gold); font-weight: 600; }
+
+/* ========== 对话框 ========== */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  z-index: 2000;
+  padding: 20px;
+}
+
+.modal-overlay.active { display: flex; }
+
+.modal-content {
+  background: var(--bg-card);
+  border-radius: 20px;
+  padding: 24px;
+  max-width: 360px;
+  width: 100%;
+  border: 1px solid rgba(255, 215, 0, 0.2);
+  animation: modalIn 0.3s ease;
+}
+
+@keyframes modalIn {
+  from { opacity: 0; transform: scale(0.9); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.modal-title { font-size: 18px; font-weight: 700; margin-bottom: 12px; text-align: center; }
+.modal-body { font-size: 14px; color: var(--text-secondary); line-height: 1.6; margin-bottom: 16px; }
+
+.modal-btn {
+  width: 100%;
+  padding: 14px;
+  border-radius: 12px;
+  border: none;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  background: linear-gradient(135deg, var(--accent-gold), var(--accent-fire));
+  color: #000;
+  transition: all 0.3s;
+}
+
+.modal-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 20px rgba(255, 215, 0, 0.4);
+}
+
+/* 响应式 */
+@media (max-width: 430px) {
+  .app-container { min-height: 100vh; }
+}
+</style>
+</head>
+<body>
+
+<div class="app-container">
+  <!-- 顶部导航 -->
+  <div class="top-nav">
+    <div class="nav-title">卡灵战境</div>
+    <div class="nav-resources">
+      <div class="resource-item">
+        <span class="icon">💎</span>
+        <span id="gems">680</span>
+      </div>
+      <div class="resource-item">
+        <span class="icon">💰</span>
+        <span id="gold">12,450</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 首页 -->
+  <div class="page active" id="page-home">
+    <div class="home-header">
+      <div class="game-logo">⚔️ 卡灵战境</div>
+      <div class="game-subtitle">Kaling Battle - AI + AR 卡牌对战</div>
+    </div>
+
+    <div class="player-info">
+      <div class="player-avatar">🦊</div>
+      <div class="player-details">
+        <div class="player-name">卡牌大师</div>
+        <div class="player-rank">
+          <span>🏆</span>
+          <span>黄金Ⅲ</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="player-stats">
+      <div class="stat-card">
+        <div class="stat-value" id="win-rate">67%</div>
+        <div class="stat-label">胜率</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="win-streak">5</div>
+        <div class="stat-label">连胜</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="total-battles">42</div>
+        <div class="stat-label">总场次</div>
+      </div>
+    </div>
+
+    <button class="primary-btn btn-battle" onclick="startBattle()">
+      ⚔️ 开始对战
+    </button>
+
+    <div class="quick-actions">
+      <div class="action-card" onclick="switchPage('cards')">
+        <div class="action-icon">🃏</div>
+        <div class="action-label">卡牌</div>
+      </div>
+      <div class="action-card" onclick="switchPage('deck')">
+        <div class="action-icon">📋</div>
+        <div class="action-label">卡组</div>
+      </div>
+      <div class="action-card" onclick="switchPage('shop')">
+        <div class="action-icon">🏪</div>
+        <div class="action-label">商店</div>
+      </div>
+      <div class="action-card" onclick="showModal('全力一击', '当法力值充满且手牌≥3张时，激活全力一击！本回合全体攻击+50%，获胜奖励翻倍！')">
+        <div class="action-icon">⚡</div>
+        <div class="action-label">全力一击</div>
+      </div>
+    </div>
+
+    <div class="player-stats" style="grid-template-columns: repeat(2, 1fr);">
+      <div class="stat-card">
+        <div class="stat-value">128</div>
+        <div class="stat-label">拥有卡牌</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value">3</div>
+        <div class="stat-label">卡组数量</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 卡牌收藏 -->
+  <div class="page" id="page-cards">
+    <div class="filter-bar">
+      <div class="filter-chip active" onclick="filterCards('all')">全部</div>
+      <div class="filter-chip" onclick="filterCards('fire')">🔥火</div>
+      <div class="filter-chip" onclick="filterCards('water')">💧水</div>
+      <div class="filter-chip" onclick="filterCards('wood')">🌿木</div>
+      <div class="filter-chip" onclick="filterCards('thunder')">⚡雷</div>
+      <div class="filter-chip" onclick="filterCards('light')">✨光</div>
+      <div class="filter-chip" onclick="filterCards('dark')">🌙暗</div>
+    </div>
+
+    <div class="cards-grid" id="cards-grid"></div>
+  </div>
+
+  <!-- 卡组管理 -->
+  <div class="page" id="page-deck">
+    <div class="deck-builder">
+      <div class="deck-title">
+        <span>当前卡组</span>
+        <span class="deck-count">12/12</span>
+      </div>
+      <div class="deck-cards" id="deck-cards"></div>
+    </div>
+
+    <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+      <button class="primary-btn btn-secondary" style="flex:1" onclick="showModal('保存卡组', '卡组已保存！')">保存卡组</button>
+      <button class="primary-btn btn-secondary" style="flex:1" onclick="showModal('重置卡组', '卡组已重置为默认！')">重置</button>
+    </div>
+
+    <div class="deck-builder">
+      <div class="deck-title">💡 组卡提示</div>
+      <div style="font-size: 12px; color: var(--text-secondary); line-height: 1.8;">
+        • 费用曲线：2-3费卡最强，4-5费偏弱需增强<br>
+        • 元素搭配：火>木>水>火（克制循环）<br>
+        • 核心组合：2张核心输出 + 4张辅助 + 6张过渡
+      </div>
+    </div>
+  </div>
+
+  <!-- 战斗界面 -->
+  <div class="battle-screen" id="battle-screen">
+    <div class="battle-field">
+      <div class="battle-log" id="battle-log">等待开始...</div>
+      
+      <div class="enemy-area">
+        <div class="enemy-card" id="enemy-card">
+          <div style="font-size: 60px;" id="enemy-icon">👹</div>
+          <div style="font-size: 14px; font-weight: 600; margin-top: 8px;" id="enemy-name">暗影领主</div>
+          <div style="display: flex; gap: 8px; margin-top: 8px;">
+            <span style="background: #ff4757; padding: 4px 10px; border-radius: 10px; font-size: 12px;" id="enemy-hp">❤️ 80</span>
+            <span style="background: #4facfe; padding: 4px 10px; border-radius: 10px; font-size: 12px;" id="enemy-shield">🛡️ 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="battle-center">
+        <div class="vs-text">⚔️</div>
+      </div>
+
+      <div class="player-area">
+        <div class="player-card" id="player-card">
+          <div style="font-size: 60px;" id="player-icon">🦊</div>
+          <div style="font-size: 14px; font-weight: 600; margin-top: 8px;">卡灵·火狐</div>
+          <div style="display: flex; gap: 8px; margin-top: 8px;">
+            <span style="background: #ff4757; padding: 4px 10px; border-radius: 10px; font-size: 12px;" id="player-hp">❤️ 100</span>
+            <span style="background: #4facfe; padding: 4px 10px; border-radius: 10px; font-size: 12px;" id="player-shield">🛡️ 0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="battle-hand" id="battle-hand"></div>
+
+      <div class="battle-controls">
+        <button class="battle-btn btn-attack" onclick="battleAction('attack')">⚔️攻击</button>
+        <button class="battle-btn btn-special" onclick="battleAction('special')">⚡全力</button>
+        <button class="battle-btn btn-defend" onclick="battleAction('defend')">🛡️防御</button>
+        <button class="battle-btn btn-secondary" onclick="endBattle()">🏳️撤退</button>
+      </div>
+
+      <div class="battle-effects" id="battle-effects"></div>
+    </div>
+  </div>
+
+  <!-- 商店系统 -->
+  <div class="page" id="page-shop">
+    <div class="shop-section">
+      <div class="shop-title">🔥 热门商品</div>
+      
+      <div class="product-card" onclick="showModal('月卡 ¥25', '每日赠送10次抽卡机会 + 专属卡框 + 月费¥25')">
+        <div class="product-icon">👑</div>
+        <div class="product-info">
+          <div class="product-name">荣耀月卡</div>
+          <div class="product-desc">每日10次抽卡 + 专属卡框</div>
+        </div>
+        <div class="product-price">¥25</div>
+      </div>
+
+      <div class="product-card" onclick="showModal('战令 ¥45', '4周赛季通行证，包含50级奖励，高档含限定SSR卡牌')">
+        <div class="product-icon">🎖️</div>
+        <div class="product-info">
+          <div class="product-name">荣耀战令</div>
+          <div class="product-desc">4周赛季通行证 + 限定SSR</div>
+        </div>
+        <div class="product-price">¥45</div>
+      </div>
+
+      <div class="product-card" onclick="showModal('卡牌制作次数包', '¥6/20次 | ¥30/120次 | ¥68/300次')">
+        <div class="product-icon">✨</div>
+        <div class="product-info">
+          <div class="product-name">卡牌制作次数</div>
+          <div class="product-desc">AI生成专属卡牌</div>
+        </div>
+        <div class="product-price">¥6起

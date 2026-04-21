@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡灵战境 - 每日研发报告 2026-04-04</title>
+<style>
+  :root {
+    --bg: #0F0F1A;
+    --card: #1A1A2E;
+    --card-border: #2D2D4A;
+    --primary: #6C63FF;
+    --accent: #00D9FF;
+    --success: #4CAF50;
+    --warning: #FF9800;
+    --danger: #F44336;
+    --text: #E0E0E0;
+    --text-muted: #888;
+    --gold: #FFD700;
+    --fire: #FF4500;
+    --water: #00BFFF;
+    --wood: #32CD32;
+    --earth: #8B4513;
+    --thunder: #BA55D3;
+    --light: #FFD700;
+    --dark: #8B008B;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+    padding: 20px;
+  }
+  .container { max-width: 900px; margin: 0 auto; }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #1A1A2E 0%, #16213E 50%, #0F3460 100%);
+    border-radius: 16px;
+    margin-bottom: 30px;
+    border: 1px solid var(--card-border);
+    position: relative;
+    overflow: hidden;
+  }
+  .header::before {
+    content: '';
+    position: absolute;
+    top: -50%;
+    left: -50%;
+    width: 200%;
+    height: 200%;
+    background: radial-gradient(ellipse at center, rgba(108,99,255,0.1) 0%, transparent 60%);
+    animation: pulse 4s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.05); }
+  }
+  .header h1 {
+    font-size: 2.2em;
+    color: #fff;
+    letter-spacing: 4px;
+    margin-bottom: 8px;
+    text-shadow: 0 0 30px rgba(108,99,255,0.5);
+    position: relative;
+  }
+  .header .subtitle {
+    color: var(--accent);
+    font-size: 1.1em;
+    letter-spacing: 2px;
+    margin-bottom: 20px;
+    position: relative;
+  }
+  .header .date-badge {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 0.9em;
+    letter-spacing: 1px;
+    position: relative;
+  }
+
+  /* Stats Row */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+  }
+  .stat-card {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 12px;
+    padding: 20px 15px;
+    text-align: center;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+  }
+  .stat-card .number {
+    font-size: 2.2em;
+    font-weight: 800;
+    color: var(--primary);
+    display: block;
+    line-height: 1.1;
+  }
+  .stat-card .label {
+    font-size: 0.8em;
+    color: var(--text-muted);
+    margin-top: 5px;
+    letter-spacing: 0.5px;
+  }
+  .stat-card.success .number { color: var(--success); }
+  .stat-card.warning .number { color: var(--warning); }
+  .stat-card.danger .number { color: var(--danger); }
+
+  /* Section */
+  .section {
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 16px;
+    margin-bottom: 25px;
+    overflow: hidden;
+  }
+  .section-header {
+    padding: 16px 24px;
+    background: linear-gradient(90deg, rgba(108,99,255,0.15), transparent);
+    border-bottom: 1px solid var(--card-border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-header .icon {
+    font-size: 1.3em;
+  }
+  .section-header h2 {
+    font-size: 1.1em;
+    color: #fff;
+    letter-spacing: 1px;
+  }
+  .section-body { padding: 24px; }
+
+  /* Progress Bar */
+  .progress-wrap { margin-bottom: 20px; }
+  .progress-label {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 0.9em;
+  }
+  .progress-bar {
+    height: 12px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, var(--primary), var(--accent));
+    transition: width 1s ease;
+  }
+
+  /* Feature List */
+  .feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+  }
+  .feature-item {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--card-border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .feature-item .check {
+    color: var(--success);
+    font-size: 1.1em;
+    line-height: 1.3;
+  }
+  .feature-item .feature-text {
+    flex: 1;
+  }
+  .feature-item .feature-title {
+    font-size: 0.9em;
+    color: #fff;
+    font-weight: 600;
+    margin-bottom: 3px;
+  }
+  .feature-item .feature-desc {
+    font-size: 0.78em;
+    color: var(--text-muted);
+  }
+
+  /* Priority Tags */
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 0.7em;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .tag-p0 { background: rgba(244,67,54,0.2); color: var(--danger); border: 1px solid rgba(244,67,54,0.4); }
+  .tag-p1 { background: rgba(255,152,0,0.2); color: var(--warning); border: 1px solid rgba(255,152,0,0.4); }
+  .tag-p2 { background: rgba(76,175,80,0.2); color: var(--success); border: 1px solid rgba(76,175,80,0.4); }
+  .tag-done { background: rgba(108,99,255,0.2); color: var(--primary); border: 1px solid rgba(108,99,255,0.4); }
+
+  /* Table */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88em;
+  }
+  th {
+    text-align: left;
+    padding: 10px 14px;
+    background: rgba(108,99,255,0.12);
+    color: var(--primary);
+    font-weight: 600;
+    border-bottom: 2px solid var(--card-border);
+    letter-spacing: 0.5px;
+  }
+  td {
+    padding: 10px 14px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    vertical-align: top;
+  }
+  tr:hover td { background: rgba(255,255,255,0.03); }
+  .mono { font-family: 'SF Mono', 'Menlo', monospace; font-size: 0.85em; }
+
+  /* Issue Cards */
+  .issue-card {
+    background: rgba(244,67,54,0.06);
+    border: 1px solid rgba(244,67,54,0.2);
+    border-radius: 10px;
+    padding: 16px 20px;
+    margin-bottom: 12px;
+  }
+  .issue-card:last-child { margin-bottom: 0; }
+  .issue-card .issue-title {
+    color: #fff;
+    font-weight: 600;
+    font-size: 0.95em;
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .issue-card .issue-body {
+    font-size: 0.85em;
+    color: var(--text-muted);
+    margin-left: 24px;
+  }
+
+  /* Comparison Table */
+  .comp-better { color: var(--success); font-weight: 600; }
+  .comp-worse { color: var(--danger); }
+  .comp-ok { color: var(--warning); }
+
+  /* Element Color Dots */
+  .elem-dot {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    margin-right: 5px;
+  }
+  .elem-fire { background: var(--fire); }
+  .elem-water { background: var(--water); }
+  .elem-wood { background: var(--wood); }
+  .elem-earth { background: var(--earth); }
+  .elem-thunder { background: var(--thunder); }
+  .elem-light { background: var(--light); }
+  .elem-dark { background: var(--dark); }
+
+  /* Footer */
+  .footer {
+    text-align: center;
+    padding: 20px;
+    color: var(--text-muted);
+    font-size: 0.8em;
+    border-top: 1px solid var(--card-border);
+    margin-top: 30px;
+  }
+
+  @media (max-width: 600px) {
+    .stats-row { grid-template-columns: repeat(2, 1fr); }
+    .feature-grid { grid-template-columns: 1fr; }
+    .header h1 { font-size: 1.6em; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- HEADER -->
+  <div class="header">
+    <h1>🎴 卡灵战境</h1>
+    <div class="subtitle">KALING BATTLE - 每日研发状态报告</div>
+    <div class="date-badge">📅 2026年4月4日 10:00</div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat-card success">
+      <span class="number">92%</span>
+      <div class="label">MVP 完成度</div>
+    </div>
+    <div class="stat-card">
+      <span class="number">3</span>
+      <div class="label">P0 阻塞项</div>
+    </div>
+    <div class="stat-card warning">
+      <span class="number">6</span>
+      <div class="label">核心功能模块</div>
+    </div>
+    <div class="stat-card">
+      <span class="number">5h</span>
+      <div class="label">下次更新</div>
+    </div>
+  </div>
+
+  <!-- 1. 进度概览 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">📊</span>
+      <h2>项目进度概览</h2>
+    </div>
+    <div class="section-body">
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>整体完成度</span>
+          <span><strong style="color:var(--primary)">92%</strong></span>
+        </div>
+        <div class="progress-bar">
+          <div class="progress-fill" style="width:92%"></div>
+        </div>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>模块</th>
+            <th>状态</th>
+            <th>完成度</th>
+            <th>备注</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>卡牌数据模型 + 对战系统</td>
+            <td><span class="tag tag-done">已完成</span></td>
+            <td>100%</td>
+            <td class="mono">card.dart, battle_system.dart</td>
+          </tr>
+          <tr>
+            <td>Flame 游戏引擎集成</td>
+            <td><span class="tag tag-done">已完成</span></td>
+            <td>100%</td>
+            <td>粒子特效/攻击光线/屏幕震动/三段式攻击</td>
+          </tr>
+          <tr>
+            <td>UI 界面（全屏幕）</td>
+            <td><span class="tag tag-done">已完成</span></td>
+            <td>100%</td>
+            <td>home/scanner/battle/deck/shop/card_detail</td>
+          </tr>
+          <tr>
+            <td>伤害数字 + 战斗动画</td>
+            <td><span class="tag tag-done">已完成</span></td>
+            <td>100%</td>
+            <td>暴击/元素克制/治疗/护盾</td>
+          </tr>
+          <tr>
+            <td>法力水晶 + 生命值条</td>
+            <td><span class="tag tag-done">已完成</span></td>
+            <td>100%</td>
+            <td>宝石造型 + 平滑插值</td>
+          </tr>
+          <tr>
+            <td>成就系统</td>
+            <td><span class="tag tag-done">已完成</span></td>
+            <td>100%</td>
+            <td>24个成就 / 4类奖励</td>
+          </tr>
+          <tr>
+            <td>匹配记录</td>
+            <td><span class="tag tag-done">已完成</span></td>
+            <td>100%</td>
+            <td>胜率统计 / 连胜追踪</td>
+          </tr>
+          <tr>
+            <td>故事剧情模式</td>
+            <td><span class="tag tag-done">已完成</span></td>
+            <td>95%</td>
+            <td>6章节框架，对话+头像+打字机效果</td>
+          </tr>
+          <tr>
+            <td>ML Kit 真实图像识别</td>
+            <td><span class="tag tag-p0">P0 阻塞</span></td>
+            <td>0%</td>
+            <td>最大卖点，缺失则无差异化</td>
+          </tr>
+          <tr>
+            <td>音效 / BGM 体系</td>
+            <td><span class="tag tag-p0">P0 阻塞</span></td>
+            <td>10%</td>
+            <td>框架在，assets/sounds/ 为空</td>
+          </tr>
+          <tr>
+            <td>天梯段位系统</td>
+            <td><span class="tag tag-p1">P1 待开发</span></td>
+            <td>0%</td>
+            <td>5级段位：青铜→白银→黄金→钻石→大师</td>
+          </tr>
+          <tr>
+            <td>召唤演出动画</td>
+            <td><span class="tag tag-p1">P1 待开发</span></td>
+            <td>0%</td>
+            <td>SSR/UR专属光芒旋转+冲击波</td>
+          </tr>
+          <tr>
+            <td>卡池扩充（200+）</td>
+            <td><span class="tag tag-p1">P1 待开发</span></td>
+            <td>~40%</td>
+            <td>需新增约150张卡牌数据</td>
+          </tr>
+          <tr>
+            <td>AR 扫描模式</td>
+            <td><span class="tag tag-p0">P0 阻塞</span></td>
+            <td>0%</td>
+            <td>依赖 ML Kit 集成</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 2. 今日已完成的优化 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">✅</span>
+      <h2>今日已完成的优化（2026-04-04）</h2>
+    </div>
+    <div class="section-body">
+      <div class="feature-grid">
+        <div class="feature-item">
+          <span class="check">✅</span>
+          <div class="feature-text">
+            <div class="feature-title">攻击光线元素着色</div>
+            <div class="feature-desc">7种元素各有专属光线颜色，暴击统一亮红</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="check">✅</span>
+          <div class="feature-text">
+            <div class="feature-title">命中粒子颜色同步</div>
+            <div class="feature-desc">粒子颜色与攻击者元素一致，增强视觉反馈</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="check">✅</span>
+          <div class="feature-text">
+            <div class="feature-title">胜负结算画面升级</div>
+            <div class="feature-desc">胜利：金色渐变+顶部内发光；失败：暗红渐变+阴沉氛围</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="check">✅</span>
+          <div class="feature-text">
+            <div class="feature-title">BattleSoundManager 框架</div>
+            <div class="feature-desc">音效播放框架已集成，缺少实际音频文件</div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="color:#fff;margin:20px 0 12px;font-size:0.95em;">🎨 元素光线颜色对照表</h3>
+      <table>
+        <thead>
+          <tr><th>元素</th><th>关键词</th><th>光线颜色</th><th>粒子色</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="elem-dot elem-fire"></span>火</td>
+            <td class="mono">火/焰/凤</td>
+            <td style="color:#FF4500">🟠 #FF4500</td>
+            <td style="color:#FF6347">#FF6347</td>
+          </tr>
+          <tr>
+            <td><span class="elem-dot elem-water"></span>水</td>
+            <td class="mono">水/龙</td>
+            <td style="color:#00BFFF">🔵 #00BFFF</td>
+            <td style="color:#00CED1">#00CED1</td>
+          </tr>
+          <tr>
+            <td><span class="elem-dot elem-wood"></span>木</td>
+            <td class="mono">木/林/竹</td>
+            <td style="color:#32CD32">🟢 #32CD32</td>
+            <td style="color:#90EE90">#90EE90</td>
+          </tr>
+          <tr>
+            <td><span class="elem-dot elem-earth"></span>土</td>
+            <td class="mono">土/岩/石</td>
+            <td style="color:#8B4513">🟤 #8B4513</td>
+            <td style="color:#D2691E">#D2691E</td>
+          </tr>
+          <tr>
+            <td><span class="elem-dot elem-thunder"></span>雷</td>
+            <td class="mono">雷/电</td>
+            <td style="color:#BA55D3">🟣 #BA55D3</td>
+            <td style="color:#DA70D6">#DA70D6</td>
+          </tr>
+          <tr>
+            <td><span class="elem-dot elem-light"></span>光</td>
+            <td class="mono">光/圣/天使</td>
+            <td style="color:#FFD700">⭐ #FFD700</td>
+            <td style="color:#FFE135">#FFE135</td>
+          </tr>
+          <tr>
+            <td><span class="elem-dot elem-dark"></span>暗</td>
+            <td class="mono">暗/冥/妖/邪</td>
+            <td style="color:#8B008B">🌑 #8B008B</td>
+            <td style="color:#9932CC">#9932CC</td>
+          </tr>
+          <tr>
+            <td>暴击（通用）</td>
+            <td>—</td>
+            <td style="color:#FF1744">💥 #FF1744</td>
+            <td>—</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 3. 竞品对比 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">🏆</span>
+      <h2>竞品对比分析</h2>
+    </div>
+    <div class="section-body">
+      <table>
+        <thead>
+          <tr>
+            <th>维度</th>
+            <th>卡灵战境</th>
+            <th>游戏王DL</th>
+            <th>炉石传说</th>
+            <th>漫威SNAP</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>单局时长</td>
+            <td class="comp-worse">5-8 min</td>
+            <td>3-5 min</td>
+            <td>10-15 min</td>
+            <td class="comp-better">2 min ✨</td>
+          </tr>
+          <tr>
+            <td>卡组规模</td>
+            <td class="comp-ok">12张</td>
+            <td>20-30张</td>
+            <td>30张</td>
+            <td class="comp-ok">12张</td>
+          </tr>
+          <tr>
+            <td>战斗动画</td>
+            <td class="comp-better">粒子+光线+元素 ✨</td>
+            <td>精美3D召唤</td>
+            <td>顶级全3D</td>
+            <td>简单</td>
+          </tr>
+          <tr>
+            <td>音效/BGM</td>
+            <td class="comp-worse">缺失 ❌</td>
+            <td class="comp-better">完整</td>
+            <td class="comp-better">顶级配乐</td>
+            <td>一般</td>
+          </tr>
+          <tr>
+            <td>PVE剧情</td>
+            <td class="comp-better">6章节式 ✨</td>
+            <td>无</td>
+            <td>冒险模式</td>
+            <td>无</td>
+          </tr>
+          <tr>
+            <td>天梯排名</td>
+            <td class="comp-worse">缺失 ❌</td>
+            <td class="comp-better">有</td>
+            <td class="comp-better">有</td>
+            <td class="comp-better">有</td>
+          </tr>
+          <tr>
+            <td>上手难度</td>
+            <td class="comp-ok">中等</td>
+            <td class="comp-worse">高</td>
+            <td class="comp-ok">中等</td>
+            <td class="comp-better">低 ✨</td>
+          </tr>
+          <tr>
+            <td>氪金压力</td>
+            <td class="comp-better">低（次数包）✨</td>
+            <td class="comp-worse">高</td>
+            <td class="comp-worse">高</td>
+            <td class="comp-ok">中</td>
+          </tr>
+          <tr>
+            <td>AR扫描特色</td>
+            <td class="comp-better">有潜力 ✨</td>
+            <td>无</td>
+            <td>无</td>
+            <td>无</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h3 style="color:#fff;margin:20px 0 12px;font-size:0.95em;">💡 核心差异化优势</h3>
+      <div class="feature-grid">
+        <div class="feature-item">
+          <span class="check" style="color:var(--accent)">✦</span>
+          <div class="feature-text">
+            <div class="feature-title">AR扫描真实物品生成卡牌</div>
+            <div class="feature-desc">核心卖点，ML Kit集成后即可激活（需优先开发）</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="check" style="color:var(--accent)">✦</span>
+          <div class="feature-text">
+            <div class="feature-title">章节式PVE剧情</div>
+            <div class="feature-desc">唯一有剧情模式的竞品，6章节历史人物故事</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="check" style="color:var(--accent)">✦</span>
+          <div class="feature-text">
+            <div class="feature-title">低氪金压力</div>
+            <div class="feature-desc">次数包+月卡+战令，不逼氪，适合休闲玩家</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <span class="check" style="color:var(--accent)">✦</span>
+          <div class="feature-text">
+            <div class="feature-title">战斗动画（元素化）</div>
+            <div class="feature-desc">元素光线着色已超越SNAP，视觉体验更丰富</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 遇到的问题 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">⚠️</span>
+      <h2>当前阻塞问题</h2>
+    </div>
+    <div class="section-body">
+      <div class="issue-card">
+        <div class="issue-title">
+          <span class="tag tag-p0">P0</span>
+          ML Kit 真实图像识别未集成
+        </div>
+        <div class="issue-body">
+          <strong>影响：</strong>扫描功能是最大差异化卖点，缺失则与普通卡牌游戏无异。<br>
+          <strong>现状：</strong>google_mlkit_image_labeling 已在 pubspec.yaml 中配置，但代码中未调用。<br>
+          <strong>解决路径：</strong>接入 ML Kit → 扫描结果置信度→稀有度映射 → 扫描结果→卡牌类型映射 → 生成真实卡牌数据
+        </div>
+      </div>
+      <div class="issue-card">
+        <div class="issue-title">
+          <span class="tag tag-p0">P0</span>
+          音效文件完全缺失
+        </div>
+        <div class="issue-body">
+          <strong>影响：</strong>无打击感音效，沉浸感归零，严重影响留存和付费意愿。<br>
+          <strong>现状：</strong>BattleSoundManager 框架已就绪（flame_audio 已集成），但 assets/sounds/ 目录为空。<br>
+          <strong>解决路径：</strong>从 freesound.org 下载免费音效（约15个）或使用 GarageBand 录制
+        </div>
+      </div>
+      <div class="issue-card">
+        <div class="issue-title">
+          <span class="tag tag-p0">P0</span>
+          对战节奏过慢（5-8分钟/局）
+        </div>
+        <div class="issue-body">
+          <strong>影响：</strong>SNAP仅需2分钟，卡灵战境5-8分钟不匹配移动碎片时间习惯。<br>
+          <strong>现状：</strong>12张卡组 + 3路战场 + 复杂战斗逻辑 = 单局时间过长。<br>
+          <strong>解决路径：</strong>方案A：压缩卡组至8张；方案B：增加每回合抽牌数（2张/回合）；方案C：添加"快速模式"跳过动画
+        </div>
+      </div>
+      <div class="issue-card">
+        <div class="issue-title">
+          <span class="tag tag-p1">P1</span>
+          无天梯段位系统
+        </div>
+        <div class="issue-body">
+          <strong>影响：</strong>玩家缺乏长期目标，游玩动力衰减快。<br>
+          <strong>现状：</strong>对战系统完整，但无段位/排名/赛季机制。<br>
+          <strong>解决路径：</strong>实现5级段位（青铜→白银→黄金→钻石→大师），每赛季重置并发放奖励
+        </div>
+      </div>
+      <div class="issue-card">
+        <div class="issue-title">
+          <span class="tag tag-p1">P1</span>
+          卡池深度不足（估计不足200张）
+        </div>
+        <div class="issue-body">
+          <strong>影响：</strong>卡组构筑多样性受限，重复感强。<br>
+          <strong>现状：</strong>SPEC规划了各稀有度卡池，但当前数据量未知。<br>
+          <strong>解决路径：</strong>批量生成200+卡牌数据，覆盖N/R/SR/SSR/UR各稀有度
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 5. 优化建议 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">💡</span>
+      <h2>优化建议（按优先级排序）</h2>
+    </div>
+    <div class="section-body">
+      <table>
+        <thead>
+          <tr>
+            <th>优先级</th>
+            <th>优化项</th>
+            <th>预期收益</th>
+            <th>工作量</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="tag tag-p0">P0</span></td>
+            <td>接入 ML Kit 图像识别</td>
+            <td>激活核心卖点，留存↑</td>
+            <td>中</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-p0">P0</span></td>
+            <td>补充15个音效文件</td>
+            <td>沉浸感↑，付费意愿↑</td>
+            <td>低</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-p0">P0</span></td>
+            <td>优化对战节奏至3分钟内</td>
+            <td>DAU↑，符合碎片时间</td>
+            <td>中</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-p1">P1</span></td>
+            <td>实现5级天梯段位系统</td>
+            <td>长期留存↑，付费目标↑</td>
+            <td>中</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-p1">P1</span></td>
+            <td>SSR/UR召唤演出动画</td>
+            <td>稀有感↑，付费动力↑</td>
+            <td>中</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-p1">P1</span></td>
+            <td>扩充卡池至200+张</td>
+            <td>卡组多样性↑</td>
+            <td>低</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-p2">P2</span></td>
+            <td>剧情分支影响卡牌属性</td>
+            <td>重玩价值↑</td>
+            <td>中</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-p2">P2</span></td>
+            <td>护盾破碎粒子特效</td>
+            <td>视觉体验提升</td>
+            <td>低</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-p2">P2</span></td>
+            <td>战斗跳过/加速按钮</td>
+            <td>用户体验提升</td>
+            <td>低</td>
+          </tr>
+          <tr>
+            <td><span class="tag tag-p2">P2</span></td>
+            <td>剧情BGM（6首）</td>
+            <td>沉浸感↑</td>
+            <td>中</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- 6. 资源需求 -->
+  <div class="section">
+    <div class="section-header">
+      <span class="icon">📦</span>
+      <h2>资源需求估算</h2>
+    </div>
+    <div class="section-body">
+      <table>
+        <thead>
+          <tr><th>资源

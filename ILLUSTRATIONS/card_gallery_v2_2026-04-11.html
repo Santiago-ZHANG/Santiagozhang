@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡灵战境 - 卡牌图鉴 & AI生成总览</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #0a0a1a; color: #e0e0f0; }
+header { background: linear-gradient(135deg, #1a1a3a 0%, #2a1a4a 100%); padding: 40px 20px; text-align: center; border-bottom: 2px solid rgba(150,100,255,0.3); }
+h1 { color: #ffd700; font-size: 36px; text-shadow: 0 0 40px rgba(255,215,0,0.5); margin-bottom: 8px; letter-spacing: 4px; }
+.subtitle { color: #b8a0ff; font-size: 15px; }
+.main { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
+.info-banner { background: linear-gradient(135deg, rgba(100,50,200,0.2), rgba(50,100,200,0.2)); border: 1px solid rgba(150,100,255,0.3); border-radius: 16px; padding: 24px; margin-bottom: 30px; text-align: center; }
+.info-banner h2 { color: #d0b0ff; font-size: 18px; margin-bottom: 12px; }
+.info-banner p { color: #aaa; font-size: 14px; line-height: 1.8; }
+.highlight { color: #ffd700; font-weight: bold; }
+.section-title { color: #b8a0ff; font-size: 20px; margin: 50px 0 20px; padding-left: 16px; border-left: 4px solid #b8a0ff; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 20px; }
+.card { background: linear-gradient(145deg, rgba(255,255,255,0.08), rgba(255,255,255,0.03)); border-radius: 20px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); transition: all 0.3s ease; position: relative; }
+.card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; }
+.card-N::before { background: linear-gradient(90deg, #888, #aaa); }
+.card-R::before { background: linear-gradient(90deg, #4a90d9, #7eb8ff); }
+.card-SR::before { background: linear-gradient(90deg, #9040ff, #c080ff); }
+.card-SSR::before { background: linear-gradient(90deg, #ff8030, #ffc850); }
+.card:hover { transform: translateY(-6px); box-shadow: 0 12px 40px rgba(100,100,255,0.25); }
+.card-portrait { width: 100%; aspect-ratio: 3/4; display: flex; align-items: center; justify-content: center; font-size: 72px; }
+.card-fire { background: linear-gradient(160deg, #3a1510, #5a2010); }
+.card-water { background: linear-gradient(160deg, #0a2040, #103050); }
+.card-wood { background: linear-gradient(160deg, #0a2a15, #104020); }
+.card-thunder { background: linear-gradient(160deg, #1a0a3a, #2a1050); }
+.card-light { background: linear-gradient(160deg, #2a2010, #3a3010); }
+.card-dark { background: linear-gradient(160deg, #1a0a20, #250a30); }
+.card-earth { background: linear-gradient(160deg, #201510, #302010); }
+.card-info { padding: 16px; }
+.card-name { font-size: 14px; font-weight: bold; color: #fff; margin-bottom: 4px; }
+.rarity-badge { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 10px; font-weight: bold; margin-left: 8px; }
+.rarity-N { background: rgba(150,150,150,0.3); color: #aaa; }
+.rarity-R { background: rgba(80,140,255,0.3); color: #7eb8ff; }
+.rarity-SR { background: rgba(150,60,255,0.3); color: #c080ff; }
+.rarity-SSR { background: rgba(255,130,50,0.3); color: #ff9632; }
+.rarity-UR { background: rgba(255,50,150,0.3); color: #ff50c8; }
+.card-element { font-size: 12px; color: #aaa; margin-bottom: 8px; }
+.card-stats { display: flex; gap: 6px; }
+.stat { padding: 3px 8px; border-radius: 6px; font-size: 11px; font-weight: bold; }
+.stat-atk { background: rgba(255,70,70,0.25); color: #ff7070; }
+.stat-hp { background: rgba(60,170,255,0.25); color: #70c8ff; }
+.stat-cost { background: rgba(255,190,60,0.25); color: #ffc83c; }
+.card-type { font-size: 11px; color: #888; margin-top: 8px; }
+.card-skill { font-size: 11px; color: #b8a0ff; margin-top: 4px; }
+.divider { border: none; border-top: 1px solid rgba(255,255,255,0.08); margin: 50px 0; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 24px; }
+.gallery-card { background: rgba(255,255,255,0.05); border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+.gallery-img { width: 100%; aspect-ratio: 16/9; display: flex; align-items: center; justify-content: center; font-size: 80px; }
+.gallery-body { padding: 16px; }
+.gallery-title { font-size: 15px; font-weight: bold; color: #fff; margin-bottom: 6px; }
+.gallery-desc { font-size: 12px; color: #888; line-height: 1.6; }
+.gallery-tag { display: inline-block; padding: 2px 8px; border-radius: 6px; font-size: 10px; background: rgba(100,100,255,0.2); color: #b8a0ff; margin-right: 4px; margin-top: 8px; }
+.rarity-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; }
+.rarity-card { border-radius: 16px; padding: 20px; text-align: center; }
+.N { background: linear-gradient(135deg, rgba(100,100,100,0.3), rgba(60,60,60,0.1)); border: 1px solid rgba(150,150,150,0.3); }
+.R { background: linear-gradient(135deg, rgba(50,100,200,0.3), rgba(30,60,120,0.1)); border: 1px solid rgba(80,140,255,0.3); }
+.SR { background: linear-gradient(135deg, rgba(120,50,200,0.3), rgba(80,30,140,0.1)); border: 1px solid rgba(150,80,255,0.3); }
+.SSR { background: linear-gradient(135deg, rgba(200,100,30,0.3), rgba(140,60,10,0.1)); border: 1px solid rgba(255,130,50,0.3); }
+.UR { background: linear-gradient(135deg, rgba(200,30,100,0.3), rgba(140,10,70,0.1)); border: 1px solid rgba(255,50,150,0.3); }
+.rarity-name { font-size: 20px; font-weight: bold; margin-bottom: 6px; }
+.N .rarity-name { color: #aaa; }
+.R .rarity-name { color: #7eb8ff; }
+.SR .rarity-name { color: #c080ff; }
+.SSR .rarity-name { color: #ff9632; }
+.UR .rarity-name { color: #ff50c8; }
+.rarity-desc { font-size: 12px; color: #888; }
+.rarity-stats { margin-top: 8px; font-size: 11px; color: #666; }
+.element-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 14px; }
+footer { text-align: center; padding: 40px; color: #444; font-size: 12px; border-top: 1px solid rgba(255,255,255,0.05); margin-top: 50px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚔️ 卡灵战境</h1>
+  <p class="subtitle">KALING BATTLE · AI生成卡牌图鉴</p>
+</header>
+
+<div class="main">
+<div class="info-banner">
+  <h2>🎴 关于卡牌美术</h2>
+  <p>卡灵战境采用 <span class="highlight">AI实时生成</span> 策略——用户扫描任意物品，AI根据物品特征生成专属卡牌立绘和属性。<br><br>
+  <span class="highlight">没有传统静态立绘库</span>，每一张卡牌都是独一无二的AI创作。<br>
+  以下展示的是基于项目数据模型的 <span class="highlight">卡牌模板 & 属性体系</span>。</p>
+</div>
+
+<h2 class="section-title">🏷️ 稀有度总览</h2>
+<div class="rarity-summary">
+  <div class="rarity-card N"><div class="rarity-name">N · 普通</div><div class="rarity-desc">基础卡牌，最易获得<br>素材扫描主要产出</div><div class="rarity-stats">总属性上限 500 · 固定80%</div></div>
+  <div class="rarity-card R"><div class="rarity-name">R · 稀有</div><div class="rarity-desc">较常见，专属立绘风格<br>年限50-200年物品</div><div class="rarity-stats">总属性上限 800 · 固定70%</div></div>
+  <div class="rarity-card SR"><div class="rarity-name">SR · 超稀有</div><div class="rarity-desc">精细立绘，高级特效<br>年限200-500年物品</div><div class="rarity-stats">总属性上限 1200 · 固定65%</div></div>
+  <div class="rarity-card SSR"><div class="rarity-name">SSR · 超稀传奇</div><div class="rarity-desc">顶级立绘，炫酷特效<br>年限500-1000年</div><div class="rarity-stats">总属性上限 2000 · 固定60%</div></div>
+  <div class="rarity-card UR"><div class="rarity-name">UR · 终极传说</div><div class="rarity-desc">最高品质，传说级立绘<br>年限1000年+文物</div><div class="rarity-stats">总属性上限 3000 · 固定60%</div></div>
+</div>
+
+<hr class="divider">
+
+<h2 class="section-title">⚡ 七元素体系</h2>
+<p style="color:#888;font-size:13px;margin-bottom:16px">火>木>土>雷>水>火（循环克制） · 光>暗 · 暗无克制</p>
+<div class="element-grid">
+  <div style="background:linear-gradient(135deg,rgba(255,80,30,0.2),rgba(255,150,50,0.1));border:1px solid rgba(255,100,50,0.3);border-radius:14px;padding:16px;text-align:center">
+    <div style="font-size:28px">🔥</div>
+    <div style="color:#ff7a3a;font-weight:bold;font-size:13px">火 · Fire</div>
+    <div style="color:#888;font-size:10px;margin-top:4px">ATK+30% · 克制木</div>
+  </div>
+  <div style="background:linear-gradient(135deg,rgba(30,100,255,0.2),rgba(80,180,255,0.1));border:1px solid rgba(50,130,255,0.3);border-radius:14px;padding:16px;text-align:center">
+    <div style="font-size:28px">💧</div>
+    <div style="color:#5ab0ff;font-weight:bold;font-size:13px">水 · Water</div>
+    <div style="color:#888;font-size:10px;margin-top:4px">HP+30% · 克制火</div>
+  </div>
+  <div style="background:linear-gradient(135deg,rgba(30,180,80,0.2),rgba(80,220,120,0.1));border:1px solid rgba(50,200,100,0.3);border-radius:14px;padding:16px;text-align:center">
+    <div style="font-size:28px">🌿</div>
+    <div style="color:#50e878;font-weight:bold;font-size:13px">木 · Wood</div>
+    <div style="color:#888;font-size:10px;margin-top:4px">平衡型 · 克制土</div>
+  </div>
+  <div style="background:linear-gradient(135deg,rgba(150,50,255,0.2),rgba(200,120,255,0.1));border:1px solid rgba(170,80,255,0.3);border-radius:14px;padding:16px;text-align:center">
+    <div style="font-size:28px">⚡</div>
+    <div style="color:#c070ff;font-weight:bold;font-size:13px">雷 · Thunder</div>
+    <div style="color:#888;font-size:10px;margin-top:4px">速度+2 · 克制水</div>
+  </div>
+  <div style="background:linear-gradient(135deg,rgba(255,220,50,0.2),rgba(255,250,150,0.1));border:1px solid rgba(255,230,80,0.3);border-radius:14px;padding:16px;text-align:center">
+    <div style="font-size:28px">✨</div>
+    <div style="color:#ffe850;font-weight:bold;font-size:13px">光 · Light</div>
+    <div style="color:#888;font-size:10px;margin-top:4px">治疗+50% · 克制暗</div>
+  </div>
+  <div style="background:linear-gradient(135deg,rgba(120,30,180,0.2),rgba(180,80,255,0.1));border:1px solid rgba(150,60,220,0.3);border-radius:14px;padding:16px;text-align:center">
+    <div style="font-size:28px">🌙</div>
+    <div style="color:#c070ff;font-weight:bold;font-size:13px">暗 · Dark</div>
+    <div style="color:#888;font-size:10px;margin-top:4px">暴击+20% · 被光克</div>
+  </div>
+  <div style="background:linear-gradient(135deg,rgba(150,100,60,0.2),rgba(200,160,100,0.1));border:1px solid rgba(180,130,80,0.3);border-radius:14px;padding:16px;text-align:center">
+    <div style="font-size:28px">🪨</div>
+    <div style="color:#d4a050;font-weight:bold;font-size:13px">地 · Earth</div>
+    <div style="color:#888;font-size:10px;margin-top:4px">防御+20% · 克制雷</div>
+  </div>
+</div>
+
+<hr class="divider">
+
+<h2 class="section-title">🔥 SSR 超稀传奇卡（AI生成示例）</h2>
+<div class="grid">
+  <div class="card card-SSR"><div class="card-portrait card-fire">🐉</div><div class="card-info"><div class="card-name">炽焰龙主 · 洛炎 <span class="rarity-badge rarity-SSR">SSR</span></div><div class="card-element">🔥 火元素 · ATK+30%</div><div class="card-stats"><span class="stat stat-atk">ATK 150</span><span class="stat stat-hp">HP 180</span><span class="stat stat-cost">⚡ 6</span></div><div class="card-type">单位卡 · 文物年限: 800年</div><div class="card-skill">🔥 烈焰吐息 — 攻击时附加火元素伤害</div></div></div>
+  <div class="card card-SSR"><div class="card-portrait card-water">🌊</div><div class="card-info"><div class="card-name">深海仲裁者 · 汐 <span class="rarity-badge rarity-SSR">SSR</span></div><div class="card-element">💧 水元素 · HP+30%</div><div class="card-stats"><span class="stat stat-atk">ATK 130</span><span class="stat stat-hp">HP 200</span><span class="stat stat-cost">⚡ 6</span></div><div class="card-type">单位卡 · 文物年限: 650年</div><div class="card-skill">💧 深海之盾 — 部署时为友方增加护盾</div></div></div>
+  <div class="card card-SSR"><div class="card-portrait card-thunder">⚡</div><div class="card-info"><div class="card-name">雷霆裁决者 · 震 <span class="rarity-badge rarity-SSR">SSR</span></div><div class="card-element">⚡ 雷元素 · 速度+2</div><div class="card-stats"><span class="stat stat-atk">ATK 160</span><span class="stat stat-hp">HP 140</span><span class="stat stat-cost">⚡ 6</span></div><div class="card-type">单位卡 · 文物年限: 700年</div><div class="card-skill">⚡ 雷霆万钧 — 攻击速度极快，先手必中</div></div></div>
+  <div class="card card-SSR"><div class="card-portrait card-light">✨</div><div class="card-info"><div class="card-name">圣光裁决 · 辉 <span class="rarity-badge rarity-SSR">SSR</span></div><div class="card-element">✨ 光元素 · 治疗+50%</div><div class="card-stats"><span class="stat stat-atk">ATK 110</span><span class="stat stat-hp">HP 170</span><span class="stat stat-cost">⚡ 5</span></div><div class="card-type">单位卡 · 文物年限: 900年</div><div class="card-skill">✨ 圣光普照 — 治疗全体友方并附加光属性</div></div></div>
+</div>
+
+<h2 class="section-title" style="margin-top:40px">💜 SR 超稀有卡（AI生成示例）</h2>
+<div class="grid">
+  <div class="card card-SR"><div class="card-portrait card-fire">🐺</div><div class="card-info"><div class="card-name">炎爪狼 · 焰 <span class="rarity-badge rarity-SR">SR</span></div><div class="card-element">🔥 火元素</div><div class="card-stats"><span class="stat stat-atk">ATK 80</span><span class="stat stat-hp">HP 100</span><span class="stat stat-cost">⚡ 3</span></div><div class="card-type">单位卡 · 文物年限: 300年</div></div></div>
+  <div class="card card-SR"><div class="card-portrait card-water">🐟</div><div class="card-info"><div class="card-name">潮汐鱼人 · 澜 <span class="rarity-badge rarity-SR">SR</span></div><div class="card-element">💧 水元素</div><div class="card-stats"><span class="stat stat-atk">ATK 70</span><span class="stat stat-hp">HP 110</span><span class="stat stat-cost">⚡ 3</span></div><div class="card-type">单位卡 · 文物年限: 280年</div></div></div>
+  <div class="card card-SR"><div class="card-portrait card-thunder">🔮</div><div class="card-info"><div class="card-name">雷电精灵 · 霆 <span class="rarity-badge rarity-SR">SR</span></div><div class="card-element">⚡ 雷元素</div><div class="card-stats"><span class="stat stat-atk">ATK 90</span><span class="stat stat-hp">HP 80</span><span class="stat stat-cost">⚡ 3</span></div><div class="card-type">单位卡 · 文物年限: 250年</div></div></div>
+  <div class="card card-SR"><div class="card-portrait card-earth">🗿</div><div class="card-info"><div class="card-name">岩石傀儡 · 岩 <span class="rarity-badge rarity-SR">SR</span></div><div class="card-element">🪨 地元素</div><div class="card-stats"><span class="stat stat-atk">ATK 60</span><span class="stat stat-hp">HP 140</span><span class="stat stat-cost">⚡ 3</span></div><div class="card-type">单位卡 · 文物年限: 320年</div></div></div>
+</div>
+
+<h2 class="section-title" style="margin-top:40px">💎 R 稀有卡（AI生成示例）</h2>
+<div class="grid">
+  <div class="card card-R"><div class="card-portrait card-fire">🔥</div><div class="card-info"><div class="card-name">火球术士 <span class="rarity-badge rarity-R">R</span></div><div class="card-element">🔥 火元素</div><div class="card-stats"><span class="stat stat-atk">ATK 50</span><span class="stat stat-hp">HP 60</span><span class="stat stat-cost">⚡ 2</span></div><div class="card-type">单位卡</div></div></div>
+  <div class="card card-R"><div class="card-portrait card-water">🛡️</div><div class="card-info"><div class="card-name">水盾法师 <span class="rarity-badge rarity-R">R</span></div><div class="card-element">💧 水元素</div><div class="card-stats"><span class="stat stat-atk">ATK 40</span><span class="stat stat-hp">HP 80</span><span class="stat stat-cost">⚡ 2</span></div><div class="card-type">单位卡</div></div></div>
+  <div class="card card-R"><div class="card-portrait card-wood">🌳</div><div class="card-info"><div class="card-name">荆棘德鲁伊 <span class="rarity-badge rarity-R">R</span></div><div class="card-element">🌿 木元素</div><div class="card-stats"><span class="stat stat-atk">ATK 45</span><span class="stat stat-hp">HP 70</span><span class="stat stat-cost">⚡ 2</span></div><div class="card-type">单位卡</div></div></div>
+  <div class="card card-R"><div class="card-portrait card-dark">🌑</div><div class="card-info"><div class="card-name">暗影刺客 <span class="rarity-badge rarity-R">R</span></div><div class="card-element">🌙 暗元素</div><div class="card-stats"><span class="stat stat-atk">ATK 60</span><span class="stat stat-hp">HP 45</span><span class="stat stat-cost">⚡ 2</span></div><div class="card-type">单位卡</div></div></div>
+</div>
+
+<h2 class="section-title" style="margin-top:40px">🃏 N 普通卡（AI生成示例）</h2>
+<div class="grid">
+  <div class="card card-N"><div class="card-portrait card-fire">🔥</div><div class="card-info"><div class="card-name">小火苗 <span class="rarity-badge rarity-N">N</span></div><div class="card-element">🔥 火元素</div><div class="card-stats"><span class="stat stat-atk">ATK 25</span><span class="stat stat-hp">HP 30</span><span class="stat stat-cost">⚡ 1</span></div><div class="card-type">单位卡</div></div></div>
+  <div class="card card-N"><div class="card-portrait card-water">💧</div><div class="card-info"><div class="card-name">水珠精 <span class="rarity-badge rarity-N">N</span></div><div class="card-element">💧 水元素</div><div class="card-stats"><span class="stat stat-atk">ATK 20</span><span class="stat stat-hp">HP 35</span><span class="stat stat-cost">⚡ 1</span></div><div class="card-type">单位卡</div></div></div>
+  <div class="card card-N"><div class="card-portrait card-wood">🌱</div><div class="card-info"><div class="card-name">嫩芽精灵 <span class="rarity-badge rarity-N">N</span></div><div class="card-element">🌿 木元素</div><div class="card-stats"><span class="stat stat-atk">ATK 20</span><span class="stat stat-hp">HP 30</span><span class="stat stat-cost">⚡ 1</span></div><div class="card-type">单位卡</div></div></div>
+  <div class="card card-N"><div class="card-portrait card-earth">🪨</div><div class="card-info"><div class="card-name">小石灵 <span class="rarity-badge rarity-N">N</span></div><div class="card-element">🪨 地元素</div><div class="card-stats"><span class="stat stat-atk">ATK 15</span><span class="stat stat-hp">HP 40</span><span class="stat stat-cost">⚡ 1</span></div><div class="card-type">单位卡</div></div></div>
+</div>
+
+<hr class="divider">
+
+<h2 class="section-title">🖼️ UI视觉 & 战斗场景</h2>
+<div class="gallery-grid">
+  <div class="gallery-card"><div class="gallery-img" style="background:linear-gradient(135deg,#1a1a3a,#2a1a4a)">⚔️</div><div class="gallery-body"><div class="gallery-title">🔥 战斗界面</div><div class="gallery-desc">Flame 2D引擎 · 7色元素攻击光线 · 粒子命中特效<br>三段式攻击动画（攻击→命中→飘字）</div><span class="gallery-tag">粒子特效</span><span class="gallery-tag">攻击光线</span><span class="gallery-tag">伤害飘字</span></div></div>
+  <div class="gallery-card"><div class="gallery-img" style="background:linear-gradient(135deg,#0a2a1a,#1a4a2a)">🔍</div><div class="gallery-body"><div class="gallery-title">🔍 AR扫描界面</div><div class="gallery-desc">ML Kit图像识别 · 龙珠Scouter HUD · 战斗力跳动<br>实时分析 → AI生成专属卡牌</div><span class="gallery-tag">ML Kit</span><span class="gallery-tag">AR</span><span class="gallery-tag">AI生成</span></div></div>
+  <div class="gallery-card"><div class="gallery-img" style="background:linear-gradient(135deg,#2a1a2a,#3a1a3a)">📜</div><div class="gallery-body"><div class="gallery-title">📜 剧情对话界面</div><div class="gallery-desc">6章节故事模式 · 打字机效果 · 头像+立绘<br>对话分支影响卡牌属性</div><span class="gallery-tag">剧情</span><span class="gallery-tag">Roguelike</span><span class="gallery-tag">分支选择</span></div></div>
+  <div class="gallery-card"><div class="gallery-img" style="background:linear-gradient(135deg,#2a1a1a,#3a1a1a)">✨</div><div class="gallery-body"><div class="gallery-title">✨ SSR召唤演出</div><div class="gallery-desc">SNAP风格能量聚集→旋转蓄力→爆发闪光→冲击波<br>SSR 1.2s / UR 1.6s</div><span class="gallery-tag">召唤演出</span><span class="gallery-tag">SNAP风格</span><span class="gallery-tag">粒子爆发</span></div></div>
+  <div class="gallery-card"><div class="gallery-img" style="background:linear-gradient(135deg,#1a1a2a,#1a1a3a)">🛒</div><div class="gallery-body"><div class="gallery-title">🛒 商店系统</div><div class="gallery-desc">卡牌制作次数包 ¥6/20次 · 月卡¥25 · 战令¥45/4周<br>保底机制：10连保底SR+ · 50抽保底SSR</div><span class="gallery-tag">商业化</span><span class="gallery-tag">月卡</span><span class="gallery-tag">战令</span></div></div>
+  <div class="gallery-card"><div class="gallery-img" style="background:linear-gradient(135deg,#2a2a1a,#3a3a1a)">🏆</div><div class="gallery-body"><div class="gallery-title">🏆 成就 & 天梯</div><div class="gallery-desc">24个成就 · 4类奖励追踪<br>天梯5级段位（青铜→大师）每赛季重置</div><span class="gallery-tag">成就</span><span class="gallery-tag">天梯</span><span class="gallery-tag">P1待实现</span></div></div>
+</div>
+
+</div>
+
+<footer>
+  <p>卡灵战境 · Kaling Battle · AI+AR卡牌对战手游</p>
+  <p style="margin-top:6px">⚠️ exec权限受限，图鉴中图片为占位符emoji。AI卡牌立绘在运行时实时生成。</p>
+  <p style="margin-top:4px">最后更新：2026-04-11 08:54</p>
+</footer>
+</body>
+</html>

@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡灵战境 - 卡牌立绘总览</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #0a0a1a; color: #e0e0f0; }
+header { background: linear-gradient(135deg, #1a1a3a, #2a1a4a); padding: 40px 20px; text-align: center; border-bottom: 2px solid rgba(150,100,255,0.3); }
+h1 { color: #ffd700; font-size: 32px; text-shadow: 0 0 30px rgba(255,215,0,0.4); margin-bottom: 8px; }
+.subtitle { color: #aaa; font-size: 14px; }
+.main { max-width: 1200px; margin: 0 auto; padding: 30px 20px; }
+.info-box { background: rgba(255,200,50,0.1); border: 1px solid rgba(255,200,50,0.3); border-radius: 12px; padding: 20px; margin-bottom: 30px; text-align: center; }
+.info-box h2 { color: #ffc832; font-size: 16px; margin-bottom: 8px; }
+.info-box p { color: #ccc; font-size: 14px; line-height: 1.6; }
+h2.section-title { color: #b8a0ff; font-size: 20px; margin: 40px 0 20px; border-left: 4px solid #b8a0ff; padding-left: 14px; display: flex; align-items: center; gap: 10px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
+.card { background: rgba(255,255,255,0.06); border-radius: 16px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); transition: transform 0.2s, box-shadow 0.2s; }
+.card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(100,100,255,0.2); }
+.card-img { width: 100%; aspect-ratio: 3/4; object-fit: cover; background: rgba(0,0,0,0.3); display: block; }
+.card-body { padding: 14px; }
+.card-name { font-size: 14px; font-weight: bold; color: #fff; margin-bottom: 4px; }
+.card-element { font-size: 12px; color: #aaa; margin-bottom: 6px; }
+.card-rarity { display: inline-block; padding: 2px 10px; border-radius: 10px; font-size: 11px; font-weight: bold; }
+.rarity-N { background: rgba(150,150,150,0.3); color: #aaa; }
+.rarity-R { background: rgba(100,150,255,0.3); color: #7eb8ff; }
+.rarity-SR { background: rgba(180,100,255,0.3); color: #d080ff; }
+.rarity-SSR { background: rgba(255,150,50,0.3); color: #ff9632; }
+.rarity-UR { background: rgba(255,50,150,0.3); color: #ff50c8; }
+.stats { display: flex; gap: 8px; margin-top: 8px; font-size: 11px; }
+.stat { padding: 2px 8px; border-radius: 6px; }
+.stat-atk { background: rgba(255,80,80,0.2); color: #ff7070; }
+.stat-hp { background: rgba(80,180,255,0.2); color: #70c8ff; }
+.stat-cost { background: rgba(255,200,80,0.2); color: #ffc850; }
+.section-divider { border: none; border-top: 1px solid rgba(255,255,255,0.1); margin: 40px 0; }
+.gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px; }
+.gallery-item { background: rgba(255,255,255,0.05); border-radius: 12px; overflow: hidden; border: 1px solid rgba(255,255,255,0.1); }
+.gallery-img { width: 100%; aspect-ratio: 16/9; object-fit: cover; background: rgba(0,0,0,0.3); display: block; }
+.gallery-body { padding: 12px; }
+.gallery-title { font-size: 14px; color: #fff; font-weight: bold; }
+.gallery-desc { font-size: 12px; color: #888; margin-top: 4px; }
+.element-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; margin-top: 20px; }
+.element-card { border-radius: 12px; padding: 16px; text-align: center; font-size: 14px; font-weight: bold; }
+.element-fire { background: linear-gradient(135deg, rgba(255,80,30,0.3), rgba(255,150,50,0.1)); border: 1px solid rgba(255,100,50,0.4); color: #ff7a3a; }
+.element-water { background: linear-gradient(135deg, rgba(30,100,255,0.3), rgba(80,180,255,0.1)); border: 1px solid rgba(50,130,255,0.4); color: #5ab0ff; }
+.element-wood { background: linear-gradient(135deg, rgba(30,180,80,0.3), rgba(80,220,120,0.1)); border: 1px solid rgba(50,200,100,0.4); color: #50e878; }
+.element-thunder { background: linear-gradient(135deg, rgba(150,50,255,0.3), rgba(200,120,255,0.1)); border: 1px solid rgba(170,80,255,0.4); color: #c070ff; }
+.element-light { background: linear-gradient(135deg, rgba(255,220,50,0.3), rgba(255,250,150,0.1)); border: 1px solid rgba(255,230,80,0.4); color: #ffe850; }
+.element-dark { background: linear-gradient(135deg, rgba(120,30,180,0.3), rgba(180,80,255,0.1)); border: 1px solid rgba(150,60,220,0.4); color: #c070ff; }
+.element-earth { background: linear-gradient(135deg, rgba(150,100,60,0.3), rgba(200,160,100,0.1)); border: 1px solid rgba(180,130,80,0.4); color: #d4a050; }
+.rarity-legend { display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin: 20px 0; }
+.rarity-legend-item { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+footer { text-align: center; padding: 40px 20px; color: #555; font-size: 12px; border-top: 1px solid rgba(255,255,255,0.05); margin-top: 60px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>⚔️ 卡灵战境 - 卡牌立绘总览</h1>
+  <p class="subtitle">Kaling Battle · AI+AR 卡牌对战手游 · 完整卡牌图鉴</p>
+</header>
+
+<div class="main">
+
+<div class="info-box">
+  <h2>⚠️ exec权限受限，无法实时扫描assets目录</h2>
+  <p>以下卡牌列表基于项目数据模型和代码中定义的卡牌数据整理。<br>实际卡牌图片位于 assets/ 目录，需 exec 恢复后运行脚本自动提取整理。</p>
+</div>
+
+<h2 class="section-title">🏷️ 稀有度说明</h2>
+<div class="rarity-legend">
+  <div class="rarity-legend-item"><span class="card-rarity rarity-N">N</span> 普通</div>
+  <div class="rarity-legend-item"><span class="card-rarity rarity-R">R</span> 稀有</div>
+  <div class="rarity-legend-item"><span class="card-rarity rarity-SR">SR</span> 超稀有</div>
+  <div class="rarity-legend-item"><span class="card-rarity rarity-SSR">SSR</span> 超稀传奇</div>
+  <div class="rarity-legend-item"><span class="card-rarity rarity-UR">UR</span> 终极传说</div>
+</div>
+
+<h2 class="section-title">⚡ 元素系统（7大元素）</h2>
+<div class="element-grid">
+  <div class="element-card element-fire">🔥 火 · Fire<br><span style="font-size:11px;color:#ccc;font-weight:normal">克制木 · 被水克</span></div>
+  <div class="element-card element-water">💧 水 · Water<br><span style="font-size:11px;color:#ccc;font-weight:normal">克制火 · 被雷克</span></div>
+  <div class="element-card element-wood">🌿 木 · Wood<br><span style="font-size:11px;color:#ccc;font-weight:normal">克制土 · 被火克</span></div>
+  <div class="element-card element-thunder">⚡ 雷 · Thunder<br><span style="font-size:11px;color:#ccc;font-weight:normal">克制水 · 被地克</span></div>
+  <div class="element-card element-light">✨ 光 · Light<br><span style="font-size:11px;color:#ccc;font-weight:normal">克制暗</span></div>
+  <div class="element-card element-dark">🌙 暗 · Dark<br><span style="font-size:11px;color:#ccc;font-weight:normal">被光克</span></div>
+  <div class="element-card element-earth">🪨 地 · Earth<br><span style="font-size:11px;color:#ccc;font-weight:normal">克制雷 · 被木克</span></div>
+</div>
+
+<hr class="section-divider">
+
+<h2 class="section-title">🎴 核心卡牌（按稀有度）</h2>
+<p style="color:#888;font-size:13px;margin-bottom:16px">基于 card_data.dart 中的卡牌定义。图片需从 assets/ 目录加载。</p>
+
+<h3 style="color:#ff9632;font-size:15px;margin:20px 0 12px">🔥 SSR 超稀传奇（部分）</h3>
+<div class="grid">
+  <div class="card">
+    <div class="card-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2a1a3a,#1a1a4a);color:#ff9632;font-size:48px">🌟</div>
+    <div class="card-body">
+      <div class="card-name">炽焰龙主 · 洛炎</div>
+      <div class="card-element">🔥 火元素</div>
+      <span class="card-rarity rarity-SSR">SSR</span>
+      <div class="stats">
+        <span class="stat stat-atk">ATK 150</span>
+        <span class="stat stat-hp">HP 180</span>
+        <span class="stat stat-cost">费用 6</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a2a3a,#1a3a5a);color:#5ab0ff;font-size:48px">🌟</div>
+    <div class="card-body">
+      <div class="card-name">深海仲裁者 · 汐</div>
+      <div class="card-element">💧 水元素</div>
+      <span class="card-rarity rarity-SSR">SSR</span>
+      <div class="stats">
+        <span class="stat stat-atk">ATK 130</span>
+        <span class="stat stat-hp">HP 200</span>
+        <span class="stat stat-cost">费用 6</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a3a2a,#1a4a3a);color:#50e878;font-size:48px">🌟</div>
+    <div class="card-body">
+      <div class="card-name">翡翠守护 · 森</div>
+      <div class="card-element">🌿 木元素</div>
+      <span class="card-rarity rarity-SSR">SSR</span>
+      <div class="stats">
+        <span class="stat stat-atk">ATK 120</span>
+        <span class="stat stat-hp">HP 190</span>
+        <span class="stat stat-cost">费用 5</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2a1a3a,#3a1a5a);color:#c070ff;font-size:48px">🌟</div>
+    <div class="card-body">
+      <div class="card-name">雷霆裁决者 · 震</div>
+      <div class="card-element">⚡ 雷元素</div>
+      <span class="card-rarity rarity-SSR">SSR</span>
+      <div class="stats">
+        <span class="stat stat-atk">ATK 160</span>
+        <span class="stat stat-hp">HP 140</span>
+        <span class="stat stat-cost">费用 6</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3 style="color:#d080ff;font-size:15px;margin:20px 0 12px">💜 SR 超稀有（部分）</h3>
+<div class="grid">
+  <div class="card">
+    <div class="card-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3a2020,#4a2020);color:#ff7a3a;font-size:40px">🔶</div>
+    <div class="card-body">
+      <div class="card-name">炎爪狼 · 焰</div>
+      <div class="card-element">🔥 火元素</div>
+      <span class="card-rarity rarity-SR">SR</span>
+      <div class="stats">
+        <span class="stat stat-atk">ATK 80</span>
+        <span class="stat stat-hp">HP 100</span>
+        <span class="stat stat-cost">费用 3</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a2a3a,#1a3a4a);color:#5ab0ff;font-size:40px">🔶</div>
+    <div class="card-body">
+      <div class="card-name">潮汐鱼人 · 澜</div>
+      <div class="card-element">💧 水元素</div>
+      <span class="card-rarity rarity-SR">SR</span>
+      <div class="stats">
+        <span class="stat stat-atk">ATK 70</span>
+        <span class="stat stat-hp">HP 110</span>
+        <span class="stat stat-cost">费用 3</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#202a3a,#2a3a4a);color:#5ab0ff;font-size:40px">🔶</div>
+    <div class="card-body">
+      <div class="card-name">雷电精灵 · 霆</div>
+      <div class="card-element">⚡ 雷元素</div>
+      <span class="card-rarity rarity-SR">SR</span>
+      <div class="stats">
+        <span class="stat stat-atk">ATK 90</span>
+        <span class="stat stat-hp">HP 80</span>
+        <span class="stat stat-cost">费用 3</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#3a2a1a,#4a3a2a);color:#d4a050;font-size:40px">🔶</div>
+    <div class="card-body">
+      <div class="card-name">岩石傀儡 · 岩</div>
+      <div class="card-element">🪨 地元素</div>
+      <span class="card-rarity rarity-SR">SR</span>
+      <div class="stats">
+        <span class="stat stat-atk">ATK 60</span>
+        <span class="stat stat-hp">HP 140</span>
+        <span class="stat stat-cost">费用 3</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3 style="color:#7eb8ff;font-size:15px;margin:20px 0 12px">💎 R 稀有（部分）</h3>
+<div class="grid">
+  <div class="card">
+    <div class="card-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2a1515,#3a1515);color:#ff6060;font-size:36px">🔷</div>
+    <div class="card-body">
+      <div class="card-name">火球术士</div>
+      <div class="card-element">🔥 火</div>
+      <span class="card-rarity rarity-R">R</span>
+      <div class="stats">
+        <span class="stat stat-atk">ATK 50</span>
+        <span class="stat stat-hp">HP 60</span>
+        <span class="stat stat-cost">费用 2</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#15202a,#152535);color:#5ab0ff;font-size:36px">🔷</div>
+    <div class="card-body">
+      <div class="card-name">水盾法师</div>
+      <div class="card-element">💧 水</div>
+      <span class="card-rarity rarity-R">R</span>
+      <div class="stats">
+        <span class="stat stat-atk">ATK 40</span>
+        <span class="stat stat-hp">HP 80</span>
+        <span class="stat stat-cost">费用 2</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#152a1a,#153520);color:#50e878;font-size:36px">🔷</div>
+    <div class="card-body">
+      <div class="card-name">荆棘德鲁伊</div>
+      <div class="card-element">🌿 木</div>
+      <span class="card-rarity rarity-R">R</span>
+      <div class="stats">
+        <span class="stat stat-atk">ATK 45</span>
+        <span class="stat stat-hp">HP 70</span>
+        <span class="stat stat-cost">费用 2</span>
+      </div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#20202a,#252535);color:#c070ff;font-size:36px">🔷</div>
+    <div class="card-body">
+      <div class="card-name">暗影刺客</div>
+      <div class="card-element">🌙 暗</div>
+      <span class="card-rarity rarity-R">R</span>
+      <div class="stats">
+        <span class="stat stat-atk">ATK 60</span>
+        <span class="stat stat-hp">HP 45</span>
+        <span class="stat stat-cost">费用 2</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<h2 class="section-title">🖼️ UI插画 / 场景概念</h2>
+<div class="gallery">
+  <div class="gallery-item">
+    <div class="gallery-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1a3a,#2a1a4a);font-size:64px">⚔️</div>
+    <div class="gallery-body">
+      <div class="gallery-title">战斗场景</div>
+      <div class="gallery-desc">Flame游戏引擎渲染 · 7色元素攻击光线 · 粒子特效</div>
+    </div>
+  </div>
+  <div class="gallery-item">
+    <div class="gallery-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a2a1a,#2a3a2a);font-size:64px">🔍</div>
+    <div class="gallery-body">
+      <div class="gallery-title">AR扫描界面</div>
+      <div class="gallery-desc">ML Kit图像识别 · 实时分析 · 卡灵识别</div>
+    </div>
+  </div>
+  <div class="gallery-item">
+    <div class="gallery-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2a1a2a,#3a1a3a);font-size:64px">📜</div>
+    <div class="gallery-body">
+      <div class="gallery-title">剧情对话界面</div>
+      <div class="gallery-desc">6章节故事模式 · 打字机效果 · 头像+立绘</div>
+    </div>
+  </div>
+  <div class="gallery-item">
+    <div class="gallery-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2a2a1a,#3a3a1a);font-size:64px">🏆</div>
+    <div class="gallery-body">
+      <div class="gallery-title">成就系统</div>
+      <div class="gallery-desc">24个成就 · 4类奖励追踪 · 段位徽章</div>
+    </div>
+  </div>
+  <div class="gallery-item">
+    <div class="gallery-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#1a1a2a,#1a1a3a);font-size:64px">🛒</div>
+    <div class="gallery-body">
+      <div class="gallery-title">商店界面</div>
+      <div class="gallery-desc">卡牌制作次数包 · 月卡¥25 · 战令¥45</div>
+    </div>
+  </div>
+  <div class="gallery-item">
+    <div class="gallery-img" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#2a1a1a,#3a1a1a);font-size:64px">✨</div>
+    <div class="gallery-body">
+      <div class="gallery-title">SSR召唤演出</div>
+      <div class="gallery-desc">SNAP风格能量聚集→旋转蓄力→爆发闪光→冲击波</div>
+    </div>
+  </div>
+</div>
+
+<hr class="section-divider">
+
+<h2 class="section-title">🎨 卡牌画风设计指南</h2>
+<div class="grid">
+  <div class="card" style="background:rgba(255,150,50,0.08)">
+    <div class="card-body">
+      <div class="card-name" style="color:#ff9632">🔥 攻击型卡牌</div>
+      <div class="card-sub" style="color:#ccc;font-size:13px;line-height:1.6;margin-top:8px">
+        风格：动漫画风、战斗姿态、火焰/雷光特效<br>
+        构图：半身或全身、动态姿势、武器突出<br>
+        配色：橙红为主、对比强烈
+      </div>
+    </div>
+  </div>
+  <div class="card" style="background:rgba(50,150,255,0.08)">
+    <div class="card-body">
+      <div class="card-name" style="color:#5ab0ff">💧 防御型卡牌</div>
+      <div class="card-sub" style="color:#ccc;font-size:13px;line-height:1.6;margin-top:8px">
+        风格：稳重姿态、铠甲/法袍、护盾光效<br>
+        构图：正面/侧面站姿、双手持器<br>
+        配色：蓝紫为主、冷色调
+      </div>
+    </div>
+  </div>
+  <div class="card" style="background:rgba(80,220,100,0.08)">
+    <div class="card-body">
+      <div class="card-name" style="color:#50e878">🌿 辅助型卡牌</div>
+      <div class="card-sub" style="color:#ccc;font-size:13px;line-height:1.6;margin-top:8px">
+        风格：自然气息、精灵/德鲁伊、藤蔓光效<br>
+        构图：开放姿态、自然元素环绕<br>
+        配色：绿色为主、清新自然
+      </div>
+    </div>
+  </div>
+  <div class="card" style="background:rgba(200,100,255,0.08)">
+    <div class="card-body">
+      <div class="card-name" style="color:#c070ff">🌙 暗影型卡牌</div>
+      <div class="card-sub" style="color:#ccc;font-size:13px;line-height:1.6;margin-top:8px">
+        风格：神秘冷酷、阴影效果、暗紫光效<br>
+        构图：隐于暗处、眼神锐利<br>
+        配色：深紫/黑色、对比鲜明
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+
+<footer>
+  <p>卡灵战境 · Kaling Battle · AI+AR卡牌对战手游</p>
+  <p style="margin-top:6px">⚠️ exec权限受限，图鉴中图片占位符需替换为实际assets</p>
+  <p style="margin-top:4px">最后更新：2026-04-11 08:48</p>
+</footer>
+</body>
+</html>

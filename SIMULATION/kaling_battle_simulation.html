@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>卡灵战境 Kaling Battle</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'PingFang SC',sans-serif;background:#0a0a14;color:#e0e0f0;min-height:100vh;overflow-x:hidden}
+.hidden{display:none!important}
+.btn{background:linear-gradient(135deg,#6c3fa0,#9c5fd0);color:#fff;border:none;border-radius:8px;padding:10px 20px;cursor:pointer;font-size:14px;transition:all .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 4px 20px rgba(108,63,160,.5)}
+.btn-gold{background:linear-gradient(135deg,#c8960a,#f0c040);color:#1a1a2e}
+.btn-green{background:linear-gradient(135deg,#1a6b3a,#2e9e54)}
+.btn-red{background:linear-gradient(135deg,#9b1c1c,#dc2626)}
+.btn-sm{padding:6px 14px;font-size:12px}
+#hud{position:fixed;top:0;left:0;right:0;z-index:100;background:rgba(10,10,20,.95);border-bottom:1px solid #2a2a4a;padding:8px 20px;display:flex;justify-content:space-between;align-items:center;backdrop-filter:blur(10px)}
+#hud-left{display:flex;gap:20px;align-items:center}
+.logo{font-size:18px;font-weight:bold;background:linear-gradient(90deg,#f0c040,#ff9800);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.stat{display:flex;align-items:center;gap:5px;font-size:13px}
+.stat-val{color:#f0c040;font-weight:bold}
+.screen{display:none;padding:75px 20px 70px;min-height:100vh}
+.screen.active{display:block}
+.home-bg{position:fixed;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 50% 30%,rgba(108,63,160,.15) 0%,transparent 70%);pointer-events:none;z-index:-1}
+.home-title{font-size:42px;font-weight:bold;margin:40px 0 10px;background:linear-gradient(90deg,#f0c040,#ff9800,#f0c040);background-size:200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:shimmer 3s linear infinite}
+@keyframes shimmer{0%{background-position:0%}100%{background-position:200%}}
+.home-subtitle{color:#8888cc;font-size:14px;margin-bottom:40px}
+.home-buttons{display:flex;flex-direction:column;gap:12px;max-width:280px;margin:0 auto}
+.home-buttons .btn{width:100%;padding:14px;font-size:16px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.card-item{background:linear-gradient(135deg,#1a1a3a,#16213e);border-radius:12px;padding:10px;cursor:pointer;transition:all .3s;border:1px solid #2a2a4a;position:relative;overflow:hidden}
+.card-item:hover{transform:translateY(-4px);box-shadow:0 8px 25px rgba(108,63,160,.4);border-color:#9c5fd0}
+.card-item.ssr::before{content:'SSR';position:absolute;top:5px;right:5px;background:linear-gradient(135deg,#f0c040,#ff9800);color:#1a1a2e;font-size:9px;font-weight:bold;padding:2px 5px;border-radius:3px}
+.card-item.sr::before{content:'SR';position:absolute;top:5px;right:5px;background:linear-gradient(135deg,#9c5fd0,#6c3fa0);color:#fff;font-size:9px;font-weight:bold;padding:2px 5px;border-radius:3px}
+.card-art{width:100%;aspect-ratio:3/4;background:#0f0f2a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:36px;margin-bottom:6px}
+.card-name{font-size:11px;font-weight:bold;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card-meta{display:flex;justify-content:space-between;font-size:10px;color:#8888aa}
+.atk{color:#ff6b6b}.hp{color:#69f0ae}
+.deck-area{display:grid;grid-template-columns:1fr 280px;gap:16px;margin-top:16px}
+.deck-list,.deck-selector,.ach-grid,.shop-grid{background:#13132a;border-radius:12px;padding:16px;border:1px solid #2a2a4a}
+.deck-selector{background:#13132a;border-radius:12px;padding:16px;border:1px solid #2a2a4a}
+.deck-slot{display:flex;align-items:center;gap:10px;padding:8px;background:#1a1a3a;border-radius:8px;margin-bottom:6px;cursor:pointer;border:1px solid transparent;transition:all .2s}
+.deck-slot:hover{border-color:#6c3fa0}
+.slot-icon{width:36px;height:48px;background:#0f0f2a;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.preset-item{padding:10px;border-radius:8px;margin-bottom:8px;cursor:pointer;border:1px solid #2a2a4a;background:#1a1a3a;transition:all .2s}
+.preset-item:hover{border-color:#9c5fd0}
+.preset-name{font-size:13px;font-weight:bold;color:#f0c040}
+.preset-desc{font-size:11px;color:#8888aa;margin-top:2px}
+.battle-arena{display:flex;flex-direction:column;gap:16px;max-width:500px;margin:0 auto;min-height:65vh}
+.battle-fighter{text-align:center;padding:16px;border-radius:12px}
+.enemy-fighter{background:linear-gradient(180deg,rgba(155,28,28,.15),transparent)}
+.ally-fighter{background:linear-gradient(0deg,rgba(26,107,58,.15),transparent)}
+.fighter-art{width:80px;height:108px;background:#0f0f2a;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:48px;margin:0 auto 8px;transition:all .3s}
+.fighter-art.attacking{animation:atk-anim .5s ease}
+@keyframes atk-anim{0%{transform:translateY(0) scale(1)}50%{transform:translateY(-20px) scale(1.15)}100%{transform:translateY(0) scale(1)}}
+.fighter-art.hit{animation:hit-anim .4s ease}
+@keyframes hit-anim{0%{transform:translateX(0)}25%{transform:translateX(-10px)}75%{transform:translateX(10px)}100%{transform:translateX(0)}}
+.fighter-name{font-size:15px;font-weight:bold;margin-bottom:6px}
+.enemy-fighter .fighter-name{color:#ff8888}
+.ally-fighter .fighter-name{color:#69f0ae}
+.hp-bar{background:#1a1a3a;border-radius:10px;height:18px;overflow:hidden;margin:6px auto;max-width:140px;position:relative}
+.hp-fill{height:100%;border-radius:10px;transition:width .5s ease}
+.enemy-fighter .hp-fill{background:linear-gradient(90deg,#9b1c1c,#dc2626)}
+.ally-fighter .hp-fill{background:linear-gradient(90deg,#1a6b3a,#2e9e54)}
+.hp-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:10px;font-weight:bold;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.8)}
+.battle-center{text-align:center}
+.battle-vs{font-size:22px;font-weight:bold;color:#f0c040;margin-bottom:8px}
+.battle-log{background:#0f0f2a;border-radius:8px;padding:10px;font-size:12px;color:#8888cc;max-height:100px;overflow-y:auto;text-align:left;margin-bottom:12px}
+.battle-log div{padding:3px 0;border-bottom:1px solid #1a1a3a}
+.battle-log div:last-child{border-bottom:none;color:#f0c040}
+.battle-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.damage-num{position:fixed;font-size:28px;font-weight:bold;color:#ff4444;text-shadow:0 0 10px #ff0000;pointer-events:none;z-index:200;animation:dm-pop .8s ease forwards}
+@keyframes dm-pop{0%{opacity:1;transform:translateY(0) scale(1)}100%{opacity:0;transform:translateY(-50px) scale(1.4)}}
+.heal-num{color:#44ff44;text-shadow:0 0 10px #00ff00}
+.shop-item{background:#13132a;border-radius:12px;padding:20px;border:1px solid #2a2a4a;text-align:center;transition:all .3s;position:relative;overflow:hidden}
+.shop-item:hover{border-color:#9c5fd0;transform:translateY(-3px);box-shadow:0 8px 25px rgba(0,0,0,.3)}
+.shop-item.popular::after{content:'热卖';position:absolute;top:10px;right:-22px;background:#dc2626;color:#fff;font-size:10px;padding:2px 24px;transform:rotate(45deg)}
+.shop-icon{font-size:48px;margin-bottom:10px}
+.shop-name{font-size:15px;font-weight:bold;color:#f0c040;margin-bottom:6px}
+.shop-desc{font-size:12px;color:#8888aa;margin-bottom:10px;line-height:1.4}
+.shop-price{font-size:20px;font-weight:bold;margin-bottom:10px}
+.chapter-card{background:#13132a;border-radius:12px;padding:16px;margin-bottom:12px;border:1px solid #2a2a4a;display:flex;gap:14px;align-items:center;cursor:pointer;transition:all .2s}
+.chapter-card:hover{border-color:#6c3fa0;transform:translateX(4px)}
+.chapter-card.locked{opacity:.5;cursor:not-allowed}
+.chapter-num{width:48px;height:48px;background:linear-gradient(135deg,#6c3fa0,#9c5fd0);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:bold;flex-shrink:0}
+.chapter-num.done{background:linear-gradient(135deg,#1a6b3a,#2e9e54)}
+.chapter-info{flex:1}
+.chapter-title{font-size:14px;font-weight:bold;color:#f0c040;margin-bottom:4px}
+.chapter-desc{font-size:12px;color:#8888aa;margin-bottom:6px}
+.chapter-bar{background:#1a1a3a;border-radius:6px;height:6px;overflow:hidden}
+.chapter-fill{height:100%;background:linear-gradient(90deg,#6c3fa0,#9c5fd0);border-radius:6px;transition:width .5s}
+.chapter-reward{font-size:11px;color:#69f0ae}
+.ach-item{background:#13132a;border-radius:12px;padding:14px;border:1px solid #2a2a4a;display:flex;gap:12px;align-items:center;transition:all .2s}
+.ach-item.done{border-color:#f0c040;background:linear-gradient(135deg,#13132a,#1f1f3a)}
+.ach-item.locked{opacity:.45}
+.ach-icon{width:44px;height:44px;background:#1a1a3a;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.ach-item.done .ach-icon{background:linear-gradient(135deg,#c8960a,#f0c040)}
+.ach-name{font-size:13px;font-weight:bold;margin-bottom:3px}
+.ach-desc{font-size:11px;color:#8888aa;margin-bottom:4px}
+.ach-bar{background:#1a1a3a;border-radius:4px;height:5px;overflow:hidden}
+.ach-fill{height:100%;background:#f0c040;border-radius:4px;transition:width .5s}
+.ach-pts{font-size:11px;color:#f0c040;font-weight:bold;margin-left:auto;white-space:nowrap}
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.85);z-index:300;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal-card{background:linear-gradient(135deg,#1a1a3a,#16213e);border-radius:16px;padding:28px;max-width:320px;width:100%;border:1px solid #6c3fa0;position:relative;animation:modal-in .3s ease}
+@keyframes modal-in{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:scale(1)}}
+.modal-close{position:absolute;top:10px;right:14px;background:none;border:none;color:#8888aa;font-size:22px;cursor:pointer}
+.modal-art{width:100%;aspect-ratio:3/4;background:#0f0f2a;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:72px;margin-bottom:14px}
+.modal-name{font-size:20px;font-weight:bold;color:#f0c040;text-align:center;margin-bottom:4px}
+.modal-type{font-size:11px;color:#8888cc;text-align:center;margin-bottom:14px}
+.modal-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px}
+.mstat{background:#0f0f2a;border-radius:8px;padding:10px;text-align:center}
+.mstat-l{font-size:10px;color:#8888aa;margin-bottom:3px}
+.mstat-v{font-size:20px;font-weight:bold}
+.mstat-v.atk{color:#ff6b6b}.mstat-v.hp{color:#69f0ae}.mstat-v.spd{color:#64b5f6}
+.modal-desc{font-size:12px;color:#c0c0d0;line-height:1.5;text-align:center;margin-bottom:14px}
+.modal-skill{background:rgba(108,63,160,.2);border:1px solid #6c3fa0;border-radius:8px;padding:10px;font-size:12px;color:#c0a0e0;margin-bottom:14px}
+.modal-skill-name{color:#f0c040;font-weight:bold;margin-bottom:4px}
+.modal-actions{display:flex;gap:8px;justify-content:center}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%) translateY(100px);color:#fff;padding:12px 24px;border-radius:30px;font-size:14px;z-index:400;transition:transform .3s ease;white-space:nowrap;font-weight:bold}
+.toast.show{transform:translateX(-50%) translateY(0)}
+.toast.gold{background:linear-gradient(135deg,#c8960a,#f0c040);color:#1a1a2e}
+.toast.green{background:linear-gradient(135deg,#1a6b3a,#2e9e54)}
+.toast.purple{background:linear-gradient(135deg,#6c3fa0,#9c5fd0)}
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:100;background:rgba(10,10,20,.98);border-top:1px solid #2a2a4a;display:flex;backdrop-filter:blur(10px)}
+.nav-btn{flex:1;text-align:center;padding:10px 0;cursor:pointer;color:#444466;font-size:11px;transition:all .2s;border:none;background:none}
+.nav-btn.active{color:#f0c040}
+.nav-icon{font-size:22px;display:block;margin-bottom:2px}
+.filter-bar{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.fbtn{background:#1a1a3a;border:1px solid #2a2a4a;color:#8888aa;padding:5px 12px;border-radius:20px;cursor:pointer;font-size:12px;transition:all .2s}
+.fbtn.active,.fbtn:hover{background:#6c3fa0;color:#fff;border-color:#9c5fd0}
+.section-title{color:#f0c040;font-size:16px;margin-bottom:16px;padding-bottom:8px;border-bottom:1px solid #2a2a4a}
+.story-dialog{background:#13132a;border-radius:12px;padding:16px;border-left:3px solid #6c3fa0;margin:16px 0;text-align:left}
+.sd-name{color:#f0c040;font-weight:bold;font-size:12px;margin-bottom:6px}
+.sd-text{font-size:13px;color:#e0e0f0;line-height:1.6}
+@media(max-width:600px){.deck-area{grid-template-columns:1fr}.home-title{font-size:28px}.cards-grid{grid-template-columns:repeat(auto-fill,minmax(105px,1fr))}.shop-grid{grid-template-columns:1fr}.ach-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="hud"><div id="hud-left"><div class="logo">🎴 卡灵</div><div class="stat"><span>💰</span><span class="stat-val" id="gold">1280</span></div><div class="stat"><span>💎</span><span class="stat-val" id="gem">50</span></div></div><div id="hud-right"><div class="stat"><span>⭐</span><span class="stat-val" id="level">Lv.7</span></div><div class="stat"><span>🏆</span><span class="stat-val" id="rank">白银Ⅲ</span></div></div></div>
+<div id="home" class="screen active"><div class="home-bg"></div><div class="home-title">卡灵战境</div><div class="home-subtitle">AI + AR 集换式卡牌对战</div><div class="home-buttons"><button class="btn" onclick="startBattle()">⚔️ 开始对战</button><button class="btn" onclick="show('collection')">🃏 卡牌收藏</button><button class="btn" onclick="show('deck')">📚 卡组管理</button><button class="btn" onclick="show('story')">📖 故事模式</button><button class="btn" onclick="show('shop')">🛒 商店</button><button class="btn" onclick="show('achievement')">🏅 成就</button></div><div style="margin-top:30px;font-size:12px;color:#444466;text-align:center">研发版本 v0.1 · 2026卡灵战境团队<br>已收集 <span id="hud-collected" style="color:#f0c040">16</span> 张卡牌</div></div>
+<div id="collection" class="screen"><div class="section-title">🃏 卡牌收藏 <span id="col-count" style="color:#8888aa;font-size:13px;font-weight:normal;margin-left:8px"></span></div><div class="filter-bar" id="filter-bar"></div><div class="cards-grid" id="cards-grid"></div></div>
+<div id="deck" class="screen"><div class="section-title">📚 我的卡组 <span id="deck-n" style="color:#8888aa;font-size:13px;font-weight:normal"></span></div><div class="deck-area"><div class="deck-list"><div id="deck-slots"></div><div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-sm" onclick="saveDeck()">💾 保存</button><button class="btn btn-sm btn-gold" onclick="randomDeck()">🎲 随机</button><button class="btn btn-sm" onclick="clearDeck()">🗑️ 清空</button></div></div><div class="deck-selector" id="deck-presets"></div></div></div>
+<div id="battle" class="screen"><div class="section-title">⚔️ 对战模拟</div><div class="battle-arena"><div class="battle-fighter enemy-fighter"><div class="fighter-name" id="enemy-display-name">黑暗魔将</div><div class="fighter-art" id="enemy-art">👹</div><div class="hp-bar"><div class="hp-fill" id="enemy-hp-bar" style="width:100%"></div><span class="hp-text" id="enemy-hp-txt">100/100</span></div></div><div class="battle-center"><div class="battle-vs">⚔️ VS ⚔️</div><div class="battle-log" id="blog"><div>⚔️ 战斗开始！</div></div><div class="battle-actions" id="bacts"></div></div><div class="battle-fighter ally-fighter"><div class="fighter-name" id="player-display-name">灵境法师</div><div class="fighter-art" id="player-art">🧙</div><div class="hp-bar"><div class="hp-fill" id="player-hp-bar" style="width:100%"></div><span class="hp-text" id="player-hp-txt">100/100</span></div></div></div></div>
+<div id="shop" class="screen"><div class="section-title">🛒 商店</div><div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap"><button class="btn btn-sm" onclick="shopTab('packs')" id="tab-packs" style="border-bottom:2px solid #f0c040">卡包</button><button class="btn btn-sm" style="background:#1a1a3a" onclick="shopTab('monthly')" id="tab-monthly">月卡</button><button class="btn btn-sm" style="background:#1a1a3a" onclick="shopTab('battlepass')" id="tab-battlepass">战令</button></div><div class="shop-grid" id="shop-items"></div></div>
+<div id="story" class="screen"><div class="section-title">📖 故事模式</div><div id="chapter-list"></div></div>
+<div id="achievement" class="screen"><div class="section-title">🏅 成就系统 <span id="ach-pts" style="color:#8888aa;font-size:13px;font-weight:normal;margin-left:8px"></span></div><div class="ach-grid" id="ach-grid"></div></div>
+<div class="nav"><button class="nav-btn active" onclick="show('home')"><span class="nav-icon">🏠</span>主页</button><button class="nav-btn" onclick="show('collection')"><span class="nav-icon">🃏</span>收藏</button><button class="nav-btn" onclick="show('deck')"><span class="nav-icon">📚</span>卡组</button><button class="nav-btn" onclick="show('battle')"><span class="nav-icon">⚔️</span>对战</button><button class="nav-btn" onclick="show('shop')"><span class="nav-icon">🛒</span>商店</button></div>
+<div id="modal" class="modal hidden"></div>
+<div id="toast" class="toast hidden"></div>
+<script src="game.js"></script>
+</body>
+</html>

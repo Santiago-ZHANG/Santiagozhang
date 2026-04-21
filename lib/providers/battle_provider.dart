@@ -174,4 +174,55 @@ class BattleProvider extends ChangeNotifier {
         _isBattleActive &&
         (_selectedCard!.stats.cost <= (_state?.playerMana ?? 0));
   }
+
+  /// ═══════════════════════════════════════════════════════════════════════
+  /// 全力一击机制（SNAP加倍适配）
+  /// 触发条件：满法力（10点）+ 手中≥3张牌 + 本场未使用
+  /// 效果：本回合所有单位攻击+50%，获胜双倍奖励
+  /// ═══════════════════════════════════════════════════════════════════════
+
+  /// 全力一击是否可激活
+  bool get canActivateFullPowerStrike {
+    if (_battle == null) return false;
+    if (_state == null) return false;
+    if (!_isPlayerTurn) return false;
+    return _battle!.activateFullPowerStrike(
+      currentMana: _state!.playerMana,
+      handSize: _state!.playerHandCount,
+    );
+  }
+
+  /// 激活全力一击
+  bool activateFullPowerStrike() {
+    if (_battle == null) return false;
+    final success = _battle!.activateFullPowerStrike(
+      currentMana: _state?.playerMana ?? 0,
+      handSize: _state?.playerHandCount ?? 0,
+    );
+    if (success) {
+      addLog('💥⚡💥 全力一击激活！全体攻击+50%！');
+      notifyListeners();
+    }
+    return success;
+  }
+
+  /// 全力一击当前是否激活
+  bool get isFullPowerStrikeActive => _state?.fullPowerStrikeActive ?? false;
+
+  /// 全力一击本场是否已使用
+  bool get isFullPowerStrikeUsed => _state?.fullPowerStrikeUsed ?? false;
+
+  /// 获取全力一击加成描述
+  String get fullPowerStrikeDescription {
+    if (isFullPowerStrikeActive) {
+      return '⚡全力一击激活中（+50%攻击）';
+    }
+    if (isFullPowerStrikeUsed) {
+      return '⚡全力一击已使用';
+    }
+    if (_state != null && _state!.playerMana >= 10 && _state!.playerHandCount >= 3) {
+      return '⚡可使用全力一击！';
+    }
+    return '';
+  }
 }

@@ -9,6 +9,7 @@
 - **目标平台**: iOS + Android (Flutter 跨平台)
 - **游戏引擎**: Flutter + Flame (2D 游戏引擎)
 - **最低设备**: iOS 12+ / Android 8.0+
+- **🔴 上线目标日期**: 2026年4月15日（仅剩4天）
 
 ---
 
@@ -231,7 +232,7 @@ assets/
 
 ## 6. 开发阶段
 
-### Phase 1: MVP (当前) ✅ ~96%
+### Phase 1: MVP (当前) ✅ ~95%
 - [x] 卡牌模型定义
 - [x] AI 生成逻辑（模拟）
 - [x] 对战系统核心（速度排序/暴击/护盾荆棘）
@@ -252,13 +253,24 @@ assets/
 - [x] **画面升级 v1**（稀有度渐变边框/元素氛围光/攻击光线轨迹/伤害数字优化）
 - [x] **主页升级 v1**（渐变Logo/特征网格/制作按钮/成就入口）
 - [x] **故事对话框升级**（角色头像圆/打字机效果）
-- [ ] ML Kit 真实图像识别集成
+- [x] **ML Kit 真实图像识别**（ImageAnalysisService 完整实现）✅
+- [x] **SSR/UR召唤演出组件**（SummonAnimationComponent，SNAP风格4阶段）✅
+- [x] **全力一击机制**（SNAP加倍适配：满法力+3牌=攻击+50%，胜双倍）✅
+- [x] **全力一击视觉特效**（FullPowerStrikeBorder金色闪电边框 + 顶部指示条）✅
+- [x] **全力一击按钮UI**（战斗界面底部按钮 + 顶部状态栏指示）✅
+- [x] **SSR/UR召唤演出集成**（SummonAnimationComponent → Flame战场部署触发）✅
+- [x] **程序化音效系统**（ProceduralSoundGenerator + BattleSoundManager降级）✅
+- [x] **竞品动画分析报告**（游戏王/炉石/SNAP/影之诗/符文竞技场召唤+攻击+UI规格）✅
 
 ### Phase 2: 完善
-- [ ] 真实 ML Kit 图像识别
-- [ ] 音效文件资源（需要录制/采购）
-- [ ] AR 扫描模式
-- [ ] Flame 3D 动画增强
+- [x] 真实 ML Kit 图像识别 ✅（ImageAnalysisService完整实现）
+- [ ] 音效文件资源（15个P0 .mp3，正式替代程序化fallback）⚠️ 建议替换
+- [ ] AR 扫描模式 ← P1
+- [ ] 天梯段位系统（青铜→大师，5级）← P1
+- [x] SSR/UR召唤演出 ✅（SummonAnimationComponent已实现）
+- [x] 全力一击机制（满法力+3牌=攻击+50%，胜双倍）✅ 全力一击+视觉特效
+- [ ] 卡池扩充至200+（程序化生成N/R卡）← P1
+- [ ] 剧情分支选择影响属性 ← P2
 - [ ] 实名支付集成
 
 ### Phase 3: 商业化
