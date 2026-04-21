@@ -323,17 +323,17 @@ extension RarityColorExt on int {
 
 /// 战斗音效枚举
 enum BattleSound {
-  deploy('deploy.mp3'),
-  attack('attack.mp3'),
-  hit('hit.mp3'),
-  crit('crit.mp3'),
-  death('death.mp3'),
-  victory('victory.mp3'),
-  defeat('defeat.mp3'),
-  click('click.mp3'),
-  heal('heal.mp3'),
-  shield('shield.mp3'),
-  deploy_spell('deploy_spell.mp3');
+  deploy('deploy.wav'),
+  attack('attack.wav'),
+  hit('hit.wav'),
+  crit('crit.wav'),
+  death('death.wav'),
+  victory('victory.wav'),
+  defeat('defeat.wav'),
+  click('click.wav'),
+  heal('heal.wav'),
+  shield('shield.wav'),
+  deploy_spell('deploy_spell.wav');
 
   final String filename;
   const BattleSound(this.filename);
@@ -376,7 +376,7 @@ class BattleSoundManager {
   }
 
   /// 播放指定音效
-  /// 优先使用 assets/sounds/*.mp3 文件
+  /// 优先使用 assets/sounds/*.wav 文件
   /// 文件缺失时使用程序化生成的 WAV fallback
   void play(BattleSound sound) {
     if (!_soundEnabled) return;
@@ -473,7 +473,7 @@ class BattleSoundManager {
   void playElementAttack(String element) {
     if (!_soundEnabled) return;
     // 元素音效暂时使用通用程序化音效
-    // 正式版可替换为 assets/sounds/element_{element}.mp3
+    // 正式版可替换为 assets/sounds/element_{element}.wav
     _playProceduralElementSound(element);
   }
 
