@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/story_manager.dart';
-import '../core/user_service.dart';
+import '../services/user_service.dart';
 import '../models/story.dart';
 import 'stage_battle_screen.dart';
 

@@ -1,7 +1,7 @@
 /// User data model
 class User {
   final String id;
-  final String name;
+  String name;
   int level;
   int exp;
   int coins;

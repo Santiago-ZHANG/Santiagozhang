@@ -204,7 +204,7 @@ class LANMultiplayerService {
       final player = DiscoveredPlayer(
         name: name,
         playerId: playerId,
-        address: datagram.address,
+        address: datagram.address.address,
         role: role == 'HOST' ? PlayerRole.host : PlayerRole.peer,
       );
 

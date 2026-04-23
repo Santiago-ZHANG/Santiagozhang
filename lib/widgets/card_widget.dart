@@ -442,7 +442,7 @@ class CardWidget extends StatelessWidget {
         child: CustomPaint(
           painter: CardIllustrationPainter(
             element: _getCardElement(),
-            cardType: card.type,
+            cardType: card.type.name,
             baseColor: elemColor,
             opacity: 0.95,
           ),
