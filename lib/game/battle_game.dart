@@ -19,8 +19,8 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
 
   // 组件引用
   final Map<String, CardSprite> _cardSprites = {};
-  LaneComponent[]? _playerLanes;
-  LaneComponent[]? _enemyLanes;
+  List<LaneComponent>? _playerLanes;
+  List<LaneComponent>? _enemyLanes;
   HealthBarComponent? _playerHealthBar;
   HealthBarComponent? _enemyHealthBar;
   ManaDisplayComponent? _manaDisplay;

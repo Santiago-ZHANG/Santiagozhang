@@ -105,6 +105,7 @@ class ParticleGenerator extends Particle {
   final double spread;
   final List<Color> colors;
   final double size;
+  final Random _random = Random();
 
   ParticleGenerator({
     required this.lifespan,
