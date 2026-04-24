@@ -94,30 +94,9 @@ class AICardGenerator {
   /// 判定稀有度
   /// 
   /// 考虑收藏多样性：如果某种稀有度在收藏中占比过高，降低生成该稀有度的概率
+    /// 判定稀有度
+  /// 考虑收藏多样性：如果某种稀有度在收藏中占比过高，降低生成该稀有度的概率
   static CardRarity _determineRarity(ImageFeatures features, int cardIndex, Map<String, int>? collectionStats) {
-  /// 
-  /// 【图片内容 → 稀有度判定规则】
-  /// 
-  /// 【人物】
-  /// - 颜值/气质评分(1-10): ≤4=N, 5-6=R, 7=SR, 8=SSR, 9+=UR
-  /// - 姿态: 战斗姿态 +0.1, 正式/华丽 +0.15
-  /// - 服装: 制服<0.05, 普通<0.1, 华丽/传统<0.2, 皇室/神话<0.3
-  /// - 身份标签: 武士/将军/国王=SR+, 女神/天使/恶魔=SSR+
-  /// 
-  /// 【动物】
-  /// - 稀有动物种类: 普通宠物<0.2, 猛兽/海洋<0.4, 神兽/幻兽<0.7
-  /// - 数量: 单独<+0.1, 群体<0.05
-  /// 
-  /// 【物品/手办】
-  /// - 年份: <50年<0.1, 50-200<0.2, 200-1000<0.4, 1000+<0.6, 5000+文物<0.8
-  /// - 类型: 生活<0.1, 武器/工具<0.2, 艺术品<0.4, 文物<0.6, 神话遗物<0.8
-  /// 
-  /// 【场景】
-  /// - 普通风景<0.1, 城市地标<0.3, 历史遗迹<0.5, 神话/异界<0.7
-  /// 
-  /// 【艺术品】
-  /// - 临摹<0.2, 原创<0.5, 大师级<0.7, 传世名作<0.9
-  static CardRarity _determineRarity(ImageFeatures features, int cardIndex) {
     double baseScore = features.confidence;
     final extra = features.extra;
     final category = features.category;

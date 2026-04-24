@@ -34,6 +34,7 @@ class AchievementDef {
 /// 玩家成就进度
 class AchievementProgress {
   final String id;
+  final int target;
   int current;
   bool unlocked;
   DateTime? unlockedAt;

@@ -1,3 +1,4 @@
+import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../core/battle_system.dart';
@@ -365,7 +366,7 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
         userService.addCoins(rewards.coins);
 
         final collection = context.read<CardCollection>();
-        await collection.addCardCredits(rewards.cardCredits);
+        await userService.addCardCredits(rewards.cardCredits);
 
         // 如果有保底稀有度，生成对应卡牌
         if (rewards.guaranteedRarity != null && rewards.guaranteedRarity!.isNotEmpty) {
@@ -498,7 +499,7 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '敌方 x${_battle.enemyHandCount} 手牌',
+                '敌方 x${_battle.state.enemyHandCount} 手牌',
                 style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 12),
               ),
               if (widget.stage.enemies.length > 1)

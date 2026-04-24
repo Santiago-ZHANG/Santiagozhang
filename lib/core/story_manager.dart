@@ -30,8 +30,12 @@ class StoryManager extends ChangeNotifier {
       final progressJson = prefs.getString(_progressKey);
       if (progressJson != null) {
         final decoded = jsonDecode(progressJson) as Map<String, dynamic>;
-        _stageProgress = decoded.map((key, value) =>
-          MapEntry(key, (value as List).map((e) => StageStatus.values[e]).toList())));
+        _stageProgress = {
+          for (final entry in decoded.entries)
+            entry.key: (entry.value as List)
+                .map((e) => StageStatus.values[e as int])
+                .toList(),
+        };
       }
 
       // 初始化章节数据并应用存档

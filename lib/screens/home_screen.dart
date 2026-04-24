@@ -242,7 +242,6 @@ class _HomeContentState extends State<_HomeContent> {
                   ' 次',
                   style: TextStyle(color: Colors.white70, fontSize: 12),
                 ),
-                ),
               ],
             ),
           ),

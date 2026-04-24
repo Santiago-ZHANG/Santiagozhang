@@ -199,17 +199,20 @@ class BattleSystem {
         enemyField = [[], [], []];
 
   void initBattle(List<GameCard> playerCards) {
-    playerDeck.addAll(playerCards)..shuffle();
+    playerDeck.addAll(playerCards);
+    playerDeck.shuffle();
     for (int i = 0; i < 4; i++) drawCard(isPlayer: true);
     _initEnemyDeck();
   }
 
   /// 初始化战斗（自定义敌方）
   void initBattleWithEnemy(List<GameCard> playerCards, List<GameCard> enemyCards, {int enemyHealth = 30}) {
-    playerDeck.addAll(playerCards)..shuffle();
+    playerDeck.addAll(playerCards);
+    playerDeck.shuffle();
     for (int i = 0; i < 4; i++) drawCard(isPlayer: true);
     
-    enemyDeck.addAll(enemyCards)..shuffle();
+    enemyDeck.addAll(enemyCards);
+    enemyDeck.shuffle();
     for (int i = 0; i < 4; i++) drawCard(isPlayer: false);
     this.enemyHealth = enemyHealth;
   }
@@ -224,7 +227,8 @@ class BattleSystem {
       _enemyTemplate('敌方刺客', 2, 15, 22, 1, 12, 3, CardRarity.r),
       _enemyTemplate('敌方坦克', 5, 55, 12, 15, 3, 5, CardRarity.r),
     ];
-    enemyDeck.addAll(templates)..shuffle();
+    enemyDeck.addAll(templates);
+    enemyDeck.shuffle();
     for (int i = 0; i < 4; i++) drawCard(isPlayer: false);
   }
 
