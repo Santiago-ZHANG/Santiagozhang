@@ -148,8 +148,17 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
         break;
       case 'heal':
         _playHealEffect(event);
+      case 'fullPowerStrike':
+        // 全力一击视觉特效：金色闪电边框 + 全屏震屏
+        add(FullPowerStrikeBorder(duration: 0.5));
+        triggerShake(intensity: 12, duration: 0.6);
+        add(_ScreenFlash(
+          color: const Color(0xFFFFD700).withAlpha(50),
+          duration: 0.3,
+        ));
         break;
-      case 'shield':
+    }
+  }
 
   // Static color helpers (mirrors CardSprite methods for use in FlameBattleGame context)
   static Color rarityColor(CardRarity rarity) {
@@ -174,19 +183,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
       default: return const Color(0xFFFFD700);
     }
   }
-        _playShieldEffect(event);
-        break;
-      case 'fullPowerStrike':
-        // 全力一击视觉特效：金色闪电边框 + 全屏震屏
-        add(FullPowerStrikeBorder(duration: 0.5));
-        triggerShake(intensity: 12, duration: 0.6);
-        add(_ScreenFlash(
-          color: const Color(0xFFFFD700).withAlpha(50),
-          duration: 0.3,
-        ));
-        break;
-    }
-  }
+
 
   void _playDeployEffect(BattleEvent event) {
     battleSounds.playDeploy();
@@ -199,7 +196,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
         add(SummonAnimationComponent(
           cardPosition: sprite.absoluteCenter.clone(),
           isUR: rarity == CardRarity.ur,
-          rarityColor: _FlameBattleGame.rarityColor(rarity),
+          rarityColor: FlameBattleGame.rarityColor(rarity),
           onComplete: () {
             // 召唤演出完成后才显示卡牌入场
             sprite.playDeployAnimation();
@@ -220,9 +217,9 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
           speed: 200,
           spread: pi * 2,
           colors: [
-            rarityColor(sprite.battleCard.card.rarity),
+            FlameBattleGame.rarityColor(sprite.battleCard.card.rarity),
             Colors.white,
-            rarityColor(sprite.battleCard.card.rarity).withAlpha(200),
+            FlameBattleGame.rarityColor(sprite.battleCard.card.rarity).withAlpha(200),
           ],
           size: 8,
         ),
@@ -373,7 +370,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
       // 死亡粒子（紫黑红白四色飘散）
       _addParticleEffect(
         target.absolutePosition,
-        rarityColor(target.battleCard.card.rarity),
+        FlameBattleGame.rarityColor(target.battleCard.card.rarity),
         _makeDeathParticles(),
       );
       triggerShake(intensity: 6, duration: 0.18);
@@ -414,7 +411,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     );
   }
 
-  Color _deployParticleColor(CardRarity rarity) => _FlameBattleGame.rarityColor(rarity);
+  Color _deployParticleColor(CardRarity rarity) => FlameBattleGame.rarityColor(rarity);
 
   void _addParticleEffect(Vector2 position, Color color, Particle particle) {
     add(ParticleSystemComponent(
@@ -767,7 +764,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
   @override
   void render(Canvas canvas) {
     final card = battleCard.card;
-    final rarityColor = rarityColor(card.rarity);
+    final rarityColor = FlameBattleGame.rarityColor(card.rarity);
 
     // 选中高亮
     if (isSelected) {
