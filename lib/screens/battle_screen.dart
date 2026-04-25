@@ -92,7 +92,7 @@ class _BattleScreenContent extends StatelessWidget {
                   Positioned.fill(
                     child: GameWidget(
                       game: FlameBattleGame(
-                        battleSystem: battle.battleSystem!,
+                        battleSystem: battle.battle!,
                       ),
                       backgroundBuilder: (context) => Container(
                         color: const Color(0xFF1C1C2E),
@@ -475,7 +475,7 @@ class _BattleScreenContent extends StatelessWidget {
           final canPlay = card.stats.cost <= state.playerMana;
 
           return GestureDetector(
-            onTap: () { HapticFeedback.selectionClick(); battle.selectCard(isSelected ? null : card); }
+            onTap: () { HapticFeedback.selectionClick(); battle.selectCard(isSelected ? null : card); },
             onLongPress: () => _showCardPreview(context, card),
             child: Container(
               margin: const EdgeInsets.only(right: 8),
@@ -848,7 +848,7 @@ class _BattleResultDialogState extends State<_BattleResultDialog>
                           child: ElevatedButton(
                             onPressed: () {
                               Navigator.pop(context);
-                              onRestart?.call();
+                              widget.onRestart?.call();
                             },
                             style: ElevatedButton.styleFrom(
                               backgroundColor: winColor.withOpacity(0.8),
