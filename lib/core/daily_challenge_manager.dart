@@ -200,19 +200,11 @@ class ChallengeDisplayInfo {
 
   /// 获取每日挑战显示信息
   Map<String, dynamic> getDisplayInfo() {
-    final c = todayChallenge; if (c != null) {
-      return {
-        'title': c.title ?? '今日挑战',
-        'desc': c.description ?? '',
-        'progress': c.progress.toString() ?? 0.0,
-        'target': c.rewards.length ?? 1,
-      };
-    }
     return {
       'title': '今日挑战',
       'desc': '完成挑战获得奖励',
-      'progress': 0.0,
-      'target': 1,
+      'progress': '0',
+      'target': '1',
     };
   }
 }

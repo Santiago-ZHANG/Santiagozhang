@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../services/lan_multiplayer.dart';
-import 'package:flutter/provider.dart';
 import 'battle_screen.dart';
 
 /// 局域网联机大厅
