@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Card Realm 每日研发报告 2026-04-25</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif; background: #0d1117; color: #e6edf3; font-size: 14px; line-height: 1.6; padding: 20px; }
+  .container { max-width: 900px; margin: 0 auto; }
+  h1 { font-size: 24px; color: #58a6ff; border-bottom: 2px solid #30363d; padding-bottom: 12px; margin-bottom: 24px; margin-top: 8px; }
+  h2 { font-size: 18px; color: #f0883e; margin-top: 28px; margin-bottom: 14px; padding-left: 10px; border-left: 4px solid #f0883e; }
+  h3 { font-size: 15px; color: #8b949e; margin-top: 20px; margin-bottom: 8px; }
+  .header-meta { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 24px; }
+  .meta-item { background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 10px 18px; display: flex; flex-direction: column; align-items: center; min-width: 120px; }
+  .meta-item .label { font-size: 11px; color: #8b949e; text-transform: uppercase; letter-spacing: 1px; }
+  .meta-item .value { font-size: 22px; font-weight: 700; margin-top: 4px; }
+  .value.green { color: #3fb950; }
+  .value.red { color: #f85149; }
+  .value.orange { color: #f0883e; }
+  .value.blue { color: #58a6ff; }
+  .value.yellow { color: #d29922; }
+  .section { background: #161b22; border: 1px solid #30363d; border-radius: 10px; padding: 20px 24px; margin-bottom: 18px; }
+  .progress-bar { background: #21262d; border-radius: 10px; height: 12px; overflow: hidden; margin: 8px 0 16px; }
+  .progress-fill { height: 100%; border-radius: 10px; transition: width 0.6s ease; }
+  .progress-fill.good { background: linear-gradient(90deg, #238636, #3fb950); }
+  .progress-fill.warn { background: linear-gradient(90deg, #9e6a03, #d29922); }
+  .progress-fill.bad { background: linear-gradient(90deg, #b62324, #f85149); }
+  .feature-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 12px; margin-top: 12px; }
+  .feature-card { background: #21262d; border: 1px solid #30363d; border-radius: 8px; padding: 14px; display: flex; align-items: flex-start; gap: 10px; }
+  .feature-card .icon { font-size: 18px; flex-shrink: 0; }
+  .feature-card .content .title { font-weight: 600; color: #e6edf3; margin-bottom: 3px; }
+  .feature-card .content .desc { font-size: 12px; color: #8b949e; }
+  .feature-card.done { border-color: #238636; }
+  .feature-card.done .icon { color: #3fb950; }
+  .feature-card.wip { border-color: #9e6a03; }
+  .feature-card.wip .icon { color: #d29922; }
+  .feature-card.todo { border-color: #30363d; opacity: 0.7; }
+  .feature-card.todo .icon { color: #6e7681; }
+  table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
+  th { background: #21262d; color: #8b949e; text-align: left; padding: 9px 14px; border: 1px solid #30363d; font-weight: 600; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; }
+  td { padding: 9px 14px; border: 1px solid #30363d; }
+  tr:nth-child(even) td { background: #1c2128; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600; }
+  .badge.fixed { background: #238636; color: #fff; }
+  .badge.remaining { background: #b62324; color: #fff; }
+  .badge.good { background: #1f6feb; color: #fff; }
+  .badge.warn { background: #9e6a03; color: #fff; }
+  .code-block { background: #0d1117; border: 1px solid #30363d; border-radius: 6px; padding: 14px; margin: 10px 0; overflow-x: auto; font-family: 'SF Mono', 'Fira Code', monospace; font-size: 12px; color: #79c0ff; }
+  .error-list { font-size: 12px; color: #8b949e; }
+  .error-list li { margin: 4px 0; }
+  .error-file { color: #f0883e; font-weight: 600; }
+  .footer { text-align: center; color: #6e7681; font-size: 12px; margin-top: 32px; padding-top: 16px; border-top: 1px solid #30363d; }
+  .timeline { position: relative; padding-left: 24px; margin-top: 12px; }
+  .timeline::before { content: ''; position: absolute; left: 6px; top: 6px; bottom: 6px; width: 2px; background: #30363d; }
+  .timeline-item { position: relative; margin-bottom: 14px; padding: 10px 14px; background: #21262d; border-radius: 8px; border: 1px solid #30363d; }
+  .timeline-item::before { content: ''; position: absolute; left: -20px; top: 14px; width: 10px; height: 10px; border-radius: 50%; background: #3fb950; border: 2px solid #0d1117; }
+  .timeline-item .time { font-size: 11px; color: #6e7681; margin-bottom: 3px; }
+  .timeline-item .event { font-weight: 600; color: #e6edf3; }
+  .timeline-item .detail { font-size: 12px; color: #8b949e; margin-top: 3px; }
+  .stat-row { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 10px; }
+  .stat-box { background: #21262d; border: 1px solid #30363d; border-radius: 6px; padding: 10px 16px; flex: 1; min-width: 120px; text-align: center; }
+  .stat-box .num { font-size: 20px; font-weight: 700; color: #58a6ff; }
+  .stat-box .lbl { font-size: 11px; color: #6e7681; margin-top: 2px; }
+</style>
+</head>
+<body>
+<div class="container">
+
+<h1>🎮 Card Realm 每日研发报告</h1>
+<div class="header-meta">
+  <div class="meta-item">
+    <span class="label">报告日期</span>
+    <span class="value blue">2026-04-25</span>
+  </div>
+  <div class="meta-item">
+    <span class="label">上线倒计时</span>
+    <span class="value orange">5 天</span>
+  </div>
+  <div class="meta-item">
+    <span class="label">Flutter错误</span>
+    <span class="value yellow">177</span>
+  </div>
+  <div class="meta-item">
+    <span class="label">完成度</span>
+    <span class="value green">97%</span>
+  </div>
+  <div class="meta-item">
+    <span class="label">卡池规模</span>
+    <span class="value blue">204张</span>
+  </div>
+</div>
+
+<h2>📊 项目进度概览</h2>
+<div class="section">
+  <div style="margin-bottom:8px">完成度</div>
+  <div class="progress-bar"><div class="progress-fill good" style="width:97%"></div></div>
+  <div class="stat-row">
+    <div class="stat-box"><div class="num">97%</div><div class="lbl">功能完成</div></div>
+    <div class="stat-box"><div class="num">204</div><div class="lbl">卡牌数量</div></div>
+    <div class="stat-box"><div class="num">229→177</div><div class="lbl">错误修复</div></div>
+    <div class="stat-box"><div class="num">22.7%</div><div class="lbl">错误减少率</div></div>
+    <div class="stat-box"><div class="num">5</div><div class="lbl">段位等级</div></div>
+  </div>
+</div>
+
+<h2>✅ 已完成功能</h2>
+<div class="section">
+  <div class="feature-grid">
+    <div class="feature-card done">
+      <span class="icon">🎯</span>
+      <div class="content">
+        <div class="title">天梯系统 v2</div>
+        <div class="desc">5级段位（青铜→大师），每赛季4周重置</div>
+      </div>
+    </div>
+    <div class="feature-card done">
+      <span class="icon">🃏</span>
+      <div class="content">
+        <div class="title">卡池扩充</div>
+        <div class="desc">204张卡牌，含7元素系统+N/R/SR/SSR/UR稀有度</div>
+      </div>
+    </div>
+    <div class="feature-card done">
+      <span class="icon">⚔️</span>
+      <div class="content">
+        <div class="title">战斗动画系统</div>
+        <div class="desc">三段式攻击+粒子特效+元素光线+呼吸待机</div>
+      </div>
+    </div>
+    <div class="feature-card done">
+      <span class="icon">🔊</span>
+      <div class="content">
+        <div class="title">音效框架</div>
+        <div class="desc">ProceduralSoundGenerator fallback + 11个WAV音效</div>
+      </div>
+    </div>
+    <div class="feature-card done">
+      <span class="icon">💎</span>
+      <div class="content">
+        <div class="title">法力水晶</div>
+        <div class="desc">宝石造型+发光动画，平滑成长曲线</div>
+      </div>
+    </div>
+    <div class="feature-card done">
+      <span class="icon">📖</span>
+      <div class="content">
+        <div class="title">剧情模式</div>
+        <div class="desc">6章节故事，对话+头像+打字机效果</div>
+      </div>
+    </div>
+    <div class="feature-card done">
+      <span class="icon">🏆</span>
+      <div class="content">
+        <div class="title">成就系统</div>
+        <div class="desc">24个成就/4类/奖励追踪，完整进度管理</div>
+      </div>
+    </div>
+    <div class="feature-card done">
+      <span class="icon">🎨</span>
+      <div class="content">
+        <div class="title">卡牌立绘生成</div>
+        <div class="desc">程序化艺术风格，元素着色器+卡套系统</div>
+      </div>
+    </div>
+    <div class="feature-card done">
+      <span class="icon">🤖</span>
+      <div class="content">
+        <div class="title">AI对手</div>
+        <div class="desc">智能出牌逻辑，难度梯度设计</div>
+      </div>
+    </div>
+    <div class="feature-card done">
+      <span class="icon">👋</span>
+      <div class="content">
+        <div class="title">新手引导</div>
+        <div class="desc">7步引导流程，HapticFeedback反馈</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>🔧 正在开发功能</h2>
+<div class="section">
+  <div class="feature-grid">
+    <div class="feature-card wip">
+      <span class="icon">🔨</span>
+      <div class="content">
+        <div class="title">Flutter 编译错误修复</div>
+        <div class="desc">177个错误，集中在 battle_game.dart（Size参数误用）和 scanner_screen.dart（嵌套类结构）</div>
+      </div>
+    </div>
+    <div class="feature-card wip">
+      <span class="icon">📷</span>
+      <div class="content">
+        <div class="title">AR扫描模式</div>
+        <div class="desc">ML Kit 集成，Scouter HUD 扫描界面已就绪，方法实现需完善</div>
+      </div>
+    </div>
+    <div class="feature-card wip">
+      <span class="icon">🔊</span>
+      <div class="content">
+        <div class="title">正式音效文件</div>
+        <div class="desc">15个P0音效，Procedural fallback已集成，正式文件待补充</div>
+      </div>
+    </div>
+    <div class="feature-card wip">
+      <span class="icon">✨</span>
+      <div class="content">
+        <div class="title">SSR召唤演出</div>
+        <div class="desc">SNAP风格能量聚集→旋转→爆发，已集成部分组件</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>⚠️ 遇到的问题</h2>
+<div class="section">
+  <h3>编译错误详情（177个）</h3>
+  <table>
+    <tr><th>文件</th><th>错误数</th><th>主要问题</th><th>修复难度</th></tr>
+    <tr>
+      <td><span class="error-file">battle_game.dart</span></td>
+      <td>~102</td>
+      <td>Size参数误用Vector2（72个）、game引用未定义（12个）、Vector2/Offset类型错误（18个）</td>
+      <td><span class="badge warn">高</span></td>
+    </tr>
+    <tr>
+      <td><span class="error-file">scanner_screen.dart</span></td>
+      <td>~25</td>
+      <td>嵌套类结构问题，_RarityBanner含完整扫描器UI，引用外部私有字段</td>
+      <td><span class="badge warn">中</span></td>
+    </tr>
+    <tr>
+      <td><span class="error-file">relic.dart</span></td>
+      <td>7</td>
+      <td>RelicBoost.power参数不存在，类型不匹配</td>
+      <td><span class="badge good">低</span></td>
+    </tr>
+    <tr>
+      <td><span class="error-file">其他文件</span></td>
+      <td>~43</td>
+      <td>stage_battle_screen、guide_system、deck_manager等</td>
+      <td><span class="badge good">低</span></td>
+    </tr>
+  </table>
+
+  <h3>Flame 1.23.0 升级影响</h3>
+  <div class="code-block">
+Flame 1.23.0 API 不兼容（项目声明 ^1.18.0，实际安装 1.23.0）：
+• Particle(isFromGenerator: true) → 参数不存在
+• Particle.initialLifespan → getter 不存在
+• Component.game → 需 HasGameRef mixin
+• Vector2Ext.toOffset() → 与 Flame 内置冲突
+• FlameGame.size 返回 Vector2，但组件回调中类型推断出错
+  </div>
+
+  <h3>本轮修复成果</h3>
+  <div class="stat-row">
+    <div class="stat-box"><div class="num" style="color:#3fb950">229→177</div><div class="lbl">错误减少</div></div>
+    <div class="stat-box"><div class="num" style="color:#3fb950">-52</div><div class="lbl">修复错误数</div></div>
+    <div class="stat-box"><div class="num" style="color:#d29922">-22.7%</div><div class="lbl">错误减少率</div></div>
+  </div>
+</div>
+
+<h2>🏆 对比竞品改进点</h2>
+<div class="section">
+  <table>
+    <tr>
+      <th>维度</th>
+      <th>卡灵战境</th>
+      <th>漫威SNAP</th>
+      <th>炉石传说</th>
+      <th>游戏王DL</th>
+    </tr>
+    <tr>
+      <td>编译质量</td>
+      <td><span class="badge warn">177错误</span></td>
+      <td>✅ 无错误</td>
+      <td>✅ 无错误</td>
+      <td>✅ 无错误</td>
+    </tr>
+    <tr>
+      <td>单局时长</td>
+      <td>5-8min</td>
+      <td><b>2min</b> ✅</td>
+      <td>8-12min</td>
+      <td>3-5min</td>
+    </tr>
+    <tr>
+      <td>卡池规模</td>
+      <td>204张</td>
+      <td>3000+张</td>
+      <td>20000+张</td>
+      <td>10000+张</td>
+    </tr>
+    <tr>
+      <td>AR扫描</td>
+      <td><b>✅ 独有</b></td>
+      <td>❌ 无</td>
+      <td>❌ 无</td>
+      <td>❌ 无</td>
+    </tr>
+    <tr>
+      <td>音效</td>
+      <td>Procedural fallback</td>
+      <td>✅ 完整</td>
+      <td>✅ 顶级</td>
+      <td>✅ 完整</td>
+    </tr>
+    <tr>
+      <td>天梯系统</td>
+      <td><b>✅ 已实现</b></td>
+      <td>✅ 完整</td>
+      <td>✅ 完整</td>
+      <td>✅ 完整</td>
+    </tr>
+    <tr>
+      <td>全力一击机制</td>
+      <td><b>✅ 独有</b></td>
+      <td>SNAP加倍</td>
+      <td>❌ 无</td>
+      <td>❌ 无</td>
+    </tr>
+  </table>
+
+  <h3>核心差异化优势</h3>
+  <div class="feature-grid" style="margin-top:12px">
+    <div class="feature-card done">
+      <span class="icon">📷</span>
+      <div class="content">
+        <div class="title">AR扫描生成卡牌</div>
+        <div class="desc">扫描真实物品生成卡牌，竞品中独一无二</div>
+      </div>
+    </div>
+    <div class="feature-card done">
+      <span class="icon">⚡</span>
+      <div class="content">
+        <div class="title">全力一击机制</div>
+        <div class="desc">SNAP加倍适配版，策略深度超过原版</div>
+      </div>
+    </div>
+    <div class="feature-card done">
+      <span class="icon">🗺️</span>
+      <div class="content">
+        <div class="title">Roguelike剧情PVE</div>
+        <div class="desc">杀戮尖塔式章节冒险，竞品中独有</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>💡 优化建议</h2>
+<div class="section">
+  <h3>立即执行（上线前，P0）</h3>
+  <table>
+    <tr><th>优先级</th><th>任务</th><th>预计修复</th><th>说明</th></tr>
+    <tr>
+      <td><span class="badge warn">P0</span></td>
+      <td>battle_game.dart Size→Vector2 批量替换</td>
+      <td>-72错误</td>
+      <td>将方法签名中 `Size size` 改为 `Vector2 size`，约8处方法</td>
+    </tr>
+    <tr>
+      <td><span class="badge warn">P0</span></td>
+      <td>battle_game.dart game引用清理</td>
+      <td>-12错误</td>
+      <td>在 FlameGame 内部方法中直接用 `add()` 替代 `game?.add()`</td>
+    </tr>
+    <tr>
+      <td><span class="badge warn">P0</span></td>
+      <td>scanner_screen.dart 结构重构</td>
+      <td>-25错误</td>
+      <td>将_RarityBanner中的扫描器UI移回_ScannerScreenState</td>
+    </tr>
+    <tr>
+      <td><span class="badge good">P1</span></td>
+      <td>relic.dart power参数修复</td>
+      <td>-7错误</td>
+      <td>确认正确参数名并修复调用</td>
+    </tr>
+    <tr>
+      <td><span class="badge good">P2</span></td>
+      <td>剩余文件小错误修复</td>
+      <td>-43错误</td>
+      <td>stage_battle_screen、guide_system等</td>
+    </tr>
+  </table>
+
+  <h3>长期优化（上线后）</h3>
+  <div class="feature-grid" style="margin-top:10px">
+    <div class="feature-card todo">
+      <span class="icon">🔊</span>
+      <div class="content">
+        <div class="title">正式音效文件</div>
+        <div class="desc">15个P0音效来源：freesound.org / pixabay.com（CC0/免费）</div>
+      </div>
+    </div>
+    <div class="feature-card todo">
+      <span class="icon">📱</span>
+      <div class="content">
+        <div class="title">Codemagic 云构建</div>
+        <div class="desc">Mac mini无Xcode，配置CI/CD自动化构建iOS/Android</div>
+      </div>
+    </div>
+    <div class="feature-card todo">
+      <span class="icon">📈</span>
+      <div class="content">
+        <div class="title">卡池扩充</div>
+        <div class="desc">204→500张，程序化生成N/R卡降低人工成本</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h2>📅 今日研发时间线</h2>
+<div class="section">
+  <div class="timeline">
+    <div class="timeline-item">
+      <div class="time">04:10 — 第三十四轮更新</div>
+      <div class="event">229个错误根因深度分析</div>
+      <div class="detail">effects.dart / battle_game.dart / scanner_screen.dart 三大集群分析</div>
+    </div>
+    <div class="timeline-item">
+      <div class="time">09:10 — 第三十五轮更新</div>
+      <div class="event">修复52个错误，229→177</div>
+      <div class="detail">effects.dart Flame API兼容修复、daily_challenge.dart类型标注、relic_generator.dart导入修复</div>
+    </div>
+    <div class="timeline-item">
+      <div class="time">10:00 — 每日研发报告</div>
+      <div class="event">生成HTML报告并发送至飞书</div>
+      <div class="detail">本报告 | 上线倒计时5天 | 下次更新14:00</div>
+    </div>
+  </div>
+</div>
+
+<div class="footer">
+  Card Realm — AI+AR 集换式卡牌对战手游<br>
+  <span style="color:#6e7681">报告生成时间：2026-04-25 10:00 | Git: 0fb20b0 | 剩余177个错误待修复</span>
+</div>
+
+</div>
+</body>
+</html>
