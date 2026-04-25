@@ -1,6 +1,7 @@
 import 'dart:math';
 import '../models/relic.dart';
-import '../services/image_analysis_service.dart';
+import 'ai_card_generator.dart';
+import 'daily_challenge.dart';
 
 /// 文物卡牌生成器
 /// 扫描真实文物/建筑，识别类型、年限、文明，生成对应卡牌

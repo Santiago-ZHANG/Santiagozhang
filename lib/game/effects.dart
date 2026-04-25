@@ -98,7 +98,7 @@ class BattleEffects {
 }
 
 /// 标准粒子生成器
-class ParticleGenerator extends Particle {
+class BattleParticleGenerator extends Particle {
   final double lifespan;
   final int count;
   final double speed;
@@ -107,14 +107,14 @@ class ParticleGenerator extends Particle {
   final double size;
   final Random _random = Random();
 
-  ParticleGenerator({
+  BattleParticleGenerator({
     required this.lifespan,
     required this.count,
     required this.speed,
     required this.spread,
     required this.colors,
     required this.size,
-  });
+  }) : super(lifespan: lifespan);
 
   @override
   List<Particle> generate() {
@@ -128,12 +128,16 @@ class ParticleGenerator extends Particle {
   }
 }
 
+/// @deprecated use BattleParticleGenerator
+typedef ParticleGenerator = BattleParticleGenerator;
+
 /// 单个粒子
 class _SingleParticle extends Particle {
   final double speed;
   final double angle;
   final Color color;
   final double _size;
+  final double _initialLifespan;
 
   _SingleParticle({
     required double lifespan,
@@ -142,14 +146,12 @@ class _SingleParticle extends Particle {
     required this.color,
     required double size,
   }) : _size = size,
-       super(
-         lifespan: lifespan,
-         isFromGenerator: true,
-       );
+       _initialLifespan = lifespan,
+       super(lifespan: lifespan);
 
   @override
   void render(Canvas canvas) {
-    final progress = 1 - (lifespan / initialLifespan);
+    final progress = 1 - (lifespan / _initialLifespan);
     final currentSize = _size * (1 - progress * 0.7);
     final opacity = (1 - progress).clamp(0.0, 1.0);
 
@@ -177,6 +179,7 @@ class LinearParticleGenerator extends Particle {
   final double speed;
   final List<Color> colors;
   final double size;
+  final Random _random = Random();
 
   LinearParticleGenerator({
     required this.lifespan,
@@ -203,6 +206,7 @@ class _LinearParticle extends Particle {
   final Color color;
   final double _size;
   final double offsetFraction;
+  final double _initialLifespan;
 
   _LinearParticle({
     required double lifespan,
@@ -211,16 +215,17 @@ class _LinearParticle extends Particle {
     required double size,
     required this.offsetFraction,
   }) : _size = size,
-       super(lifespan: lifespan, isFromGenerator: true);
+       _initialLifespan = lifespan,
+       super(lifespan: lifespan);
 
   @override
   void render(Canvas canvas) {
-    final progress = 1 - (lifespan / initialLifespan);
+    final progress = 1 - (lifespan / _initialLifespan);
     final currentSize = _size * (1 - progress * 0.8);
     final opacity = (1 - progress).clamp(0.0, 1.0);
 
     // 沿 X 轴正方向移动
-    final xPos = (size * 3) * (progress - offsetFraction).clamp(0.0, 1.0);
+    final xPos = (_size * 3) * (progress - offsetFraction).clamp(0.0, 1.0);
     final yPos = sin(progress * pi) * 10; // 轻微弧线
 
     final paint = Paint()
@@ -243,6 +248,7 @@ class FloatUpParticleGenerator extends Particle {
   final double spread;
   final List<Color> colors;
   final double size;
+  final Random _random = Random();
 
   FloatUpParticleGenerator({
     required this.lifespan,
@@ -270,6 +276,7 @@ class _FloatUpParticle extends Particle {
   final double angle;
   final Color color;
   final double _size;
+  final double _initialLifespan;
 
   _FloatUpParticle({
     required double lifespan,
@@ -278,11 +285,12 @@ class _FloatUpParticle extends Particle {
     required this.color,
     required double size,
   }) : _size = size,
-       super(lifespan: lifespan, isFromGenerator: true);
+       _initialLifespan = lifespan,
+       super(lifespan: lifespan);
 
   @override
   void render(Canvas canvas) {
-    final progress = 1 - (lifespan / initialLifespan);
+    final progress = 1 - (lifespan / _initialLifespan);
     final currentSize = _size * (0.3 + progress * 0.7);
     final opacity = (1 - progress).clamp(0.0, 1.0);
 
@@ -508,7 +516,11 @@ class BattleSoundManager {
   }
 }
 
-  /// 播放战斗相关音效（快捷方法）
+/// 全局音效管理器实例（可在 FlameGame 初始化时替换为真实实例）
+BattleSoundManager get battleSounds => BattleSoundManager();
+
+/// 播放战斗相关音效（快捷方法）
+extension BattleSoundManagerPlay on BattleSoundManager {
   void playDeploy() => play(BattleSound.deploy);
   void playAttack() => play(BattleSound.attack);
   void playHit() => play(BattleSound.hit);
@@ -520,9 +532,6 @@ class BattleSoundManager {
   void playShield() => play(BattleSound.shield);
   void playClick() => play(BattleSound.click);
 }
-
-/// 全局音效管理器实例（可在 FlameGame 初始化时替换为真实实例）
-BattleSoundManager get battleSounds => BattleSoundManager();
 
 // ════════════════════════════════════════════════════════════════════════════
 // SSR/UR 召唤演出动画（SNAP风格）
@@ -660,7 +669,7 @@ class SummonAnimationComponent extends Component {
       final paint = Paint()
         ..color = p.color.withAlpha(((1 - progress * 0.5) * 255).round())
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3);
-      canvas.drawCircle(p.currentPos(_progress, cardPosition), p.size * (1 - progress * 0.5), paint);
+      canvas.drawCircle(p.currentPos(_progress, cardPosition).toOffset(), p.size * (1 - progress * 0.5), paint);
     }
   }
 
@@ -670,7 +679,7 @@ class SummonAnimationComponent extends Component {
         ..color = p.color.withAlpha(220)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4);
       final pos = p.currentPos(_progress, cardPosition);
-      canvas.drawCircle(pos, p.size * 0.7, paint);
+      canvas.drawCircle(pos.toOffset(), p.size * 0.7, paint);
     }
   }
 
@@ -776,7 +785,7 @@ class _SummonParticle {
 // ════════════════════════════════════════════════════════════════════════════
 
 /// 全力一击激活时的金色闪电边框特效
-class FullPowerStrikeBorder extends Component {
+class FullPowerStrikeBorder extends Component with HasGameRef {
   final double duration;
   double _elapsed = 0;
   final Random _random = Random();
@@ -892,8 +901,4 @@ class _LightningBolt {
       ..strokeCap = StrokeCap.round;
     canvas.drawPath(path, corePaint);
   }
-}
-
-extension Vector2Ext on Vector2 {
-  Offset toOffset() => Offset(x, y);
 }
