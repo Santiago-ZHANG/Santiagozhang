@@ -4,7 +4,7 @@ import '../core/daily_challenge_manager.dart';
 
 /// 每日挑战屏幕
 class DailyChallengeScreen extends StatefulWidget {
-  final DailyChallengeManager manager;
+  final DailyChallengeService manager;
 
   const DailyChallengeScreen({super.key, required this.manager});
 

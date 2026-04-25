@@ -2,7 +2,7 @@ import 'dart:math';
 import 'package:flame/components.dart';
 import 'package:flame/events.dart';
 import 'package:flame/game.dart';
-import 'package:flame/particles.dart';
+import 'package:flame/particles.dart' hide ParticleGenerator;
 import 'package:flutter/material.dart';
 import '../core/battle_system.dart';
 import '../models/card.dart';
@@ -73,7 +73,6 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     final count = performanceMode ? 30 : 60;
     for (int i = 0; i < count; i++) {
       Future.delayed(Duration(milliseconds: i * 30), () {
-        if (!mounted) return;
         final x = Random().nextDouble() * size.x;
         add(_ScreenFlash(
           color: const Color(0xFFFFD700).withAlpha(30),
@@ -220,11 +219,11 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     );
 
     // 突进动画（非阻塞）- 三阶段蓄力突进回弹
+    final isCrit = event.extra['isCrit'] == true;
     attacker.animateAttackTo(targetSlotPos, isCrit: isCrit);
 
     // 添加攻击光线轨迹（攻击线和光效）
     // 元素着色：fire红/water蓝/wood绿/earth棕/thunder紫/light金/dark紫黑
-    final isCrit = event.extra['isCrit'] == true;
     final beamColor = _getElementBeamColor(attacker.battleCard.card, isCrit, event.isPlayerAttacking);
     add(AttackBeam(
       start: attacker.absoluteCenter,
@@ -311,12 +310,12 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     if (healthBar != null) {
       final pos = healthBar.position + Vector2(healthBar.size.x / 2, 0);
       // 显示 +数字 文字特效
-      game?.add(HealText(
+      add(HealText(
         healAmount: event.damage ?? 5,
         position: Vector2(pos.x - 15, pos.y - 20),
       ));
       // 保留粒子特效
-      game?.add(_HealParticleComponent(position: pos, healAmount: event.damage ?? 5));
+      add(_HealParticleComponent(position: pos, healAmount: event.damage ?? 5));
     }
   }
 
@@ -329,12 +328,12 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     if (healthBar != null) {
       final pos = healthBar.position + Vector2(healthBar.size.x / 2, 0);
       // 显示 ◇+数字 文字特效
-      game?.add(ShieldText(
+      add(ShieldText(
         shieldAmount: event.damage ?? 10,
         position: Vector2(pos.x - 15, pos.y - 20),
       ));
       // 保留粒子特效
-      game?.add(_ShieldParticleComponent(position: pos));
+      add(_ShieldParticleComponent(position: pos));
     }
   }
 
@@ -344,8 +343,8 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     if (target != null) {
       target.playDeathAnimation();
       // 紫色闪电弧特效
-      if (game != null) {
-        game!.add(_DeathLightningBolt(sprite: target));
+      if (true) {
+        add(_DeathLightningBolt(sprite: target));
       }
       // 死亡粒子（紫黑红白四色飘散）
       _addParticleEffect(
@@ -394,7 +393,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
   Color _deployParticleColor(CardRarity rarity) => _rarityColor(rarity);
 
   void _addParticleEffect(Vector2 position, Color color, Particle particle) {
-    add(ParticleEffectComponent(
+    add(ParticleSystemComponent(
       position: position,
       particle: particle,
     ));
@@ -526,7 +525,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
           laneIndex: laneIndex,
           slot: slot,
           isPlayerCard: isPlayer,
-          onTap: () => _onCardTapped(cardId, laneIndex),
+          onTap: (String cardId, int laneIndex) => _onCardTapped(cardId, laneIndex),
         );
         _cardSprites[cardId] = sprite;
         laneComp.add(sprite);
@@ -577,16 +576,12 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
   void refresh() {
     _syncFieldCards();
   }
-
-  @override
-  void update(double dt) {
-    super.update(dt);
-  }
 }
 
 // ---------------------------------------------------------------------------
 // 攻击光线轨迹
 // ---------------------------------------------------------------------------
+
 
 /// 攻击光线轨迹组件 - 攻击时在攻击者和目标之间绘制一条发光轨迹
 class AttackBeam extends PositionComponent {
@@ -630,7 +625,7 @@ class AttackBeam extends PositionComponent {
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round
       ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 10);
-    canvas.drawLine(start, currentEnd, outerPaint);
+    canvas.drawLine(start.toOffset(), currentEnd.toOffset(), outerPaint);
 
     // 中间亮线
     final midPaint = Paint()
@@ -638,7 +633,7 @@ class AttackBeam extends PositionComponent {
       ..strokeWidth = isCrit ? 6 : 4
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(start, currentEnd, midPaint);
+    canvas.drawLine(start.toOffset(), currentEnd.toOffset(), midPaint);
 
     // 核心白线
     final corePaint = Paint()
@@ -646,7 +641,7 @@ class AttackBeam extends PositionComponent {
       ..strokeWidth = isCrit ? 2.5 : 1.5
       ..style = PaintingStyle.stroke
       ..strokeCap = StrokeCap.round;
-    canvas.drawLine(start, currentEnd, corePaint);
+    canvas.drawLine(start.toOffset(), currentEnd.toOffset(), corePaint);
 
     // 暴击时的附加十字闪光
     if (isCrit && t > 0.3 && t < 0.8) {
@@ -654,7 +649,7 @@ class AttackBeam extends PositionComponent {
       final cp = Paint()
         ..color = Colors.yellow.withAlpha(alpha)
         ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 6);
-      canvas.drawCircle(currentEnd, 20, cp);
+      canvas.drawCircle(currentEnd.toOffset(), 20, cp);
     }
   }
 
@@ -696,7 +691,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
       Vector2(absolutePosition.x + size.x / 2, absolutePosition.y + size.y / 2);
 
   @override
-  Vector2 get position => super.position;
+  NotifyingVector2 get position => super.position;
 
   set targetSlot(int s) {
     slot = s;
@@ -710,7 +705,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
 
   // ─── 受击闪烁 ────────────────────────────────────────────────────────────
   double _hitFlashElapsed = 0;
-  static const _hitFlashDuration = 0.12;
+  static const double _hitFlashDuration = 0.12;
   bool _hitFlashActive = false;
   bool _hitFlashCrit = false;
 
@@ -865,7 +860,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
 
 
   /// 绘制元素主题插画（战场卡牌缩小版）
-  void _drawElementArt(Canvas canvas, String element, Size size) {
+  void _drawElementArt(Canvas canvas, String element, Vector2 size) {
     final cx = size.x / 2;
     final cy = size.y / 2;
     final elemColor = _elementColor(element);
@@ -908,7 +903,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
     }
   }
 
-  void _drawFireArt(Canvas canvas, Size size, double cx, double cy, Color c) {
+  void _drawFireArt(Canvas canvas, Vector2 size, double cx, double cy, Color c) {
     // 中心光芒
     canvas.drawCircle(Offset(cx, cy), size.x * 0.22, Paint()..color = c.withAlpha(100));
     // 火焰轮廓
@@ -933,11 +928,11 @@ class CardSprite extends PositionComponent with TapCallbacks {
     canvas.drawPath(innerPath, Paint()..color = const Color(0xFFFFD700).withAlpha(120));
   }
 
-  void _drawWaterArt(Canvas canvas, Size size, double cx, double cy, Color c) {
+  void _drawWaterArt(Canvas canvas, Vector2 size, double cx, double cy, Color c) {
     canvas.drawCircle(Offset(cx, cy), size.x * 0.2, Paint()..color = c.withAlpha(80));
     // 水滴
     final p = Paint()..color = c.withAlpha(180);
-    final dt = size.height * 0.2;
+    final dt = size.y * 0.2;
     final drop = Path()
       ..moveTo(cx, dt)
       ..quadraticBezierTo(cx + size.x * 0.18, dt + size.y * 0.1, cx + size.x * 0.12, dt + size.y * 0.25)
@@ -946,21 +941,21 @@ class CardSprite extends PositionComponent with TapCallbacks {
     canvas.drawPath(drop, p);
     // 波纹
     for (int i = 1; i <= 3; i++) {
-      canvas.drawCircle(Offset(cx, size.height * 0.6), size.x * 0.12 * i,
+      canvas.drawCircle(Offset(cx, size.y * 0.6), size.x * 0.12 * i,
         Paint()..color = c.withAlpha(60 - i * 15)..style = PaintingStyle.stroke..strokeWidth = 1);
     }
   }
 
-  void _drawWoodArt(Canvas canvas, Size size, double cx, double cy, Color c) {
+  void _drawWoodArt(Canvas canvas, Vector2 size, double cx, double cy, Color c) {
     // 树干
     canvas.drawRect(
-      Rect.fromCenter(center: Offset(cx, size.height * 0.65), width: size.x * 0.1, height: size.height * 0.3),
+      Rect.fromCenter(center: Offset(cx, size.y * 0.65), width: size.x * 0.1, height: size.y * 0.3),
       Paint()..color = const Color(0xFF8B4513).withAlpha(200),
     );
     // 树冠
     for (int i = 0; i < 3; i++) {
       canvas.drawCircle(
-        Offset(cx, size.height * (0.35 - i * 0.1)),
+        Offset(cx, size.y * (0.35 - i * 0.1)),
         size.x * (0.25 - i * 0.04),
         Paint()..color = c.withAlpha(180 - i * 40),
       );
@@ -970,14 +965,14 @@ class CardSprite extends PositionComponent with TapCallbacks {
     for (int i = 0; i < 4; i++) {
       canvas.drawCircle(
         Offset(cx + (rng.nextDouble() - 0.5) * size.x * 0.3,
-               size.height * (0.2 + rng.nextDouble() * 0.2)),
+               size.y * (0.2 + rng.nextDouble() * 0.2)),
         size.x * 0.04,
         Paint()..color = Colors.white.withAlpha(80),
       );
     }
   }
 
-  void _drawThunderArt(Canvas canvas, Size size, double cx, double cy, Color c) {
+  void _drawThunderArt(Canvas canvas, Vector2 size, double cx, double cy, Color c) {
     canvas.drawCircle(Offset(cx, cy), size.x * 0.2, Paint()..color = c.withAlpha(60));
     // 闪电
     final p = Paint()
@@ -989,7 +984,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
       ..moveTo(cx, 0)
       ..lineTo(cx - size.x * 0.06, size.y * 0.35)
       ..lineTo(cx + size.x * 0.04, size.y * 0.35)
-      ..lineTo(cx, size.height);
+      ..lineTo(cx, size.y);
     canvas.drawPath(boltPath, p);
     // 侧边电弧
     final arcP = Paint()..color = c.withAlpha(150)..strokeWidth = 1.5..style = PaintingStyle.stroke;
@@ -997,7 +992,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
     canvas.drawLine(Offset(cx + size.x * 0.1, size.y * 0.3), Offset(cx + size.x * 0.2, size.y * 0.5), arcP);
   }
 
-  void _drawLightArt(Canvas canvas, Size size, double cx, double cy, Color c) {
+  void _drawLightArt(Canvas canvas, Vector2 size, double cx, double cy, Color c) {
     // 太阳
     canvas.drawCircle(Offset(cx, cy), size.x * 0.15, Paint()..color = c.withAlpha(220));
     canvas.drawCircle(Offset(cx, cy), size.x * 0.1, Paint()..color = Colors.white.withAlpha(150));
@@ -1012,7 +1007,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
     }
   }
 
-  void _drawDarkArt(Canvas canvas, Size size, double cx, double cy, Color c) {
+  void _drawDarkArt(Canvas canvas, Vector2 size, double cx, double cy, Color c) {
     // 月亮
     canvas.drawCircle(Offset(cx, cy), size.x * 0.16, Paint()..color = const Color(0xFF424242).withAlpha(220));
     canvas.drawCircle(Offset(cx - size.x * 0.04, cy - size.x * 0.04), size.x * 0.14,
@@ -1021,22 +1016,22 @@ class CardSprite extends PositionComponent with TapCallbacks {
     final rng = Random(7);
     for (int i = 0; i < 8; i++) {
       canvas.drawCircle(
-        Offset(rng.nextDouble() * size.x, rng.nextDouble() * size.height),
+        Offset(rng.nextDouble() * size.x, rng.nextDouble() * size.y),
         0.8 + rng.nextDouble() * 1.2,
         Paint()..color = Colors.white.withAlpha(100 + rng.nextInt(80)),
       );
     }
   }
 
-  void _drawEarthArt(Canvas canvas, Size size, double cx, double cy, Color c) {
+  void _drawEarthArt(Canvas canvas, Vector2 size, double cx, double cy, Color c) {
     // 晶体
     final crP = Paint()..color = c.withAlpha(200);
     // 主晶体
     final crPath = Path()
-      ..moveTo(cx, size.height * 0.15)
+      ..moveTo(cx, size.y * 0.15)
       ..lineTo(cx + size.x * 0.12, cy)
-      ..lineTo(cx + size.x * 0.06, size.height * 0.75)
-      ..lineTo(cx - size.x * 0.06, size.height * 0.75)
+      ..lineTo(cx + size.x * 0.06, size.y * 0.75)
+      ..lineTo(cx - size.x * 0.06, size.y * 0.75)
       ..lineTo(cx - size.x * 0.12, cy)
       ..close();
     canvas.drawPath(crPath, crP);
@@ -1045,14 +1040,14 @@ class CardSprite extends PositionComponent with TapCallbacks {
       final sidePath = Path()
         ..moveTo(cx + side * size.x * 0.15, cy + size.y * 0.1)
         ..lineTo(cx + side * size.x * 0.28, cy + size.y * 0.3)
-        ..lineTo(cx + side * size.x * 0.2, size.height * 0.72)
+        ..lineTo(cx + side * size.x * 0.2, size.y * 0.72)
         ..lineTo(cx + side * size.x * 0.1, cy + size.y * 0.25)
         ..close();
       canvas.drawPath(sidePath, Paint()..color = c.withAlpha(140));
     }
     // 地面
     canvas.drawRect(
-      Rect.fromLTWH(0, size.height * 0.75, size.x, size.height * 0.25),
+      Rect.fromLTWH(0, size.y * 0.75, size.x, size.y * 0.25),
       Paint()..color = c.withAlpha(80),
     );
   }
@@ -1341,11 +1336,12 @@ class CardSprite extends PositionComponent with TapCallbacks {
     final originalPriority = priority;
     priority = 999;
     // 受击时增加"向后仰"微小旋转效果（由_hitRecoil管理）
-    if (game != null) {
-      game!.add(_HitRecoilComponent(sprite: this));
-      game!.add(_HitRecoveryComponent(
+    if (findGame() != null) {
+      findGame()!.add(_HitRecoilComponent(sprite: this));
+      findGame()!.add(_HitRecoveryComponent(
         sprite: this,
         delay: _hitFlashDuration,
+        originalPriority: originalPriority,
       ));
     }
   }
@@ -1381,11 +1377,11 @@ class CardSprite extends PositionComponent with TapCallbacks {
       elementIcon: elemIcon,
       multiplier: elementMultiplier,
     );
-    game?.add(dmgText);
+    add(dmgText);
     
     // 暴击时：攻击方卡牌短暂放大 + 金色光圈扩散
-    if (isCrit && game != null) {
-      game!.add(_CritGlowComponent(sprite: this));
+    if (isCrit && findGame() != null) {
+      findGame()!.add(_CritGlowComponent(sprite: this));
     }
   }
 
@@ -1421,10 +1417,12 @@ class _HitRecoveryComponent extends PositionComponent {
   final CardSprite sprite;
   final double delay;
   double _elapsed = 0;
+  final int originalPriority;
 
   _HitRecoveryComponent({
     required this.sprite,
     required this.delay,
+    required this.originalPriority,
   }) : super(size: Vector2.zero());
 
   @override
@@ -2232,7 +2230,7 @@ class LineComponent extends PositionComponent {
 
   @override
   void render(Canvas canvas) {
-    canvas.drawLine(from, to, Paint()
+    canvas.drawLine(from.toOffset(), to.toOffset(), Paint()
       ..color = color
       ..strokeWidth = strokeWidth);
   }

@@ -125,8 +125,8 @@ class DailyReward {
   });
 }
 
-/// 每日挑战管理器
-class DailyChallengeManager {
+/// 每日挑战数据服务（纯数据，非Provider）
+class DailyChallengeService {
   static const String _storageKey = 'daily_challenges';
 
   DailyChallenge? _todayChallenge;

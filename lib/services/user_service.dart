@@ -102,6 +102,14 @@ class UserService extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Add experience points
+  Future<void> addExp(int amount) async {
+    if (_user == null) return;
+    _user!.addExp(amount);
+    await _saveUser();
+    notifyListeners();
+  }
+
   /// Record win (获得20经验)
   Future<void> recordWin() async {
     if (_user == null) return;

@@ -499,7 +499,7 @@ class _StageBattleScreenState extends State<StageBattleScreen> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                '敌方 x${_battle.state.enemyHandCount} 手牌',
+                '敌方 x${_battle.getState().enemyHandCount} 手牌',
                 style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 12),
               ),
               if (widget.stage.enemies.length > 1)

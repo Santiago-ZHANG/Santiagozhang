@@ -41,7 +41,7 @@ class _RelicScannerScreenState extends State<RelicScannerScreen>
   RelicCard? _generatedRelic;
   RelicBoost? _challengeBoost;
   ImageFeatures? _features;
-  final DailyChallengeManager _challengeManager = DailyChallengeManager();
+  final DailyChallengeService _challengeManager = DailyChallengeService();
 
   @override
   void initState() {
@@ -60,7 +60,7 @@ class _RelicScannerScreenState extends State<RelicScannerScreen>
     );
 
     // 获取今日挑战加成
-    final challengeManager = DailyChallengeManager();
+    final challengeManager = DailyChallengeService();
     _challengeBoost = challengeManager.getBoost();
   }
 
@@ -181,7 +181,7 @@ class _RelicScannerScreenState extends State<RelicScannerScreen>
     collection.addCard(gameCard);
 
     // 更新每日挑战进度
-    final challengeManager = DailyChallengeManager();
+    final challengeManager = DailyChallengeService();
     if (_challengeBoost != null && _features != null) {
       final label = _features!.label ?? '';
       if (challengeManager.matchesTheme(label)) {

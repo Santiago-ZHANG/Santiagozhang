@@ -65,6 +65,7 @@ class CardSkill {
   final String description;
   final int cost;  // 技能积分消耗
   final String effect; // 效果类型
+  final int power; // 技能强度
 
   const CardSkill({
     required this.id,
@@ -72,6 +73,7 @@ class CardSkill {
     required this.description,
     required this.cost,
     required this.effect,
+    this.power = 0,
   });
 
   Map<String, dynamic> toJson() => {
@@ -80,6 +82,7 @@ class CardSkill {
     'description': description,
     'cost': cost,
     'effect': effect,
+    'power': power,
   };
 
   factory CardSkill.fromJson(Map<String, dynamic> json) => CardSkill(
@@ -175,6 +178,7 @@ class GameCard {
   final String? sourceImage;   // 识别源图片
   final DateTime createdAt;    // 创建时间
   final bool isCustom;         // 是否自定义
+  final String element;        // 元素属性: fire/water/wood/thunder/light/dark/earth
 
   const GameCard({
     required this.id,
@@ -188,6 +192,7 @@ class GameCard {
     this.sourceImage,
     required this.createdAt,
     this.isCustom = true,
+    this.element = 'fire',
   });
 
   /// 稀有度对应的总属性上限
