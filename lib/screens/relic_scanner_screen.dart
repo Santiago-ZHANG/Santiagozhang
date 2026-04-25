@@ -11,7 +11,7 @@ import '../models/relic.dart';
 import '../models/card.dart';
 import '../providers/card_collection.dart';
 import '../providers/user_provider.dart';
-import '../services/image_analysis_service.dart';
+import 'package:card_realm/services/image_analysis_service.dart' show RecognitionResult;
 import 'card_detail_screen.dart';
 
 /// 文物扫描界面
@@ -40,7 +40,7 @@ class _RelicScannerScreenState extends State<RelicScannerScreen>
 
   RelicCard? _generatedRelic;
   RelicBoost? _challengeBoost;
-  ImageFeatures? _features;
+  RecognitionResult? _features;
   final DailyChallengeService _challengeManager = DailyChallengeService();
 
   @override
@@ -133,7 +133,7 @@ class _RelicScannerScreenState extends State<RelicScannerScreen>
     try {
       _features = await _analysisService.analyzeImage(imagePath);
     } catch (e) {
-      _features = ImageFeatures(
+      _features = RecognitionResult(
         category: '物品',
         confidence: 0.75,
         extra: {},

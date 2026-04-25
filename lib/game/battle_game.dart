@@ -150,6 +150,30 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
         _playHealEffect(event);
         break;
       case 'shield':
+
+  // Static color helpers (mirrors CardSprite methods for use in FlameBattleGame context)
+  static Color rarityColor(CardRarity rarity) {
+    switch (rarity) {
+      case CardRarity.ur: return const Color(0xFFE040FB);
+      case CardRarity.ssr: return const Color(0xFFFFD700);
+      case CardRarity.sr: return const Color(0xFF9C27B0);
+      case CardRarity.r: return const Color(0xFF4A90D9);
+      case CardRarity.n: return const Color(0xFF888888);
+    }
+  }
+
+  static Color getElementParticleColor(String element) {
+    switch (element) {
+      case 'fire': return const Color(0xFFFF6B35);
+      case 'water': return const Color(0xFF4A90D9);
+      case 'wood': return const Color(0xFF7CB342);
+      case 'thunder': return const Color(0xFF9C27B0);
+      case 'light': return const Color(0xFFFFD700);
+      case 'dark': return const Color(0xFF6A1B9A);
+      case 'earth': return const Color(0xFF8D6E63);
+      default: return const Color(0xFFFFD700);
+    }
+  }
         _playShieldEffect(event);
         break;
       case 'fullPowerStrike':
@@ -175,7 +199,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
         add(SummonAnimationComponent(
           cardPosition: sprite.absoluteCenter.clone(),
           isUR: rarity == CardRarity.ur,
-          rarityColor: _rarityColor(rarity),
+          rarityColor: _FlameBattleGame.rarityColor(rarity),
           onComplete: () {
             // 召唤演出完成后才显示卡牌入场
             sprite.playDeployAnimation();
@@ -242,7 +266,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
 
     // 命中特效（粒子颜色随攻击者元素变化）
     final target = _cardSprites[event.targetId];
-    final particleColor = _getElementParticleColor(attacker.battleCard.card, event.isPlayerAttacking);
+    final particleColor = getElementParticleColor(attacker.battleCard.card, event.isPlayerAttacking);
 
     if (target != null) {
       final isCrit = event.extra['isCrit'] == true;
@@ -390,7 +414,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
     );
   }
 
-  Color _deployParticleColor(CardRarity rarity) => _rarityColor(rarity);
+  Color _deployParticleColor(CardRarity rarity) => _FlameBattleGame.rarityColor(rarity);
 
   void _addParticleEffect(Vector2 position, Color color, Particle particle) {
     add(ParticleSystemComponent(
@@ -1095,7 +1119,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
     tp.paint(canvas, offset);
   }
 
-  Color _rarityColor(CardRarity rarity) {
+  Color rarityColor(CardRarity rarity) {
     switch (rarity) {
       case CardRarity.n:
         return const Color(0xFF9E9E9E);
@@ -1145,7 +1169,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
   }
 
   /// 获取命中粒子颜色（基于攻击者元素）
-  Color _getElementParticleColor(GameCard card, bool isPlayer) {
+  Color getElementParticleColor(GameCard card, bool isPlayer) {
     final elem = _getCardElement(card);
     switch (elem) {
       case 'fire':    return const Color(0xFFFF6347);
