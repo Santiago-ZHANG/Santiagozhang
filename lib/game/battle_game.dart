@@ -220,9 +220,9 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
           speed: 200,
           spread: pi * 2,
           colors: [
-            _rarityColor(sprite.battleCard.card.rarity),
+            rarityColor(sprite.battleCard.card.rarity),
             Colors.white,
-            _rarityColor(sprite.battleCard.card.rarity).withAlpha(200),
+            rarityColor(sprite.battleCard.card.rarity).withAlpha(200),
           ],
           size: 8,
         ),
@@ -373,7 +373,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
       // 死亡粒子（紫黑红白四色飘散）
       _addParticleEffect(
         target.absolutePosition,
-        _rarityColor(target.battleCard.card.rarity),
+        rarityColor(target.battleCard.card.rarity),
         _makeDeathParticles(),
       );
       triggerShake(intensity: 6, duration: 0.18);
@@ -767,7 +767,7 @@ class CardSprite extends PositionComponent with TapCallbacks {
   @override
   void render(Canvas canvas) {
     final card = battleCard.card;
-    final rarityColor = _rarityColor(card.rarity);
+    final rarityColor = rarityColor(card.rarity);
 
     // 选中高亮
     if (isSelected) {

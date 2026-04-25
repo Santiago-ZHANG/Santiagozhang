@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../services/lan_multiplayer.dart';
 import '../providers/user_provider.dart';
 import 'battle_screen.dart';

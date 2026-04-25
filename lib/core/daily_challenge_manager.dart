@@ -197,4 +197,22 @@ class ChallengeDisplayInfo {
     required this.isRewardClaimed,
     required this.streak,
   });
+
+  /// 获取每日挑战显示信息
+  Map<String, dynamic> getDisplayInfo() {
+    if (_challenge != null) {
+      return {
+        'title': _challenge!['title'] ?? '今日挑战',
+        'desc': _challenge!['desc'] ?? '',
+        'progress': _challenge!['progress'] ?? 0.0,
+        'target': _challenge!['target'] ?? 1,
+      };
+    }
+    return {
+      'title': '今日挑战',
+      'desc': '完成挑战获得奖励',
+      'progress': 0.0,
+      'target': 1,
+    };
+  }
 }

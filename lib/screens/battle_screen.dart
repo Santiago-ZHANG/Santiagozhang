@@ -111,10 +111,6 @@ class _BattleScreenContent extends StatelessWidget {
                       _buildTopBar(state, battle),
                       const SizedBox(height: 8),
                       // 敌方手牌（卡背图标）
-                      _buildCenter(state),
-                      // 玩家线路选择
-                      _buildPlayerField(state),
-                      const Spacer(),
                       // 玩家手牌
                       _buildPlayerHand(state, battle),
                       _buildBottomBar(state, battle),
