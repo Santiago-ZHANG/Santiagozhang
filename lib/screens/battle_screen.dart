@@ -866,7 +866,7 @@ class _BattleResultDialogState extends State<_BattleResultDialog>
             ),
           ),
         );
-      },
+      }),
     );
   }
 }
