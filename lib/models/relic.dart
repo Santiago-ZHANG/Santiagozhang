@@ -11,12 +11,12 @@ enum RelicEra {
   modern(5, '现代', 0, 20),           // 150年以内
   ;
 
-  final int index;
+  final int id;
   final String label;
   final int minYears; // 该年代下限（年）
   final int freePoints; // 该年代提供的自由属性点
 
-  const RelicEra(this.index, this.label, this.minYears, this.freePoints);
+  const RelicEra(this.id, this.label, this.minYears, this.freePoints);
 
   static RelicEra fromYears(int years) {
     if (years >= 3000) return RelicEra.ancient;

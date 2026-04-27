@@ -245,7 +245,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
 
     // 添加攻击光线轨迹（攻击线和光效）
     // 元素着色：fire红/water蓝/wood绿/earth棕/thunder紫/light金/dark紫黑
-    final beamColor = _getElementBeamColor(attacker.battleCard.card, isCrit, event.isPlayerAttacking);
+    final beamColor = attacker.getElementBeamColor(isCrit, event.isPlayerAttacking);
     add(AttackBeam(
       start: attacker.absoluteCenter,
       end: targetSlotPos,
@@ -263,7 +263,7 @@ class FlameBattleGame extends FlameGame with TapCallbacks {
 
     // 命中特效（粒子颜色随攻击者元素变化）
     final target = _cardSprites[event.targetId];
-    final particleColor = getElementParticleColor(attacker.battleCard.card, event.isPlayerAttacking);
+    final particleColor = FlameBattleGame.getElementParticleColor(attacker.battleCard.card.element);
 
     if (target != null) {
       final isCrit = event.extra['isCrit'] == true;
@@ -1148,11 +1148,11 @@ class CardSprite extends PositionComponent with TapCallbacks {
 
   /// 获取攻击光线颜色（基于攻击者元素）
   /// 暴击时统一用亮红高光，普通时使用元素对应颜色
-  Color _getElementBeamColor(GameCard card, bool isCrit, bool isPlayer) {
+  Color getElementBeamColor(bool isCrit, bool isPlayer) {
     if (isCrit) {
       return const Color(0xFFFF1744); // 暴击统一亮红
     }
-    final elem = _getCardElement(card);
+    final elem = _getCardElement(battleCard.card);
     switch (elem) {
       case 'fire':    return const Color(0xFFFF4500); // 火焰橙红
       case 'water':   return const Color(0xFF00BFFF); // 水蓝

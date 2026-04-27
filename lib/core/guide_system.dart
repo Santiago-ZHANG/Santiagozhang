@@ -422,7 +422,7 @@ class _GuideOverlayWidget extends StatelessWidget {
                         GuideManager.complete();
                         onDismiss();
                       } else {
-                        GuideManager.update();
+                        GuideOverlay.update();
                       }
                     },
                     style: ElevatedButton.styleFrom(

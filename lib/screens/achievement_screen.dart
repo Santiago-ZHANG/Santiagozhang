@@ -3,9 +3,9 @@ import '../core/achievement_system.dart';
 
 /// 成就界面
 class AchievementScreen extends StatefulWidget {
-  final AchievementManager manager;
+  final AchievementManager? manager;
 
-  const AchievementScreen({super.key, required this.manager});
+  const AchievementScreen({super.key, this.manager});
 
   @override
   State<AchievementScreen> createState() => _AchievementScreenState();
@@ -63,7 +63,7 @@ class _AchievementScreenState extends State<AchievementScreen>
         ),
       ),
       body: ListenableBuilder(
-        listenable: widget.manager,
+        listenable: widget.manager ?? AchievementManager(),
         builder: (context, _) {
           return TabBarView(
             controller: _tabController,

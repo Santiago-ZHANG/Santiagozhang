@@ -307,7 +307,7 @@ class DeckManager {
       totalCost += card.stats.cost;
     }
 
-    final avgCost = deck.isEmpty ? 0 : totalCost / deck.length;
+    final avgCost = deck.isEmpty ? 0.0 : totalCost / deck.length;
 
     // 计算推荐策略
     String recommendedStrategy = _inferStrategy(deck);
