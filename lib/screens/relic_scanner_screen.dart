@@ -7,11 +7,13 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import '../core/relic_generator.dart';
 import '../core/daily_challenge.dart';
+import '../core/daily_challenge_manager.dart';
 import '../models/relic.dart';
 import '../models/card.dart';
 import '../providers/card_collection.dart';
 import '../providers/user_provider.dart';
-import 'package:card_realm/services/image_analysis_service.dart' show RecognitionResult;
+import '../services/image_analysis_service.dart';
+import '../core/ai_card_generator.dart';
 import 'card_detail_screen.dart';
 
 /// 文物扫描界面
@@ -40,8 +42,8 @@ class _RelicScannerScreenState extends State<RelicScannerScreen>
 
   RelicCard? _generatedRelic;
   RelicBoost? _challengeBoost;
-  RecognitionResult? _features;
-  final DailyChallengeService _challengeManager = DailyChallengeService();
+  ImageFeatures? _features;
+  final DailyChallengeManager challengeManager = DailyChallengeManager();
 
   @override
   void initState() {
@@ -60,7 +62,7 @@ class _RelicScannerScreenState extends State<RelicScannerScreen>
     );
 
     // 获取今日挑战加成
-    final challengeManager = DailyChallengeService();
+    final challengeManager = DailyChallengeManager();
     _challengeBoost = challengeManager.getBoost();
   }
 
@@ -133,7 +135,7 @@ class _RelicScannerScreenState extends State<RelicScannerScreen>
     try {
       _features = await _analysisService.analyzeImage(imagePath);
     } catch (e) {
-      _features = RecognitionResult(
+      _features = ImageFeatures(
         category: '物品',
         confidence: 0.75,
         extra: {},
@@ -146,7 +148,7 @@ class _RelicScannerScreenState extends State<RelicScannerScreen>
       RelicBoost? boost;
       if (_challengeBoost != null && _features != null) {
         final label = _features!.label ?? '';
-        if (_challengeManager.matchesTheme(label)) {
+        if (challengeManager.matchesTheme(label)) {
           boost = _challengeBoost;
         }
       }
@@ -181,11 +183,11 @@ class _RelicScannerScreenState extends State<RelicScannerScreen>
     collection.addCard(gameCard);
 
     // 更新每日挑战进度
-    final challengeManager = DailyChallengeService();
+    final challengeManager = DailyChallengeManager();
     if (_challengeBoost != null && _features != null) {
       final label = _features!.label ?? '';
       if (challengeManager.matchesTheme(label)) {
-        challengeManager.updateProgress(25);
+        challengeManager.addProgress(25);
         _showSuccess('🎯 挑战进度 +25！');
       }
     }

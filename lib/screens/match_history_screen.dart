@@ -1,42 +1,5 @@
 import 'package:flutter/material.dart';
-import '../core/battle_system.dart';
-
-/// 对战记录条目
-class MatchRecord {
-  final DateTime timestamp;
-  final bool isWin;
-  final int playerHealth;
-  final int enemyHealth;
-  final int turns;
-  final int cardsPlayed;
-
-  MatchRecord({
-    required this.timestamp,
-    required this.isWin,
-    required this.playerHealth,
-    required this.enemyHealth,
-    required this.turns,
-    required this.cardsPlayed,
-  });
-
-  Map<String, dynamic> toJson() => {
-    'timestamp': timestamp.toIso8601String(),
-    'isWin': isWin,
-    'playerHealth': playerHealth,
-    'enemyHealth': enemyHealth,
-    'turns': turns,
-    'cardsPlayed': cardsPlayed,
-  };
-
-  factory MatchRecord.fromJson(Map<String, dynamic> json) => MatchRecord(
-    timestamp: DateTime.parse(json['timestamp'] as String),
-    isWin: json['isWin'] as bool,
-    playerHealth: json['playerHealth'] as int,
-    enemyHealth: json['enemyHealth'] as int,
-    turns: json['turns'] as int,
-    cardsPlayed: json['cardsPlayed'] as int,
-  );
-}
+import '../providers/user_provider.dart';
 
 /// 对战记录管理器（轻量，仅存内存+SharedPreferences）
 class MatchHistoryManager {

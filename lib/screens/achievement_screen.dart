@@ -14,6 +14,7 @@ class AchievementScreen extends StatefulWidget {
 class _AchievementScreenState extends State<AchievementScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
+  AchievementManager get _mgr => widget.manager ?? AchievementManager();
 
   @override
   void initState() {
@@ -80,8 +81,8 @@ class _AchievementScreenState extends State<AchievementScreen>
   }
 
   Widget _buildOverallProgress() {
-    final total = widget.manager.allAchievements.length;
-    final done = widget.manager.totalUnlocked;
+    final total = _mgr.allAchievements.length;
+    final done = _mgr.totalUnlocked;
     final pct = total > 0 ? done / total : 0.0;
 
     return GestureDetector(
@@ -122,9 +123,9 @@ class _AchievementScreenState extends State<AchievementScreen>
   }
 
   Widget _buildCategoryList(AchievementCategory category) {
-    final achievements = widget.manager.getByCategory(category);
+    final achievements = _mgr.getByCategory(category);
     final unlocked = achievements.where((a) {
-      final prog = widget.manager.getProgress(a.id);
+      final prog = _mgr.getProgress(a.id);
       return prog?.unlocked == true;
     }).length;
 
@@ -159,7 +160,7 @@ class _AchievementScreenState extends State<AchievementScreen>
             itemCount: achievements.length,
             itemBuilder: (ctx, i) {
               final def = achievements[i];
-              final prog = widget.manager.getProgress(def.id);
+              final prog = _mgr.getProgress(def.id);
               return _AchievementCard(
                 def: def,
                 progress: prog,
@@ -324,8 +325,8 @@ class _AchievementScreenState extends State<AchievementScreen>
   }
 
   Widget _buildOverallGrid() {
-    final total = widget.manager.allAchievements.length;
-    final done = widget.manager.totalUnlocked;
+    final total = _mgr.allAchievements.length;
+    final done = _mgr.totalUnlocked;
 
     return Column(
       children: [

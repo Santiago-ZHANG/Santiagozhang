@@ -59,6 +59,8 @@ class UserProvider extends ChangeNotifier {
   int get winRate => _user?.winRate ?? 0;
   int get totalWins => _user?.totalWins ?? 0;
   int get totalLosses => _user?.totalLosses ?? 0;
+  String get playerName => _user?.name ?? '玩家';
+  String get playerId => _user?.id ?? '';
 
   // ─── 对战记录 ──────────────────────────────────────────────────────────────
   static const int _maxHistory = 30;
